@@ -4,11 +4,11 @@
 
 **此刻有潮汐。** 一款以原创「汐光 / 潮线 / 此刻层」为体验核心的 Windows 桌面灵动岛。
 
-[![版本](https://img.shields.io/badge/版本-0.8.0-58d5df)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-1f6f8b)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
+[![版本](https://img.shields.io/badge/版本-0.9.0-58d5df)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-1f6f8b)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
 
-> **v0.8.0 自有品牌预览版。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版是自有品牌的可运行预览，不是最终 v1.0 安装版。
+> **v0.9.0 日用稳定版。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版仍是可运行的自有品牌预览，不是最终 v1.0 安装版。
 
-私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。可运行预览归档、SHA-256 与发布边界见 [v0.8.0 预发布](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
+私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。可运行归档、SHA-256 与边界见 [v0.9.0 发布](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0)；此前预览见 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
 
 ## 这一刻，不再堆满控件
 
@@ -25,6 +25,12 @@
 一次只突出一个主角，优先级为 **等待你决定的 Agent ＞ 专注 ＞ 媒体**。待确认卡只显示真实来源；运行中的 Codex 只显示通用状态，不把任务正文带到收起层。收起态不提供“直接批准”按钮，所有操作仍回到原生页面完成。
 
 汐光不是另一张换色皮：冷暖釉面、轮廓潮线、动态语义配色与「此刻」纯 Rust 仲裁都属于汐屿自己的实现。其余原有皮肤与功能保留。
+
+## v0.9.0：日用稳定版
+
+- **全量测试回到全绿**：默认特性 `cargo test --lib` 为 1792 passed / 0 failed / 154 ignored（614.57 秒），修正的是三条失效的语义色测试期望，不改产品行为。
+- **真实进程的有限静息观察**：隔离数据目录的真实 Windows 进程，在指针未进入岛的 90 秒窗口均值 3.7% 单核算力、私有约 53–55 MiB 稳定。采样约 660 秒时因桌面设置切换正常重启而结束，不是 15 分钟无干扰功耗认证。
+- **不能外推**：这只是日用稳定性的质量收口；没有正式签名安装器，也未声称多屏／高 DPI／全屏与全场景功耗已验收。详见 CHANGELOG 与蓝图 §12。
 
 ## v0.8.0：从内到外叫汐屿
 
@@ -54,11 +60,11 @@ Windows 10 / 11 x64。发布归档中的程序为静态 CRT 构建，不要求�
 cargo build --locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter
 ```
 
-产物位于 Cargo 的 `release` 目录。若只需要核心界面，可仅启用 `--features sdk-js`。打包脚本 `scripts/package.ps1` 还支持 NSIS 安装器；v0.8.0 的便携归档不依赖 NSIS。图标可从 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
+产物位于 Cargo 的 `release` 目录。若只需要核心界面，可仅启用 `--features sdk-js`。打包脚本 `scripts/package.ps1` 还支持 NSIS 安装器；v0.9.0 的便携归档不依赖 NSIS。图标可从 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
 
 ## 已验证与仍未完成
 
-本预览已有自动化证据：此刻层仲裁、真实媒体 / 专注 / Codex 状态接入、点击到原生页、汐光配色线程隔离、玻璃透镜启动护栏、首次迁移与品牌文案单测。详细测试数字、构建校验和与实机冒烟结果记录在蓝图 §11 与交付说明中，不把离线软件光栅预览当作实机截图。
+本预览已有自动化证据：此刻层仲裁、真实媒体 / 专注 / Codex 状态接入、点击到原生页、汐光配色线程隔离、玻璃透镜启动护栏、首次迁移与品牌文案单测。详细测试数字、构建校验和与实机冒烟结果记录在蓝图 §11–§12 与交付说明中，不把离线软件光栅预览当作实机截图。
 
 仍未完成：多来源长时间循环的完整仲裁矩阵、多屏 / 高 DPI / 全屏避让的现场验收、长时功耗实测、签名与正式 v1.0 安装器验收。沿用的部分上游详细文档、示例图片和兼容标识仍可能保留旧名，不应把它们当作汐屿自有品牌素材。
 

@@ -1,5 +1,15 @@
 # 更新记录
 
+## v0.9.0 · 日用稳定版（2026-12-18）
+
+本版不增加新功能，也不把产品边界扩展为正式 v1.0 或签名安装版。它把「日常能用」的验证做完整，并写清哪些只是有限观察。
+
+- **语义色回归断言**：v0.7.1 将汐光下专注／休息的强调色改为线程局部的冷青／暖琥珀后，一条旧测试仍断言静态 `RED_TOP` / `SOFT_GREEN`。只把 `src/ui_tests.rs` 的三处期望改为 `theme::signal()` / `theme::rest_accent()`，没有改生产逻辑；其他皮肤仍得到原来的常量。
+- **全量测试基线**：`cargo test --lib` 在默认特性下运行 1946 项，**1792 passed / 0 failed / 154 ignored**，614.57 秒。此前曾失败的 `display_layout::bottom_dock_tests::bottom_dock_follows_taskbar_on_every_reveal_and_retraction` 本轮全量通过，另单测复跑 3 次通过。它的逻辑未改，本轮通过不宣称定位了先前依赖桌面窗口状态的原因；系统探测显示全屏 Edge 也覆盖相同的 `WindowFromPoint` 采样点。
+- **真实进程静息观察**：在隔离数据目录启动 `xiyu.exe`，窗口标题「汐屿」、进程持续 Responding。`outputs/tide-v090-soak-idle.csv` 每约 5 秒记录进程 CPU、工作集、私有字节、句柄、线程与响应状态。前 480 秒均值 5.51% 单核算力（不是任务管理器全机百分比，且夹有指针进入岛的采样），不是严格受控基准；其中 330–420 秒的 18 个坐标采样都在岛外，该 90 秒均值 3.7% 单核算力，工作集 110.4→111.5 MiB、私有 53.3→54.8 MiB，无增长型内存泄漏迹象。约 660 秒时桌面设置为 `deep_sea` 等并发生一次正常重启（新进程带 `--restart-after`），此后用户仍在使用，因此不写成 15 分钟无干扰通过。全部资源日志无 `abnormal=true`。
+- **构建与归档**：`cargo build --locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter` 退出 0（19 分 08 秒）。静态 CRT 版 `xiyu.exe` 30,656,000 字节、SHA-256 `e07a8241eb58c3db1c72e44a9527557a3efa58407570563f56e3d00ea8d4ae6e`，PE ProductVersion／FileVersion 为 `0.9.0`、ProductName 为「汐屿 Xiyu」；`daozai-codex-adapter.exe` 806,912 字节、SHA-256 `4dc81beae21f8e3cbedcb2b691a836995c654173d84b60daadf00d70a1b7ba49`。两者通过 `scripts/check-runtime.ps1`（Windows x64，无外部 C/C++ 运行库依赖）。便携归档与 SHA-256 见独立发布说明。本轮未另启新 exe 做冒烟（已有 v0.8.0 实例占单实例互斥量）；新包与已观察的 v0.8.0 进程只差版本号和测试断言。
+- **边界**：没有代码签名或 NSIS 正式安装器；未做多屏／高 DPI／全屏、各皮肤长时对比及全场景功耗验收。v0.9.0 是日用稳定性的质量收口，不是 v1.0。
+
 ## v0.8.0 · 汐屿自有品牌预览
 
 这一版把预览切片收拢为独立的「汐屿」入口，同时保留上游岛仔 v0.6.77 的 MIT 许可、版权与兼容数据。不是另起炉灶重写上游，也不是最终 v1.0 正式安装版。
