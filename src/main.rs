@@ -38,7 +38,7 @@ struct Shell {
     _resource_monitor:Option<daozai::resources::Monitor>,
     resource_at:PollClock,
     guard_notified:bool,
-    /// 兼容渲染（DX12）的显卡与内存检查：岛换到别的显卡驱动的屏幕、或内存失控时重启岛仔。
+    /// 兼容渲染（DX12）的显卡与内存检查：岛换到别的显卡驱动的屏幕、或内存失控时重启汐屿。
     #[cfg(windows)]
     renderer_watch:RendererWatch,
     media_enabled: smtc::Poller,
@@ -196,7 +196,7 @@ impl Shell {
         let failed = error.is_some();
         if failed {
             if was_enabled && !app.settings_open {
-                app.say(daozai::tr!("截图和录屏隐藏未生效", "Could not exclude Daozai from screen capture"));
+                app.say(daozai::tr!("截图和录屏隐藏未生效", "Could not exclude Xiyu from screen capture"));
             }
             app.capture_exclusion_error = error;
         }
@@ -284,6 +284,8 @@ impl Shell {
         daozai::renderer::set_compat_dx12(cc.wgpu_render_state.as_ref().is_some_and(|state|state.adapter.get_info().backend==eframe::wgpu::Backend::Dx12));
         diagnostics::startup("加载本地配置");
         let mut app = App::new(&cc.egui_ctx, Options::default());
+        // 先记录/备份旧配置，再让后续迁移或玻璃透镜护栏有机会写回 settings.txt。
+        let brand_launch = daozai::brand::prepare_launch(&daozai::model::config_dir());
         #[cfg(all(windows, feature = "sdk-material"))]
         let material_debug = daozai::material::debug_requested();
         app.render_compat_running=running_compat;
@@ -291,7 +293,36 @@ impl Shell {
         #[cfg(not(feature="record"))] let quota_demo=false;
         diagnostics::startup("迁移配置");
         if !quota_demo{app.migrate_merged_switches();}
+        // 上游更新通道在汐屿预览版中停用。迁移时只关闭这个开关；备份不可用
+        // 时仅在本进程内关闭，不写回旧设置，保留用户原始文件等待下次重试。
+        if brand_launch.kind == daozai::brand::LaunchKind::Migrated && app.settings.auto_update {
+            app.settings.auto_update = false;
+            if brand_launch.backup_ready {
+                app.settings.save();
+            }
+        }
+        // 玻璃透镜在驱动尚未就绪时可能在首帧前反复重启。短时间连续启动仍没稳定，
+        // 自动回到原生绘制的汐光；普通退出后再试仍允许重新选择透镜。
+        #[cfg(all(windows, feature = "sdk-material"))]
+        if !material_debug
+            && app.settings.skin == daozai::model::Skin::GlassLens
+            && daozai::lens_guard::record_start(daozai::lens_guard::now_ms())
+        {
+            diagnostics::startup("玻璃透镜连续启动未稳定，回退汐光");
+            app.settings.skin = daozai::model::Skin::Tide;
+            // 迁移前备份未就绪时只在本次运行回退，不能借护栏写回原始设置。
+            if brand_launch.backup_ready {
+                app.settings.save();
+            }
+            app.say(daozai::tr!(
+                "玻璃透镜连续启动未稳定，已自动切回汐光",
+                "Glass Lens did not settle after repeated starts. Switched back to Tideglow."
+            ));
+        }
         diagnostics::startup("启动剪贴板记录");
+        if brand_launch.shows_welcome() {
+            app.show_brand_welcome(brand_launch);
+        }
         if std::env::args().any(|arg|arg=="--settings"){app.open_settings();}
         if std::env::args().any(|arg|arg=="--calendar"){app.open_calendar(None);}
         #[cfg(feature="record")]
@@ -509,9 +540,9 @@ impl Shell {
         let message = match (on, status) {
             (true, AutostartState::DisabledByWindows) => {
                 if open_path(std::path::Path::new("ms-settings:startupapps")).is_ok() {
-                    daozai::tr!("请在 Windows「启动应用」中启用岛仔", "Enable Daozai in Windows Startup apps")
+                    daozai::tr!("请在 Windows「启动应用」中启用汐屿", "Enable Xiyu in Windows Startup apps")
                 } else {
-                    daozai::tr!("请在任务管理器的「启动应用」中启用岛仔", "Enable Daozai in Task Manager's Startup apps")
+                    daozai::tr!("请在任务管理器的「启动应用」中启用汐屿", "Enable Xiyu in Task Manager's Startup apps")
                 }
             }
             (true, AutostartState::On) => daozai::tr!("已设为开机启动", "Starts with Windows"),
@@ -704,7 +735,7 @@ impl eframe::App for Shell {
         if music_on && guarded && !self.guard_notified {
             // 资源保护熔断：停止音乐会话轮询（含封面、网易云日志）与歌词查询，保住用户电脑，重启后恢复。
             self.guard_notified=true;self.app.opts.fetch_lyrics=false;
-            self.app.alert("岛仔已暂停音乐功能",daozai::tr!("检测到资源占用异常，已暂停读取音乐信息和歌词。重启岛仔即可恢复；诊断记录在数据目录的 diagnostics 文件夹。", "High resource usage detected. Restart Daozai to resume music and lyrics. Details are in the diagnostics folder."),0,false);
+            self.app.alert("汐屿已暂停音乐功能",daozai::tr!("检测到资源占用异常，已暂停读取音乐信息和歌词。重启汐屿即可恢复；诊断记录在数据目录的 diagnostics 文件夹。", "High resource usage detected. Restart Xiyu to resume music and lyrics. Details are in the diagnostics folder."),0,false);
         }
         self.media_enabled.store(music_on && !guarded,std::sync::atomic::Ordering::Relaxed);
         if !music_on {
@@ -1279,7 +1310,7 @@ impl eframe::App for Shell {
                     }
                 }
                 Cmd::RestartApp=>{
-                    if !self.restart_app(){self.app.say(daozai::tr!("无法重新启动岛仔，请从托盘退出后手动打开", "Could not restart Daozai. Quit from the tray and reopen it."));}
+                    if !self.restart_app(){self.app.say(daozai::tr!("无法重新启动汐屿，请从托盘退出后手动打开", "Could not restart Xiyu. Quit from the tray and reopen it."));}
                 }
                 Cmd::Open(p) => {if let Err(e)=open_path(&p){self.app.say(e);}},
                 Cmd::OpenUrl(url)=>{
@@ -1738,7 +1769,7 @@ mod open_path_tests {
 
     #[test]
     fn unassociated_files_offer_open_with_and_cancellation_is_normal(){
-        let path=std::env::temp_dir().join(format!("岛仔 无关联-{}.daozai-open-test",std::process::id()));
+        let path=std::env::temp_dir().join(format!("汐屿 无关联-{}.daozai-open-test",std::process::id()));
         std::fs::write(&path,b"fixture").unwrap();
         for cancel in [false,true]{
             let mut chosen=false;
@@ -1786,7 +1817,7 @@ fn main() -> std::process::ExitCode {
         return match daozai::mcp::run_stdio() {
             Ok(()) => std::process::ExitCode::SUCCESS,
             Err(error) => {
-                eprintln!("岛仔 MCP：{error}");
+                eprintln!("汐屿 MCP：{error}");
                 std::process::ExitCode::FAILURE
             }
         };
@@ -1800,7 +1831,7 @@ fn main() -> std::process::ExitCode {
     if let Some(code)=daozai::sdk_spike::command(){return code;}
     daozai::locale::set(daozai::model::Settings::load().language);
     diagnostics::install();
-    // 收集诊断：在单实例检查、创建窗口和初始化显卡之前处理，岛仔启动即崩溃、卡死时也能用。
+    // 收集诊断：在单实例检查、创建窗口和初始化显卡之前处理，汐屿启动即崩溃、卡死时也能用。
     #[cfg(windows)]
     if daozai::diagnostics_tool::requested(std::env::args()) {
         return match daozai::diagnostics_tool::run(&daozai::model::config_dir()) {
@@ -1811,13 +1842,13 @@ fn main() -> std::process::ExitCode {
     match run() {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
-            diagnostics::report(daozai::tr!("岛仔启动或运行失败。", "Daozai could not start or encountered an error."), &error.to_string());
+            diagnostics::report(daozai::tr!("汐屿启动或运行失败。", "Xiyu could not start or encountered an error."), &error.to_string());
             std::process::ExitCode::FAILURE
         }
     }
 }
 
-// 性能复测使用独立数据目录，避开日常岛仔的托盘和安装信息。
+// 性能复测使用独立数据目录，避开日常汐屿的托盘和安装信息。
 /// 本进程在 DX12 适配器上的显存（本地段）与共享内存（非本地段）占用，由系统按进程统计，含驱动内部分配。
 #[cfg(windows)]
 fn dxgi_memory_usage(adapter:&eframe::wgpu::Adapter)->Option<[usize;2]> {
@@ -1928,7 +1959,7 @@ fn request_material_restart(app: &mut App, ctx: &egui::Context, fallback: bool) 
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         true
     } else {
-        app.say(daozai::tr!("无法重新启动岛仔，请从托盘退出后手动打开", "Could not restart Daozai. Quit from the tray and reopen it."));
+        app.say(daozai::tr!("无法重新启动汐屿，请从托盘退出后手动打开", "Could not restart Xiyu. Quit from the tray and reopen it."));
         ctx.request_repaint();
         false
     }
@@ -1960,7 +1991,7 @@ fn run() -> eframe::Result<()> {
     #[cfg(windows)]
     if !profiling_island() && !daozai::tray::single_instance() {
         if !daozai::tray::activate_existing(std::env::args().any(|arg|arg=="--calendar")) {
-            diagnostics::report("岛仔已在运行，但暂时无法打开窗口。\n请稍后重试；若仍无法打开，请在任务管理器的“详细信息”中结束 daozai.exe 后重试。", "已有实例可能正在启动或已无响应。请稍后重试；若仍无法打开，请在任务管理器的“详细信息”中结束 daozai.exe，再重新启动。");
+        diagnostics::report("汐屿已在运行，但暂时无法打开窗口。\n请稍后重试；若仍无法打开，请在任务管理器的“详细信息”中结束 xiyu.exe 后重试。", "已有实例可能正在启动或已无响应。请稍后重试；若仍无法打开，请在任务管理器的“详细信息”中结束 xiyu.exe，再重新启动。");
         }
         return Ok(());
     }
@@ -1968,7 +1999,7 @@ fn run() -> eframe::Result<()> {
     if !profiling_island(){std::thread::spawn(daozai::record_install_size);}
     diagnostics::startup("初始化图形窗口");
     let viewport = egui::ViewportBuilder::default()
-        .with_title("岛仔").with_icon(daozai::theme::app_icon())
+        .with_title("汐屿").with_icon(daozai::theme::app_icon())
         .with_inner_size([app::CANVAS_W, app::WIN_H])
         .with_decorations(false)
         .with_transparent(true)
@@ -1979,7 +2010,7 @@ fn run() -> eframe::Result<()> {
         .with_visible(false);
     let opts = eframe::NativeOptions { viewport, vsync: !cfg!(windows), ..Default::default() };
     graphics::run(opts,|opts|{
-        let result=eframe::run_native("岛仔",opts,Box::new(|cc|Ok(Box::new(Shell::new(cc)))));
+        let result=eframe::run_native("汐屿",opts,Box::new(|cc|Ok(Box::new(Shell::new(cc)))));
         #[cfg(all(windows, feature = "sdk-material"))]
         if daozai::material::report_run_failure(&result) {
             #[cfg(feature = "sdk-js")]

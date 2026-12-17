@@ -1,3 +1,9 @@
+汐屿的上游归属
+汐屿基于岛仔 Daozai v0.6.77（https://github.com/Renly1994/xiaotang-daozai）演化。
+上游 Copyright (c) 2026 小唐的Token and Daozai contributors，依 MIT License 授权。
+上游完整许可文本见随包 LICENSE；以下为上游及汐屿使用的第三方组件、素材与许可声明。
+汐屿新增的品牌图标与自有实现不改变上游及以下各权利人的权利归属。
+
 Google Antigravity 品牌标识
 assets/ai-icons/antigravity.svg 使用 Google Antigravity 官方单色图标，保留透明背景。
 官方素材：https://antigravity.google/press

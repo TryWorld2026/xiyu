@@ -1,27 +1,79 @@
-name: 问题反馈
-description: 提交可复现的功能或显示问题
-title: "[Bug] "
+name: 问题报告
+description: 报告汐屿预览版的可复现故障或兼容性问题
+title: "[问题] "
+labels: []
 body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请移除令牌、账号、邮件、消息、个人路径等敏感信息。安全问题请走 Security → Report a vulnerability，不要在此公开细节。
   - type: input
     id: version
     attributes:
-      label: 岛仔版本
-      placeholder: v0.6.39
+      label: 汐屿版本
+      description: 设置／关于页显示的版本，或 xiyu.exe 的 ProductVersion。
+      placeholder: "0.8.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: delivery
+    attributes:
+      label: 获取方式
+      options:
+        - GitHub Release 的便携预览归档
+        - 从本仓库源码自行构建
+        - 其他（在补充说明中写明）
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: 系统与显示环境
-      placeholder: Windows 11，125% 缩放，单显示器
-  - type: textarea
-    id: reproduction
+      label: Windows 与显示环境
+      description: Windows 版本与架构、显示器数量／缩放；如涉及图形问题，请说明显卡或远程桌面环境。
+      placeholder: "Windows 11 x64，单屏 1920×1080，100%"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
     attributes:
-      label: 操作步骤、实际结果与预期结果
+      label: 相关区域
+      options:
+        - 汐光外观、潮线或此刻层
+        - 展开页、悬停、点击或收起
+        - 音乐／专注／Codex 状态
+        - 首次启动、旧配置迁移或品牌
+        - 设置、托盘、通知或其它皮肤
+        - 安装、更新、诊断或性能
+        - 其他
     validations:
       required: true
   - type: textarea
-    id: screenshot
+    id: steps
     attributes:
-      label: 截图或脱敏日志
-      description: 请遮挡邮箱、验证码和私人日程；不要上传密码、Cookie、登录 JSON 或数据目录。
+      label: 复现步骤
+      description: 请写出从启动到问题出现的最短步骤；若只出现过一次，也请说明。
+      placeholder: "1. 以全新数据目录启动…\n2. 播放音乐…\n3. 悬停展开…"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际结果与预期结果
+      description: 分别说明发生了什么，以及你期待什么。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 已脱敏的诊断（可选）
+      description: 可附最小日志或离线预览图；请先检查并移除敏感内容，不要粘贴完整用户数据目录。
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我确认这不是尚未修复的安全漏洞公开细节，附件不含真实令牌、账号或个人数据。
+          required: true
+        - label: 我已搜索现有 issue，没有找到相同问题。
+          required: true

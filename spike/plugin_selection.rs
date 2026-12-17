@@ -130,7 +130,7 @@ impl Registration {
             trigger: Cell::new(None),
             keys: (vk << 16) | modifiers.0,
         });
-        // 消息窗口及其子类回调都运行在岛仔界面线程。
+        // 消息窗口及其子类回调都运行在汐屿界面线程。
         unsafe {
             let hwnd = CreateWindowExW(
                 WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WINDOW_STYLE(0),

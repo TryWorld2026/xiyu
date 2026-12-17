@@ -586,7 +586,7 @@ pub fn battery(c: &Card, cx: f32, cy: f32, pct: Option<u8>, charging: bool, k: f
     let col = if charging {
         theme::CHARGE
     } else if level < 0.2 {
-        theme::RED
+        theme::danger()
     } else {
         Color32::from_rgb(220, 220, 224)
     };

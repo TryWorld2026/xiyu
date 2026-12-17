@@ -1,44 +1,46 @@
-# 参与开发
+# 参与汐屿开发
 
-欢迎反馈兼容性问题、修复 bug 或完善使用说明。提交较大的功能前，先开 Issue 说明具体场景与预期行为。
+汐屿是基于岛仔 Daozai（MIT）演化的独立预览分支，目前处于 `0.x` 阶段。我们优先接受能让默认汐光更清楚、更可靠、更省电的改动，而不是继续堆叠常驻组件。
 
-有新功能、已有分支或 PR 想迁成插件，可从[插件作者入门与 PR 迁移](docs/plugins/author-guide.md)开始。
+## 开发环境
 
-## 本地开发
-
-安装 Rust stable、Visual Studio C++ 构建工具和 Windows SDK，克隆仓库后运行：
-
-```powershell
-cargo build --locked --bin daozai
-cargo test --locked --all-targets --features record -- --test-threads=1
-```
-
-为开发实例指定独立目录，避免覆盖日常使用数据：
+- Windows 10/11 x64；稳定版 Rust 工具链（MSVC 目标）。
+- 构建主程序需要 `sdk-js,sdk-material` 特性；`record` 仅用于无窗口录制器。
+- 图标主稿在 `assets/brand/`，已生成的透明 PNG 与多尺寸 ICO 随源码保存。只有修改图标时才需要重新运行 `scripts/build-brand-assets.py`（Python、Pillow、numpy）。
 
 ```powershell
-$env:DAOZAI_DATA_DIR = Join-Path $env:TEMP 'daozai-development'
-cargo run --locked --bin daozai
+# 在仓库根目录运行
+cargo check --locked --features sdk-js,sdk-material --bin xiyu
+
+# 定向验证示例
+cargo test --locked --lib tide::
+cargo test --locked --features sdk-js --lib ui_tests::tide_moment
+cargo test --locked --lib brand::
 ```
 
-常规测试使用合成数据。带 `#[ignore]` 的真实账号测试或截图导出测试须按需要显式运行；不要在公共 CI 中连接私人账号。
+完整库测试包含依赖桌面窗口、系统主题与捕获环境的项目，在不同机器上不一定得到相同结果。提交说明中请写清实际运行的命令与结果；未运行的项目不要写成通过。软件光栅预览是离线图像，不是桌面现场截图。
 
-## 代码导航
+## 分支与提交
 
-| 目录／文件 | 内容 |
-| --- | --- |
-| `src/main.rs` | Windows 外壳、系统状态和后台服务衔接 |
-| `src/app.rs`、`src/pages.rs` | 状态与主界面 |
-| `src/calendar.rs`、`src/calendar_ui.rs` | CalDAV、重复日程、月历与列表 |
-| `src/mail.rs`、`src/mail_reader.rs` | IMAP、MIME、验证码与邮件阅读 |
-| `src/quota*.rs` 及 provider 模块 | AI 额度与连接 |
-| `src/native.rs`、`src/system.rs` | 原生窗口、输入、拖放和系统事件 |
-| `src/ui_tests.rs` | 无窗口交互与布局回归测试 |
-| `src/bin/daozai-record` | 合成数据演示与软件渲染器 |
-| `vendor/` | 少量必要的上游补丁，见依赖说明 |
-| `installer/`、`scripts/` | 安装、卸载与打包 |
+- `main` 始终保留一个可构建、可交付的快照，不强制推送，不改写已发布标签。
+- 新功能、较大修复和文档整理使用短生命周期分支，例如 `feat/tide-queue`、`fix/welcome-backup`、`docs/security-policy`；完成后通过拉取请求合并，保持一个变更一个目的。
+- 提交信息使用祈使语气与明确范围，推荐 `feat:`、`fix:`、`docs:`、`chore:`、`refactor:`、`test:` 前缀。一个提交只包含同一目的的源码、测试和对应文档。
+- 禁止提交 `target/`、`outputs/`、`data/`、可执行文件、安装包、真实用户设置、日志、令牌、签名私钥或代码签名证书。发布归档作为 GitHub Release 附件，不写进源码历史。
+- 引入依赖、素材或第三方代码前说明来源与许可证，并更新 `THIRD_PARTY_NOTICES.txt`。不得把上游或其他产品的品牌素材作为汐屿自有资产。
 
-## 提交要求
+## 产品边界
 
-修 bug 时提供能复现的测试；界面变更附不含私人信息的截图。保持改动聚焦，不把个人配置、授权码、Cookie、编译产物或真实账号数据提交到仓库。
+- 先保持原创汐光、语义潮线、此刻层与原生页面可达，再考虑新增模块；不要默认打开吉祥物或额度常驻来挤占潮线。
+- 此刻层只表达真实来源：运行中的专注、有标题的媒体、Codex 插件的新鲜运行状态或待回答事项。不要按标题编造专辑颜色、进度、任务事件或“正在运行”。
+- 运行界面用「汐屿 / Xiyu」；`DAOZAI_*` 环境变量、内部包名、旧数据目录和适配器名是兼容接口，不因品牌清理而删除。关于页与许可证中的上游 MIT 署名必须保留。
+- 后台不可见时不驱动潮线重绘；减少动效时停在可理解的静态状态。玻璃透镜失败回退不借机改写未备份的旧配置。
 
-源码贡献按仓库 MIT 许可提交；第三方素材须同时提交准确的来源与许可声明。不要修改或移除 vendored 依赖的原始版权声明。
+## 提交拉取请求前
+
+- [ ] 变更与现有产品边界一致，没有扩大到无关模块。
+- [ ] 新行为有可重复的测试或说明无法自动验证的原因；修 bug 时覆盖失败路径。
+- [ ] 相关定向测试、构建或文档链接检查通过，并如实记录结果与未覆盖范围。
+- [ ] 未附带真实数据、密钥、构建产物或个人路径；没有新增未经许可的第三方内容。
+- [ ] 用户可见行为变化已写入 `CHANGELOG.md`，稳定版本以 `vMAJOR.MINOR.PATCH` 注解标签标记。
+
+安全问题的报告方式与支持范围见 [SECURITY.md](SECURITY.md)，请勿在公开 issue 中粘贴漏洞细节或敏感数据。

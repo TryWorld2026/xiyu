@@ -1,4 +1,4 @@
-//! 岛仔：Windows 顶部「灵动岛」。
+//! 汐屿：Windows 顶部「灵动岛」。
 //!
 //! - `app` / `pages`：与平台无关的界面与动效（外壳与录制器共用）
 //! - `anim` / `paint` / `shape` / `theme`：弹簧、矢量绘制、面板轮廓、配色字体
@@ -41,6 +41,10 @@ mod lunar_calendar;
 mod calendar_editor;
 pub mod glass;
 mod animated_skin;
+mod moment;
+mod tide;
+pub mod lens_guard;
+pub mod brand;
 pub mod skin_paint;
 pub mod icons;
 pub mod input;

@@ -116,7 +116,7 @@ impl ReminderPicker {
             }
         }
         let note=self.repeat_note.as_deref();
-        let (label,color)=if !self.error.is_empty(){(self.error.as_str(),theme::RED)}else if let Some(note)=note.filter(|n|!n.is_empty()){(note,theme::BLUE)}else{(crate::tr!("已完成", "Done"),theme::GRAY)};
+        let (label,color)=if !self.error.is_empty(){(self.error.as_str(),theme::danger())}else if let Some(note)=note.filter(|n|!n.is_empty()){(note,theme::action())}else{(crate::tr!("已完成", "Done"),theme::GRAY)};
         let w=c.text(42.0,79.0,&c.fit(label,9.0,W::Regular,146.0),9.0,W::Regular,color,H::Left);
         if self.error.is_empty() && note==Some(""){c.text(42.0+w+4.0,79.0,crate::tr!("· 下方可设每周重复", "· Repeat weekly"),9.0,W::Regular,theme::DIM,H::Left);}
         let (skip,b)=capsule(c,41.0,105.0,100.0,22.0,"task-reminder-skip",theme::BTN,theme::BTN_HOVER);

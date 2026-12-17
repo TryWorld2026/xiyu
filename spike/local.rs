@@ -561,7 +561,7 @@ impl Manifest {
         let ApiHeader { api } = serde_json::from_str(contents)?;
         if api > u64::from(API_VERSION) {
             return Err(fail(&format!(
-                "需要更新岛仔。此插件需要 API v{api}，当前支持 v{API_VERSION}"
+                "需要更新汐屿。此插件需要 API v{api}，当前支持 v{API_VERSION}"
             )));
         }
         let manifest: Self = serde_json::from_str(contents)?;
@@ -3033,6 +3033,12 @@ impl LocalPlugins {
             None => (None, StatusHealth::Waiting),
         };
         Some((package.manifest.name.as_str(), snapshot, health))
+    }
+
+    /// 集成测试只注入已解析的状态快照；真实刷新、新鲜度与启用检查仍然照常生效。
+    #[cfg(test)]
+    pub(crate) fn set_status_for_test(&mut self, id: &str, status: PluginStatus) {
+        self.status.insert(id.to_string(), Ok((self.interactions.revision, status)));
     }
     pub fn has_card(&self) -> bool {
         !self.cards.is_empty()

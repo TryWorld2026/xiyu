@@ -42,7 +42,7 @@ enum Switch {
 
 const WEATHER: &[(Switch, &str, &str)] = &[
     (Switch::Desktop, "桌面落雪", "飘雪、窗沿积雪和桌面装饰"),
-    (Switch::Island, "岛仔积雪", "雪沿随岛体的形状与停靠位置变化"),
+    (Switch::Island, "汐屿积雪", "雪沿随岛体的形状与停靠位置变化"),
     (Switch::Pause, "暂停下雪", "暂时收起桌面特效，保留现有积雪"),
     (Switch::Accumulate, "地面与窗沿积雪", "关闭后雪花继续飘落"),
     (
@@ -234,9 +234,9 @@ impl App {
                     settings_hint(
                         ui,
                         if controls.island {
-                            "岛仔积雪已开启"
+                            "汐屿积雪已开启"
                         } else {
-                            "岛仔积雪已关闭"
+                            "汐屿积雪已关闭"
                         },
                     );
                 });

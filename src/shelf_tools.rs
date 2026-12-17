@@ -28,14 +28,14 @@ fn output_dir() -> io::Result<PathBuf> {
     use windows::Win32::System::Com::CoTaskMemFree;
     use windows::Win32::UI::Shell::{FOLDERID_Downloads, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
     if std::env::var_os("DAOZAI_DATA_DIR").is_some() {
-        return Ok(crate::model::config_dir().join("岛仔导出"));
+        return Ok(crate::model::config_dir().join("汐屿导出"));
     }
     unsafe {
         let wide =
             SHGetKnownFolderPath(&FOLDERID_Downloads, KF_FLAG_DEFAULT, None).map_err(io::Error::other)?;
         let path = wide.to_string();
         CoTaskMemFree(Some(wide.0.cast()));
-        Ok(PathBuf::from(path.map_err(io::Error::other)?).join("岛仔导出"))
+        Ok(PathBuf::from(path.map_err(io::Error::other)?).join("汐屿导出"))
     }
 }
 
@@ -257,7 +257,7 @@ impl App {
                 crate::tr!("处理中…", "Working…"),
                 size::SMALL,
                 W::Semibold,
-                theme::BLUE,
+                theme::action(),
                 H::Left,
             );
             return false;

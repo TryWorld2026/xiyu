@@ -83,9 +83,9 @@ pub(crate) fn settings(ui: &mut egui::Ui) {
     let sense = if drag { Sense::drag() } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 88.0), sense);
     if scene == Scene::Gaze {
-        crate::extras::settings_hint(ui, crate::tr!("在预览区移动鼠标，看看岛仔的眼神。", "Move your pointer in the preview to guide Daozai’s eyes."));
+        crate::extras::settings_hint(ui, crate::tr!("在预览区移动鼠标，看看汐屿的眼神。", "Move your pointer in the preview to guide Xiyu’s eyes."));
     } else if drag {
-        crate::extras::settings_hint(ui, crate::tr!("在预览区左右拖动，松手看岛仔回弹。", "Drag left or right here and release to see Daozai spring back."));
+        crate::extras::settings_hint(ui, crate::tr!("在预览区左右拖动，松手看汐屿回弹。", "Drag left or right here and release to see Xiyu spring back."));
     }
     if changed { ui.scroll_to_rect(Rect::from_min_max(rect.min, ui.min_rect().right_bottom()), None); }
     if !ui.is_rect_visible(rect) || ui.input(|i| i.viewport().minimized == Some(true) || i.viewport().close_requested()) { return; }

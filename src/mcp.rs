@@ -1,4 +1,4 @@
-//! 岛仔的本地 MCP 入口。stdio 子进程只转发有类型的请求，由岛仔实例执行。
+//! 汐屿的本地 MCP 入口。stdio 子进程只转发有类型的请求，由汐屿实例执行。
 use crate::app::{App, Phase, CALENDAR_PAGE, FOCUS_PAGE, TODO_PAGE};
 use crate::model::{self, TodoItem};
 use chrono::{Local, NaiveDate, NaiveDateTime, TimeZone};
@@ -17,7 +17,7 @@ use std::{
 const MAX_FRAME: u64 = 128 * 1024;
 const CALL_TIMEOUT: Duration = Duration::from_secs(2);
 const SOCKET_TIMEOUT: Duration = Duration::from_secs(3);
-const INACTIVE: &str = "请启动岛仔，并在「设置 → 通用 → MCP 接入」启用服务。";
+const INACTIVE: &str = "请启动汐屿，并在「设置 → 通用 → MCP 接入」启用服务。";
 const PROTOCOL: &str = "2025-11-25";
 type Outcome = Result<Value, String>;
 
@@ -244,7 +244,7 @@ impl Drop for Bridge {
     }
 }
 
-/// 由岛仔界面线程在一帧结束后同步权限并处理请求。
+/// 由汐屿界面线程在一帧结束后同步权限并处理请求。
 #[derive(Default)]
 pub struct Host {
     enabled: bool,
@@ -272,7 +272,7 @@ impl Host {
             let result = if screen_locked {
                 Err("请解锁 Windows 后重试。".into())
             } else if Instant::now() >= pending.expires {
-                Err("岛仔响应超时，请重试。".into())
+                Err("汐屿响应超时，请重试。".into())
             } else {
                 app.handle_mcp(pending.request)
             };
@@ -310,9 +310,9 @@ fn handle_bridge(mut stream: TcpStream, token: &str, sender: &mpsc::SyncSender<P
     }
     let (reply, result) = mpsc::channel();
     sender.try_send(Pending { request: envelope.request, expires: Instant::now() + CALL_TIMEOUT, reply })
-        .map_err(|_| io::Error::other("岛仔正忙"))?;
+        .map_err(|_| io::Error::other("汐屿正忙"))?;
     ctx.request_repaint_of(egui::ViewportId::ROOT);
-    let response = result.recv_timeout(CALL_TIMEOUT).unwrap_or_else(|_| Err("岛仔响应超时，请重试。".into()));
+    let response = result.recv_timeout(CALL_TIMEOUT).unwrap_or_else(|_| Err("汐屿响应超时，请重试。".into()));
     write_frame(&mut stream, &response)
 }
 
@@ -337,7 +337,7 @@ fn call_island(request: Request) -> Outcome {
 }
 
 pub(crate) fn client_config(codex: bool) -> String {
-    let path = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("daozai.exe"));
+    let path = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("xiyu.exe"));
     let path = path.to_string_lossy();
     if codex {
         format!("[mcp_servers.daozai]\ncommand = {}\nargs = [\"--mcp\"]\n", json!(path))
@@ -348,17 +348,17 @@ pub(crate) fn client_config(codex: bool) -> String {
 
 fn tool_list() -> Value {
     json!({"tools": [
-        {"name":"add_todo", "description":"在岛仔新增待办。可设本机时间的到期提醒。",
+        {"name":"add_todo", "description":"在汐屿新增待办。可设本机时间的到期提醒。",
          "inputSchema":{"type":"object","additionalProperties":false,"required":["text"],"properties":{
              "text":{"type":"string","minLength":1,"maxLength":300},
              "remind_at":{"type":"string","description":"可选。未来的本机时间，格式 YYYY-MM-DD HH:MM。"},
              "request_id":{"type":"string","maxLength":80,"description":"可选。逻辑请求的唯一 ID，重试时复用以避免重复添加。"}
          }}, "annotations":{"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}},
-        {"name":"list_calendar", "description":"查询岛仔已加载的本机日程、同步日历和邮件邀请，默认今天。只查询当前缓存。",
+        {"name":"list_calendar", "description":"查询汐屿已加载的本机日程、同步日历和邮件邀请，默认今天。只查询当前缓存。",
          "inputSchema":{"type":"object","additionalProperties":false,"properties":{
              "date":{"type":"string","description":"本机日期，格式 YYYY-MM-DD，省略时查询今天。"}
          }}, "annotations":{"readOnlyHint":true,"openWorldHint":false}},
-        {"name":"focus_timer", "description":"查看、开始或继续、暂停、重置岛仔当前的番茄计时。start 带 minutes 会开始一轮新的专注。",
+        {"name":"focus_timer", "description":"查看、开始或继续、暂停、重置汐屿当前的番茄计时。start 带 minutes 会开始一轮新的专注。",
          "inputSchema":{"type":"object","additionalProperties":false,"required":["action"],"properties":{
              "action":{"type":"string","enum":["status","start","pause","reset"]},
              "minutes":{"type":"integer","minimum":1,"maximum":180,"description":"可选，仅用于 start。"}
@@ -372,7 +372,7 @@ fn tool_call(params: &Value, dispatch: impl FnOnce(Request) -> Outcome) -> Value
         Some("add_todo") => serde_json::from_value(args).map(Request::AddTodo),
         Some("list_calendar") => serde_json::from_value(args).map(Request::ListCalendar),
         Some("focus_timer") => serde_json::from_value(args).map(Request::FocusTimer),
-        _ => return json!({"content":[{"type":"text","text":"未知的岛仔工具。"}],"isError":true}),
+        _ => return json!({"content":[{"type":"text","text":"未知的汐屿工具。"}],"isError":true}),
     }.map_err(|_| "工具参数无效，请核对参数名、值和类型。".to_owned()).and_then(dispatch);
     match outcome {
         Ok(value) => json!({"content":[{"type":"text","text":value.to_string()}],"structuredContent":value}),
@@ -417,7 +417,7 @@ impl Session {
                     _ => PROTOCOL,
                 };
                 json!({"protocolVersion":version, "capabilities":{"tools":{}},
-                       "serverInfo":{"name":"daozai","title":"岛仔","version":env!("CARGO_PKG_VERSION")}})
+                       "serverInfo":{"name":"daozai","title":"汐屿","version":env!("CARGO_PKG_VERSION")}})
             }
             "ping" => json!({}),
             "tools/list" if self.ready => tool_list(),

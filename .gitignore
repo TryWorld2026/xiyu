@@ -1,17 +1,42 @@
+# Rust / Windows 构建产物
 /target/
 /prebuilt/
-/daozai.exe
 /dist/
-/design/
-/BUILD-ORDER-*.md
-/UI-SPEC.md
+/artifacts/
+/outputs/
+/xiyu.exe
+/daozai.exe
+/编译并测试-Claude.cmd
 *.pdb
+*.msi
+*.msix
+*.nupkg
+
+# 本机运行数据与日志（可能包含个人配置、缓存或诊断信息）
+/data/
 *.log
+*.bak
+*.tmp
+
+# 本地环境、凭据与签名材料
 .env
 .env.*
+!.env.example
 *.pem
 *.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# Python 资源脚本缓存
+__pycache__/
+*.py[cod]
+
+# 编辑器与操作系统
+.idea/
+.vscode/
+*.swp
 .DS_Store
 Thumbs.db
-/编译并测试-Claude.cmd
-/编译测试版-Claude.cmd
+desktop.ini

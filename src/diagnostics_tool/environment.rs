@@ -244,7 +244,7 @@ impl Drop for EventHandle {
 }
 
 fn recent_events(info: &mut Map<String, Value>) {
-    let faults = events(w!("Application"), w!("*[System[(EventID=1000 or EventID=1001 or EventID=1002) and TimeCreated[timediff(@SystemTime) <= 604800000]] and EventData[Data[@Name='AppName']='daozai.exe' or Data[@Name='P1']='daozai.exe']]"), 30);
+        let faults = events(w!("Application"), w!("*[System[(EventID=1000 or EventID=1001 or EventID=1002) and TimeCreated[timediff(@SystemTime) <= 604800000]] and EventData[Data[@Name='AppName']='xiyu.exe' or Data[@Name='P1']='xiyu.exe']]"), 30);
     let resets = events(w!("System"), w!("*[System[EventID=4101 and TimeCreated[timediff(@SystemTime) <= 604800000]]]"), 20);
     if faults.is_none() || resets.is_none() {
         info.insert("EventQuery".into(), json!("无法读取部分 Windows 事件记录"));

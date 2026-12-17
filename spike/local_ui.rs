@@ -893,7 +893,7 @@ impl LocalPlugins {
             ui,
             "page-shortcuts-display",
             crate::tr!("快捷切换图标", "Page shortcut icons"),
-            crate::tr!("在岛仔展开后的底部与页码点同排显示", "Show next to the page dots at the bottom of the expanded island"),
+            crate::tr!("在汐屿展开后的底部与页码点同排显示", "Show next to the page dots at the bottom of the expanded island"),
             *show,
             true,
         );
@@ -2305,7 +2305,7 @@ impl LocalPlugins {
         if !compatibility_enabled && active != Some(id.as_str()) {
             crate::extras::settings_hint(
                 ui,
-                crate::tr!("材质需要兼容渲染（Direct3D 12），开启后重启岛仔生效。", "Materials require compatibility rendering (Direct3D 12). Enable it and restart Daozai."),
+                crate::tr!("材质需要兼容渲染（Direct3D 12），开启后重启汐屿生效。", "Materials require compatibility rendering (Direct3D 12). Enable it and restart Xiyu."),
             );
             restart = ui.button(crate::tr!("开启并重启", "Enable and restart")).clicked();
         }

@@ -15,6 +15,9 @@ const CHECK_INTERVAL: Duration = Duration::from_secs(24 * 3600);
 const RETRY_INTERVAL: Duration = Duration::from_secs(3600);
 const MANUAL_INTERVAL: Duration = Duration::from_secs(30);
 pub(crate) const AUTO_UPDATE_AVAILABLE: bool = cfg!(all(windows, not(debug_assertions))) && option_env!("DAOZAI_TEST_BUILD").is_none();
+/// 汐屿预览版尚未配置自己的发布源。上游包使用旧品牌与目录，
+/// 在迁移方案落地前不得下载或应用，否则会把汐屿覆盖回上游版本。
+const BRAND_UPDATE_CHANNEL: bool = false;
 #[cfg(windows)]
 const INSTALL_PREPARE_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -183,6 +186,10 @@ impl State {
     }
 
     pub(crate) fn poll(&mut self, ctx: &egui::Context) {
+        #[cfg(not(test))]
+        if !BRAND_UPDATE_CHANNEL {
+            return;
+        }
         self.poll_downloads(ctx, download);
     }
 
@@ -244,7 +251,7 @@ impl State {
                     if background {
                         if self.auto_update == Some(true) {
                             *self.staged.0.lock().unwrap() = Some(update);
-                            self.message = crate::tr!("更新已就绪，从托盘退出岛仔时安装。", "Update ready. It will install when you quit Daozai from the tray.").into();
+                            self.message = crate::tr!("更新已就绪，从托盘退出汐屿时安装。", "Update ready. It will install when you quit Xiyu from the tray.").into();
                         }
                     } else { self.install_now(ctx, update); }
                 }
@@ -267,6 +274,26 @@ impl State {
     }
 
     pub(crate) fn ui(&mut self, ui: &mut egui::Ui) {
+        #[cfg(test)]
+        {
+            // 上游更新状态机的既有测试直接调用 ui，保留其检查按钮与结果渲染。
+            self.upstream_ui(ui);
+            return;
+        }
+        #[cfg(not(test))]
+        self.ui_brand(ui);
+    }
+
+    /// 产品界面只展示汐屿自己的更新渠道状态；预览版明确不提供上游更新入口。
+    pub(crate) fn ui_brand(&mut self, ui: &mut egui::Ui) {
+        if !BRAND_UPDATE_CHANNEL {
+            ui.weak(crate::tr!("汐屿预览版暂未接入自有更新源，不会下载或安装上游更新。", "This Xiyu preview does not use the upstream update channel and will not download or install upstream updates."));
+            return;
+        }
+        self.upstream_ui(ui);
+    }
+
+    fn upstream_ui(&mut self, ui: &mut egui::Ui) {
         let wait = self.manual_wait();
         let staged = self.staged_ready();
         if ui.add_enabled(self.rx.is_none() && !staged && wait.is_zero(), egui::Button::new(crate::tr!("检查更新", "Check for updates"))).clicked() {
@@ -320,7 +347,7 @@ impl State {
         }).id();
         let installing = self.rx.is_some() && self.cancel.is_none();
         ctx.show_viewport_immediate(egui::ViewportId::from_hash_of("daozai-update"),
-            egui::ViewportBuilder::default().with_title(crate::tr!("岛仔更新", "Daozai Update")).with_icon(theme::app_icon())
+            egui::ViewportBuilder::default().with_title(crate::tr!("汐屿更新", "Xiyu Update")).with_icon(theme::app_icon())
                 .with_inner_size([520.0, 416.0]).with_resizable(false).with_decorations(false)
                 .with_transparent(true).with_active(true), |ctx, _| {
                 if focus {
@@ -362,13 +389,13 @@ impl State {
                             ui.image((logo,egui::vec2(52.0,52.0)));
                             ui.add_space(4.0);
                             ui.vertical(|ui| {
-                                ui.label(egui::RichText::new(crate::tr!("岛仔有新版本了", "A Daozai update is available")).font(theme::font(21.0,W::Semibold)));
+                                ui.label(egui::RichText::new(crate::tr!("汐屿有新版本了", "A Xiyu update is available")).font(theme::font(21.0,W::Semibold)));
                                 ui.horizontal(|ui| {
                                     ui.label(egui::RichText::new(option_env!("DAOZAI_BUILD_LABEL").unwrap_or(env!("CARGO_PKG_VERSION"))).color(theme::DIM));
                                     ui.label(egui::RichText::new("→").color(theme::DIM));
                                     egui::Frame::new().fill(theme::alpha_blue(0.12)).corner_radius(6.0)
                                         .inner_margin(egui::Margin::symmetric(8,3)).show(ui, |ui| {
-                                            ui.label(egui::RichText::new(&release.version).color(theme::BLUE).font(theme::font(12.0,W::Semibold)));
+                                            ui.label(egui::RichText::new(&release.version).color(theme::action()).font(theme::font(12.0,W::Semibold)));
                                         });
                                 });
                             });
@@ -394,11 +421,11 @@ impl State {
                             });
                         ui.add_space(4.0);
                         let message = if !self.message.is_empty() { &self.message }
-                            else if self.background_download { crate::tr!("更新下载完成后，将在你从托盘退出岛仔时安装。", "After downloading, the update will install when you quit Daozai from the tray.") }
-                            else { crate::tr!("更新后自动重启，设置和记录会保留。", "Daozai restarts after updating and keeps your settings and history.") };
+                            else if self.background_download { crate::tr!("更新下载完成后，将在你从托盘退出汐屿时安装。", "After downloading, the update will install when you quit Xiyu from the tray.") }
+                            else { crate::tr!("更新后自动重启，设置和记录会保留。", "Xiyu restarts after updating and keeps your settings and history.") };
                         ui.label(egui::RichText::new(message).color(theme::DIM).size(11.5));
                         if self.cancel.is_some() {
-                            ui.add(egui::ProgressBar::new(self.progress).fill(theme::BLUE).desired_height(8.0));
+                            ui.add(egui::ProgressBar::new(self.progress).fill(theme::action()).desired_height(8.0));
                             ui.horizontal(|ui| {
                                 ui.label(egui::RichText::new(if self.progress==0.0{crate::tr!("正在连接下载服务器…", "Connecting to the download server…").into()}else if self.progress<1.0{crate::tr!("正在下载更新 · {:.0}%", "Downloading update · {:.0}%";self.progress*100.0)}else{crate::tr!("正在校验安装包…", "Verifying the download…").into()}).color(theme::GRAY));
                                 if ui.button(crate::tr!("取消下载", "Cancel download")).clicked() { self.cancel.as_ref().unwrap().store(true,Ordering::Relaxed); }
@@ -411,7 +438,7 @@ impl State {
                                     else if self.staged_ready() { crate::tr!("立即安装并重启", "Install and restart now") }
                                     else { crate::tr!("下载并安装", "Download and install") };
                                 let install = egui::Button::new(egui::RichText::new(label).color(theme::WHITE))
-                                    .fill(theme::BLUE).min_size(egui::vec2(ui.available_width(),40.0));
+                                    .fill(theme::action()).min_size(egui::vec2(ui.available_width(),40.0));
                                 if ui.add_enabled(release.package.is_some() && self.rx.is_none(),install).clicked() {
                                     let staged = self.staged.0.lock().unwrap().take();
                                     if let Some(update) = staged { self.install_now(ui.ctx(), update); }
@@ -421,10 +448,10 @@ impl State {
                         }
                         ui.add_space(2.0);
                         ui.horizontal(|ui| {
-                            ui.hyperlink_to(egui::RichText::new(crate::tr!("网盘下载", "Backup drive")).size(11.5).color(theme::BLUE),BACKUP_DOWNLOAD);
+                            ui.hyperlink_to(egui::RichText::new(crate::tr!("网盘下载", "Backup drive")).size(11.5).color(theme::action()),BACKUP_DOWNLOAD);
                             if release.package.as_ref().is_none_or(|p| !p.url.starts_with(GITEE_REPO)) {
                                 ui.label(egui::RichText::new("·").color(theme::DIM));
-                                ui.hyperlink_to(egui::RichText::new("Gitee").size(11.5).color(theme::BLUE), GITEE_RELEASES);
+                                ui.hyperlink_to(egui::RichText::new("Gitee").size(11.5).color(theme::action()), GITEE_RELEASES);
                             }
                             ui.label(egui::RichText::new("·").color(theme::DIM));
                             ui.hyperlink_to(egui::RichText::new(crate::tr!("浏览器下载", "Download in browser")).size(11.5).color(theme::GRAY),&release.page);
@@ -440,10 +467,10 @@ impl State {
 
 }
 
-/// 只统计岛仔自己的文件（KB）。共享安装文件夹里的其他软件不算在内。
+/// 只统计汐屿自己的文件（KB）。共享安装文件夹里的其他软件不算在内。
 /// 诊断脚本已内嵌在程序里（`--collect-diagnostics`），安装目录不再附带单独的诊断文件。
 fn own_files_kb(dir: &std::path::Path) -> u32 {
-    let bytes: u64 = ["daozai.exe", "Uninstall.exe", "LICENSE", "THIRD_PARTY_NOTICES.txt"].iter()
+    let bytes: u64 = ["xiyu.exe", "Uninstall.exe", "LICENSE", "THIRD_PARTY_NOTICES.txt"].iter()
         .filter_map(|name| std::fs::metadata(dir.join(name)).ok()).filter(|meta| meta.is_file()).map(|meta| meta.len()).sum();
     bytes.div_ceil(1024).min(u64::from(u32::MAX)) as u32
 }
@@ -473,7 +500,7 @@ fn clip_update_window(rect: egui::Rect, scale: f32) {
     unsafe extern "system" fn visit(hwnd: HWND, data: LPARAM) -> BOOL {
         let mut title = [0u16; 64];
         let len = GetWindowTextW(hwnd, &mut title) as usize;
-        if !matches!(String::from_utf16_lossy(&title[..len]).as_str(), "岛仔更新" | "Daozai Update") { return BOOL(1); }
+        if !matches!(String::from_utf16_lossy(&title[..len]).as_str(), "汐屿更新" | "Xiyu Update" | "Daozai Update") { return BOOL(1); }
         let &(rect, scale) = &*(data.0 as *const (egui::Rect, f32));
         let region = update_window_region(rect, scale);
         let old = CreateRectRgn(0, 0, 0, 0);
@@ -863,7 +890,7 @@ mod install_size_tests {
     fn install_size_counts_only_daozai_files() {
         let dir = std::env::temp_dir().join(format!("daozai-size-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("Other App")).unwrap();
-        std::fs::write(dir.join("daozai.exe"), vec![0u8; 3000]).unwrap();
+        std::fs::write(dir.join("xiyu.exe"), vec![0u8; 3000]).unwrap();
         std::fs::write(dir.join("LICENSE"), vec![0u8; 100]).unwrap();
         std::fs::write(dir.join("Other App").join("big.bin"), vec![0u8; 5 * 1024 * 1024]).unwrap();
         std::fs::write(dir.join("other.exe"), vec![0u8; 2 * 1024 * 1024]).unwrap();

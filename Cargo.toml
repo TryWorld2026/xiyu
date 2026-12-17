@@ -1,18 +1,18 @@
 [package]
 name = "daozai"
-version = "0.6.77"
+version = "0.8.0"
 edition = "2021"
 license = "MIT"
-description = "岛仔：Windows 顶部的桌面伙伴与信息岛"
-repository = "https://github.com/Renly1994/xiaotang-daozai"
-default-run = "daozai"
+description = "汐屿：以潮线表达此刻的 Windows 原创灵动岛"
+repository = "https://github.com/TryWorld2026/xiyu"
+default-run = "xiyu"
 
 [lib]
 name = "daozai"
 path = "src/lib.rs"
 
 [[bin]]
-name = "daozai"
+name = "xiyu"
 path = "src/main.rs"
 
 [[bin]]

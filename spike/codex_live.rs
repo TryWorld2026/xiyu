@@ -86,6 +86,8 @@ pub(crate) struct Client {
     retry_at: Option<Instant>,
     #[cfg(test)]
     test_endpoint: Option<(String, HeaderValue)>,
+    #[cfg(test)]
+    kept_pending: bool,
 }
 
 #[derive(Default)]
@@ -133,7 +135,18 @@ impl Client {
         &self.snapshot.pending
     }
 
+    #[cfg(test)]
+    pub(crate) fn set_pending_for_test(&mut self, pending: Vec<PendingRequest>) {
+        self.snapshot.pending = pending;
+        self.kept_pending = true;
+    }
+
     pub(crate) fn poll(&mut self, enabled: bool, ctx: &egui::Context) {
+        #[cfg(test)]
+        if self.kept_pending {
+            self.snapshot.status = ConnectionStatus::Connected;
+            return;
+        }
         if !enabled || !self.is_configured() {
             self.snapshot = Snapshot::default();
             self.worker = None;
@@ -393,7 +406,7 @@ fn run(
     let mut session = Session::default();
     let mut next_list = Instant::now();
     let init = session.query(Query::Initialize, "initialize", json!({
-        "clientInfo":{"name":"daozai_shared_session","title":"岛仔","version":env!("CARGO_PKG_VERSION")},
+        "clientInfo":{"name":"daozai_shared_session","title":"汐屿","version":env!("CARGO_PKG_VERSION")},
         "capabilities":{"experimentalApi":true,"requiredHumanApproval":true},
     }), next_list);
     if send(socket, init).is_err() {
@@ -1007,7 +1020,7 @@ fn permissions_approval(params: &Value) -> RequestKind {
     let permissions = serde_json::to_string_pretty(&params["permissions"])
         .ok()
         .filter(|permissions| permissions != "null" && readable(permissions, 2048, true));
-    let mut details = String::from("权限范围请在 Codex 核对。岛仔可拒绝本次请求。");
+    let mut details = String::from("权限范围请在 Codex 核对。汐屿可拒绝本次请求。");
     if let Some(reason) = reason {
         details.push_str(&format!("\n原因　{reason}"));
     }

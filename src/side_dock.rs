@@ -180,7 +180,7 @@ impl App {
                 SideItem::Music => paint::playback_bars(c, cx, mid, self.t, self.media.playing, theme::WHITE),
                 SideItem::Focus => {
                     let minutes = (self.pomo.remaining / 60.0).ceil().max(0.0) as u32;
-                    let color = if self.pomo.phase == Phase::Focus { theme::RED_TOP } else { theme::GREEN };
+                    let color = if self.pomo.phase == Phase::Focus { theme::signal() } else { theme::rest_accent() };
                     c.circle(cx, mid - 5.0, 3.0, color);
                     c.text(cx, mid + 9.0, &format!("{minutes}′"), size::TINY, W::Semibold, theme::WHITE, H::Center);
                 }

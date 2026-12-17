@@ -14,7 +14,7 @@ fn christmas_desktop_and_island_snow_are_independent() -> Result<()> {
         "owner": "status", "capabilities": ["status.page", "settings", "appearance.christmas"],
         "dataVersion": 1, "permissions": {}, "settings": [
             {"key": "desktop-snow", "label": "桌面落雪", "type": "switch", "default": "true"},
-            {"key": "island-snow", "label": "岛仔积雪", "type": "switch", "default": "false"}
+            {"key": "island-snow", "label": "汐屿积雪", "type": "switch", "default": "false"}
         ],
     });
     let mut invalid = manifest.clone();
@@ -1393,7 +1393,7 @@ mod material_tests {
             .install(&path)
             .unwrap_err()
             .to_string()
-            .contains("需要更新岛仔"));
+            .contains("需要更新汐屿"));
 
         future["api"] = json!(API_VERSION + 1);
         fs::write(&path, serde_json::to_vec(&future)?)?;
@@ -1401,7 +1401,7 @@ mod material_tests {
             .install(&path)
             .unwrap_err()
             .to_string()
-            .contains("需要更新岛仔"));
+            .contains("需要更新汐屿"));
         assert!(!host.records.contains_key("example.material"));
         fs::remove_dir_all(root)?;
         Ok(())

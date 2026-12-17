@@ -8,6 +8,7 @@
 use eframe::egui::{self, Color32, FontData, FontDefinitions, FontFamily, FontId};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::cell::Cell;
 
 // ---------- 颜色（原版逐像素取色，少量为审美微调） ----------
 pub const RED: Color32 = Color32::from_rgb(242, 48, 70);
@@ -36,8 +37,72 @@ pub const YELLOW: Color32 = Color32::from_rgb(255, 196, 61);
 /// 无线设备电量 10–19%：介于黄色“一般”和红色“即将耗尽”之间。
 pub const ORANGE: Color32 = Color32::from_rgb(255, 138, 61);
 
+// 汐光不是另一套硬编码在控件里的皮肤：页面在绘制时读取当前配色语义。
+// 仅当前线程正在绘制汐光时切换，其他皮肤仍得到原来的常量值。
+thread_local! {
+    static TIDE_PALETTE: Cell<bool> = const { Cell::new(false) };
+}
+
+pub(crate) fn set_tide_palette(active: bool) {
+    TIDE_PALETTE.with(|palette| palette.set(active));
+}
+
+fn tide_palette() -> bool {
+    TIDE_PALETTE.with(Cell::get)
+}
+
+/// 可操作项、进度和当前选中状态。汐光中用冷青，和岛体潮线一致。
+pub(crate) fn action() -> Color32 {
+    if tide_palette() { Color32::from_rgb(133, 224, 239) } else { BLUE }
+}
+
+/// 专注计时与持续活动的主信号。汐光中由旧版的番茄红改为冷青。
+pub(crate) fn signal() -> Color32 {
+    if tide_palette() { Color32::from_rgb(143, 231, 241) } else { RED_TOP }
+}
+
+/// 主信号按钮的较深一档，保证白色图标/文字有足够对比。
+pub(crate) fn signal_deep() -> Color32 {
+    if tide_palette() { Color32::from_rgb(78, 181, 207) } else { RED }
+}
+
+/// 主信号按钮的悬停高光。
+pub(crate) fn signal_hover() -> Color32 {
+    if tide_palette() { Color32::from_rgb(166, 239, 248) } else { Color32::from_rgb(255, 82, 98) }
+}
+
+/// 未完成部分的进度槽。汐光沿用深海蓝绿，不用番茄红。
+pub(crate) fn signal_track() -> Color32 {
+    if tide_palette() { Color32::from_rgb(19, 43, 53) } else { Color32::from_rgb(58, 22, 26) }
+}
+
+/// 休息、等待用户处理等需要停下来的状态。汐光中用暖琥珀。
+pub(crate) fn rest_accent() -> Color32 {
+    if tide_palette() { Color32::from_rgb(255, 197, 139) } else { SOFT_GREEN }
+}
+
+/// 插件或任务正在运行。保留其他皮肤的绿色，在汐光中与岛体冷青统一。
+pub(crate) fn running_accent() -> Color32 {
+    if tide_palette() { Color32::from_rgb(143, 231, 241) } else { SOFT_GREEN }
+}
+
+/// 已暂停、等待下一步操作。
+pub(crate) fn waiting_accent() -> Color32 {
+    if tide_palette() { Color32::from_rgb(255, 207, 140) } else { YELLOW }
+}
+
+/// 错误、失败、破坏性操作。汐光中用柔和玫红，而不是抢眼的番茄红。
+pub(crate) fn danger() -> Color32 {
+    if tide_palette() { Color32::from_rgb(255, 145, 161) } else { RED }
+}
+
+pub(crate) fn danger_bright() -> Color32 {
+    if tide_palette() { Color32::from_rgb(255, 166, 180) } else { RED_TOP }
+}
+
 pub fn alpha_blue(a: f32) -> Color32 {
-    Color32::from_rgba_unmultiplied(BLUE.r(), BLUE.g(), BLUE.b(), (255.0 * a) as u8)
+    let color = action();
+    Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), (255.0 * a) as u8)
 }
 
 /// 字重档位。
@@ -279,11 +344,11 @@ fn build_fonts()->FontDefinitions {
     fonts
 }
 
-/// 各个原生窗口统一使用岛仔品牌图标，避免回落到框架默认图标。
+/// 各个原生窗口统一使用汐屿品牌图标，避免回落到框架默认图标。
 pub fn app_icon()->std::sync::Arc<eframe::egui::IconData>{
     static ICON:std::sync::OnceLock<std::sync::Arc<eframe::egui::IconData>>=std::sync::OnceLock::new();
     ICON.get_or_init(||{
-        let image=image::load_from_memory(include_bytes!("../assets/daozai-logo.png")).expect("岛仔图标资源应有效").thumbnail(128,128).to_rgba8();
+        let image=image::load_from_memory(include_bytes!("../assets/xiyu-icon.png")).expect("汐屿图标资源应有效").thumbnail(128,128).to_rgba8();
         std::sync::Arc::new(eframe::egui::IconData{width:image.width(),height:image.height(),rgba:image.into_raw()})
     }).clone()
 }
@@ -358,5 +423,33 @@ mod tests {
         assert!(fonts.font_data.values().all(|font|matches!(font.font,std::borrow::Cow::Borrowed(_))),"字体不能在每个排版上下文中产生完整副本");
         let cloned=fonts.clone();
         for (name,font) in &fonts.font_data {assert!(std::sync::Arc::ptr_eq(font,&cloned.font_data[name]));}
+    }
+
+    #[test]
+    fn tide_palette_only_changes_the_current_drawing_thread() {
+        super::set_tide_palette(false);
+        assert_eq!(super::action(), super::BLUE);
+        assert_eq!(super::signal(), super::RED_TOP);
+        assert_eq!(super::signal_deep(), super::RED);
+        assert_eq!(super::rest_accent(), super::SOFT_GREEN);
+        assert_eq!(super::danger(), super::RED);
+        let normal_alpha = super::alpha_blue(0.5);
+
+        super::set_tide_palette(true);
+        let action = super::action();
+        let signal = super::signal();
+        assert_ne!(action, super::BLUE);
+        assert!(signal.g() > signal.r(), "汐光专注主信号应是冷青而不是番茄红");
+        assert_eq!(super::danger(), super::Color32::from_rgb(255, 145, 161));
+        assert_eq!(super::rest_accent(), super::Color32::from_rgb(255, 197, 139));
+        let alpha = super::alpha_blue(0.5);
+        assert_ne!(alpha, normal_alpha, "半透明强调色也必须跟随汐光，而不是残留原蓝色");
+        assert_eq!(alpha.a(), 127);
+
+        // 另一条线程模拟另一张 App：不能被汐光线程的临时配色污染。
+        let other = std::thread::spawn(|| (super::action(), super::signal())).join().unwrap();
+        assert_eq!(other, (super::BLUE, super::RED_TOP));
+        super::set_tide_palette(false);
+        assert_eq!(super::action(), super::BLUE);
     }
 }

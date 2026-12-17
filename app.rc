@@ -1,8 +1,8 @@
 #pragma code_page(65001)
-1 ICON "assets/daozai.ico"
+1 ICON "assets/xiyu.ico"
 1 VERSIONINFO
- FILEVERSION 0,6,77,0
- PRODUCTVERSION 0,6,77,0
+ FILEVERSION 0,8,0,0
+ PRODUCTVERSION 0,8,0,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -13,12 +13,12 @@ BEGIN
     BEGIN
         BLOCK "080404b0"
         BEGIN
-            VALUE "FileDescription", "岛仔"
-            VALUE "InternalName", "Daozai"
-            VALUE "OriginalFilename", "daozai.exe"
-            VALUE "ProductName", "岛仔 Daozai"
-            VALUE "ProductVersion", "0.6.77"
-            VALUE "FileVersion", "0.6.77"
+            VALUE "FileDescription", "汐屿 · Windows 灵动岛"
+            VALUE "InternalName", "Xiyu"
+            VALUE "OriginalFilename", "xiyu.exe"
+            VALUE "ProductName", "汐屿 Xiyu"
+            VALUE "ProductVersion", "0.8.0"
+            VALUE "FileVersion", "0.8.0"
         END
     END
     BLOCK "VarFileInfo"

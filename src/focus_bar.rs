@@ -54,7 +54,7 @@ fn liquid(points:&[(f32,f32)],fraction:f32,t:f32)->Vec<(f32,f32)>{
 
 fn tomato(c:&Card,x:f32,y:f32,fraction:f32,t:f32){
     let c=c.scaled(x,y,0.82);
-    let outline=tomato_outline(x,y+0.7);let ink=theme::RED_TOP;
+    let outline=tomato_outline(x,y+0.7);let ink=theme::signal();
     fill_polygon(&c,&outline,paint::mix(theme::CARD,ink,0.11));
     fill_polygon(&c,&liquid(&outline,fraction,t),ink);
     c.path(&outline,1.2,paint::mix(ink,theme::WHITE,0.08));
@@ -62,7 +62,7 @@ fn tomato(c:&Card,x:f32,y:f32,fraction:f32,t:f32){
         let py=y+0.7+dy;
         if py>y+9.9-18.1*fraction+0.5 {c.seg((x+dx-0.5,py-0.65),(x+dx+0.5,py+0.65),0.55,paint::alpha(theme::WHITE,0.42));}
     }
-    let y=y-7.1;let sway=(t*0.85).sin()*0.4;let leaf=theme::SOFT_GREEN;
+    let y=y-7.1;let sway=(t*0.85).sin()*0.4;let leaf=theme::rest_accent();
     c.seg((x,y),(x+0.8+sway,y-3.6),1.0,leaf);
     c.poly(&[(x,y+0.5),(x-5.0,y-2.4+sway),(x-2.8,y+1.7)],leaf);
     c.poly(&[(x,y+0.5),(x+5.2,y-2.1-sway),(x+2.6,y+1.8)],leaf);
@@ -88,9 +88,9 @@ pub(crate) fn draw(c:&Card,cx:f32,cy:f32,t:f64,pomo:&Pomo,total:f32,compact:bool
     let t=if pomo.running&&crate::bar_layout::animations_enabled(){t as f32}else{0.0};
     let fraction=(pomo.remaining/total).clamp(0.0,1.0);
     let ink=if pomo.phase==Phase::Focus {
-        tomato(c,left+12.0,cy,fraction,t);theme::RED_TOP
+        tomato(c,left+12.0,cy,fraction,t);theme::signal()
     }else{
-        tea(c,left+12.0,cy,fraction,t);theme::SOFT_GREEN
+        tea(c,left+12.0,cy,fraction,t);theme::rest_accent()
     };
     let secs=pomo.remaining.max(0.0).ceil() as u32;
     c.text(left+width-20.0,cy+4.8,&format!("{:02}:{:02}",secs/60,secs%60),if compact{10.0}else{11.0},W::Bold,ink,H::Center);
@@ -119,4 +119,3 @@ mod tests {
         assert!(values.windows(2).all(|p|p[0]<p[1]),"剩余时间越少，番茄内的能量应越少");
     }
 }
-

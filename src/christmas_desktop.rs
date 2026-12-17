@@ -211,8 +211,8 @@ impl DesktopSnow {
                     self.check_after(ctx, Duration::from_secs(5));
                     return self.report(if exit.code() == Some(2) {
                         crate::tr!(
-                            "独立版圣诞桌面正在运行，退出后岛仔会接管落雪",
-                            "Quit the standalone Christmas Desktop to let Daozai take over."
+                            "独立版圣诞桌面正在运行，退出后汐屿会接管落雪",
+                            "Quit the standalone Christmas Desktop to let Xiyu take over."
                         )
                     } else {
                         crate::tr!(

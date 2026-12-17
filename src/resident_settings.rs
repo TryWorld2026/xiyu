@@ -181,7 +181,7 @@ impl crate::app::App {
                     #[cfg(not(feature="sdk-js"))]
                     _=>{},
                 }
-                if is_dragged {ui.painter().line_segment([Pos2::new(rect.center().x,body.bottom()+6.0),Pos2::new(rect.center().x,body.bottom()+12.0)],egui::Stroke::new(2.0,theme::BLUE));}
+                if is_dragged {ui.painter().line_segment([Pos2::new(rect.center().x,body.bottom()+6.0),Pos2::new(rect.center().x,body.bottom()+12.0)],egui::Stroke::new(2.0,theme::action()));}
                 #[cfg(feature="sdk-js")]
                 let name=if let Some((_,name,_))=plugin {name.as_str()}else{label(slot)};
                 #[cfg(not(feature="sdk-js"))]

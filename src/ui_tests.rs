@@ -167,7 +167,7 @@ fn gemini_connect_form_opens_default_browser_without_claiming_connection(){
         assert!(texts.contains(&"打开默认浏览器登录"),"Gemini 应在系统默认浏览器中登录");
         assert!(texts.contains(&"连接已登录的 Chrome"),"Gemini 应支持本人授权连接现有 Chrome 会话");
         assert!(texts.iter().any(|s|s.contains("chrome://inspect/#remote-debugging")),"首次连接应提供 Chrome 原生设置入口");
-        assert!(!texts.iter().any(|s|s.contains("自动连接")),"打开官网不能表示岛仔已获得登录会话");
+        assert!(!texts.iter().any(|s|s.contains("自动连接")),"打开官网不能表示汐屿已获得登录会话");
         assert!(!texts.iter().any(|s|s.contains("Kimi 浏览器扩展")),"Gemini 连接不应要求额外安装扩展");
         assert!(texts.contains(&"Google 邮箱"));
         let original=h.app.quota.config.clone();
@@ -1209,7 +1209,7 @@ fn top_bar_settings_switch_modes_and_respect_the_master_switch(){
         h.app.settings.settings_theme=if dark{crate::settings_theme::SettingsTheme::Dark}else{crate::settings_theme::SettingsTheme::Light};
         let mut raster=crate::preview_raster::Raster::new(690,1800);
         for _ in 0..3{let _=draw(&mut h,vec![],&mut raster);}
-        for (on_top,label) in [(true,"岛仔置顶"),(false,"避开顶栏")] {
+        for (on_top,label) in [(true,"汐屿置顶"),(false,"避开顶栏")] {
             let output=draw(&mut h,vec![],&mut raster);
             let position=output.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t)if t.galley.text()==label=>{
                 assert!(s.clip_rect.contains_rect(t.visual_bounding_rect()),"显示方式按钮不能裁切");Some(t.visual_bounding_rect().center())
@@ -1225,7 +1225,7 @@ fn top_bar_settings_switch_modes_and_respect_the_master_switch(){
         }
         h.app.settings.avoid_top_bar=false;
         let output=draw(&mut h,vec![],&mut raster);
-        assert!(!output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="岛仔置顶")),"关闭适配后收起显示方式选项");
+        assert!(!output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="汐屿置顶")),"关闭适配后收起显示方式选项");
     }
 }
 
@@ -2508,7 +2508,7 @@ fn plugin_file_drop_runs_only_on_the_open_target_and_saves_on_confirmation() {
     "#).unwrap();
     std::fs::write(directory.join("cover.png"), include_bytes!("../spike/examples/payday/cover.png")).unwrap();
     let original = directory.join("时间线.xml");
-    let result = directory.join("时间线-岛仔.xml");
+    let result = directory.join("时间线-汐屿.xml");
     std::fs::write(&original, "<old />").unwrap();
     h.app.plugins.install(&manifest).unwrap();
     h.app.plugins.enable("test.xml-fix", true).unwrap();
@@ -2965,7 +2965,7 @@ fn island_lyrics_pause_returns_to_resident_and_resume_follows_current_position()
     let _g=ENV_LOCK.lock().unwrap_or_else(|error|error.into_inner());
     let visible=|h:&H,label:&str|h.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()==label));
     for minimal in [false,true] {for synced in [true,false] {
-        let mut h=H::new();h.app.settings.minimal=minimal;
+        let mut h=H::new();h.app.settings.pet=true;h.app.settings.minimal=minimal;
         h.power=(Some(75),false);h.app.pomo.running=true;h.app.pomo.remaining=600.0;
         h.app.weather.snapshot=Some(crate::weather::Snapshot{temp:21.0,..Default::default()});
         h.media=crate::smtc::NowPlaying{source:"cloudmusic.exe".into(),title:"Track".into(),artist:"Artist".into(),position:7.0,duration:120.0,..Default::default()};
@@ -3391,10 +3391,10 @@ fn fullscreen_hover_stays_closed_until_the_pointer_reenters() {
     h.fullscreen = true;
     let island = Pos2::new(WIN_W / 2.0, 12.0);
     h.hover(island, 0.8);
-    assert!(h.app.open, "只开游戏防误触时，全屏视频仍可展开岛仔");
+    assert!(h.app.open, "只开游戏防误触时，全屏视频仍可展开汐屿");
     h.fullscreen_game = true;
     h.frame(vec![]);
-    assert!(!h.app.open, "进入全屏应立即收起已展开的岛仔");
+    assert!(!h.app.open, "进入全屏应立即收起已展开的汐屿");
     h.hover(island, 0.8);
     h.click(island);
     assert!(!h.app.open, "鼠标停在隐藏的岛上不能触发展开");
@@ -3441,7 +3441,7 @@ fn browser_minimal_preserves_preferences_and_restores_the_previous_mode(){
     let saved=crate::model::Settings::load();
     assert!(saved.browser_minimal && saved.pet && !saved.minimal,"应只持久化开关，保留原模式");
     h.browser_at_top=None;for _ in 0..30 {h.frame(vec![]);}
-    assert!(h.hit.height()<10.0,"打开岛仔设置或托盘时应保留浏览器避让状态");
+    assert!(h.hit.height()<10.0,"打开汐屿设置或托盘时应保留浏览器避让状态");
     h.browser_at_top=Some(false);for _ in 0..90 {h.frame(vec![]);}
     assert!(h.app.pet_enabled() && h.hit.height()>20.0,"离开浏览器或还原窗口后应恢复");
     h.browser_at_top=Some(true);for _ in 0..90 {h.frame(vec![]);}
@@ -5424,7 +5424,7 @@ fn shelf_tools_only_packages_selected_files_and_keeps_duplicate_names() {
     assert_eq!(h.app.shelf.items.len(),4);
     assert_eq!(crate::model::Shelf::load().items,h.app.shelf.items);
     let result=&h.app.shelf.items[3];
-    assert!(result.starts_with(dir.join("岛仔导出")));
+    assert!(result.starts_with(dir.join("汐屿导出")));
     let mut zip=zip::ZipArchive::new(std::fs::File::open(result).unwrap()).unwrap();
     assert_eq!(zip.len(),2);
     for (name,text) in [("素材.txt","first"),("素材 (2).txt","last")] {
@@ -5598,9 +5598,9 @@ fn mascot_stays_beside_the_clock_and_all_resident_components(){
     h.app.pomo.running=true;h.app.pomo.remaining=1200.0;
     for _ in 0..120 {h.frame(vec![]);}let width=h.app.current_width();
     h.app.settings.pet=true;for _ in 0..120 {h.frame(vec![]);}
-    assert!((h.app.current_width()-width-44.0).abs()<0.1,"岛仔应有独立常驻位置");
+    assert!((h.app.current_width()-width-44.0).abs()<0.1,"汐屿应有独立常驻位置");
     assert_eq!(h.quota_centers().len(),5,"五个常驻账号均显示额度环");
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="09:41")),"岛仔与时钟共存");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="09:41")),"汐屿与时钟共存");
     assert!(h.shapes.iter().filter(|s|matches!(&s.shape,egui::Shape::Path(p) if p.points.len()==13 && (p.stroke.width-3.6).abs()<0.01)).count()>=2,"没有闲置或悬停也应显示眼睛");
 }
 
@@ -5612,12 +5612,12 @@ fn mascot_and_album_share_the_single_line_lyric_island(){
         artwork:Some(std::sync::Arc::new(egui::ColorImage::new([32,32],egui::Color32::from_rgb(70,120,220)))),..Default::default()};
     h.app.set_lyrics("Track","Artist",120.0,crate::lyrics::parse_lrc("[00:05]晚风吹过了山岗\n[00:15]下一句"));
     for _ in 0..120 {h.frame(vec![]);}
-    assert!((h.app.current_width()-348.0).abs()<0.1,"专辑、岛仔与原有歌词宽度一起保留");
+    assert!((h.app.current_width()-348.0).abs()<0.1,"专辑、汐屿与原有歌词宽度一起保留");
     let texture=h.app.music_artwork.as_ref().unwrap().1.id();
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Rect(r) if r.brush.as_ref().is_some_and(|b|b.fill_texture_id==texture))),"专辑封面不能被岛仔替代");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Rect(r) if r.brush.as_ref().is_some_and(|b|b.fill_texture_id==texture))),"专辑封面不能被汐屿替代");
     let text=h.shapes.iter().find_map(|s|match &s.shape {egui::Shape::Text(t) if t.galley.text()=="晚风吹过了山岗"=>Some(t),_=>None}).unwrap();
     assert_eq!(text.galley.rows.len(),1,"保留单行歌词");
-    assert!((text.pos.x+text.galley.rect.center().x-WIN_W/2.0-24.0).abs()<1.5,"歌词在封面和岛仔右侧居中");
+    assert!((text.pos.x+text.galley.rect.center().x-WIN_W/2.0-24.0).abs()<1.5,"歌词在封面和汐屿右侧居中");
     assert!(h.shapes.iter().filter(|s|matches!(&s.shape,egui::Shape::Path(p) if p.points.len()==13 && (2.79..=3.61).contains(&p.stroke.width))).count()>=2);
 }
 
@@ -5704,7 +5704,7 @@ fn selecting_permanent_mascot_or_minimal_applies_the_selected_mode(){
 }
 #[test]
 fn mascot_wakes_before_returning_to_idle(){
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.opts.pet_idle=45.0;
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;h.app.opts.pet_idle=45.0;
     h.frame(vec![]);h.t+=190.0;for _ in 0..60 {h.frame(vec![]);}
     assert_eq!(format!("{:?}",h.app.pet_state()),"Sleeping");
     h.cursor=Some(Pos2::new(550.0,100.0));h.frame(vec![egui::Event::PointerMoved(h.cursor.unwrap())]);
@@ -5714,7 +5714,7 @@ fn mascot_wakes_before_returning_to_idle(){
 }
 #[test]
 fn mascot_reacts_to_music_and_respects_focus(){
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.frame(vec![]);
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;h.frame(vec![]);
     h.media=crate::smtc::NowPlaying{title:"Track".into(),artist:"Artist".into(),playing:true,duration:120.0,..Default::default()};h.frame(vec![]);
     assert_eq!(format!("{:?}",h.app.pet_state()),"Music");
     h.app.pomo.running=true;h.frame(vec![]);assert_eq!(format!("{:?}",h.app.pet_state()),"Focused");
@@ -5722,7 +5722,7 @@ fn mascot_reacts_to_music_and_respects_focus(){
 }
 #[test]
 fn mascot_keeps_task_celebration_until_panel_closes(){
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.frame(vec![]);
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;h.frame(vec![]);
     h.app.todos.items.push(crate::model::TodoItem{text:"完成测试任务".into(),done_on:None,due:None,reminded:false,..Default::default()});
     h.hover(Pos2::new(WIN_W/2.0,12.0),1.0);h.app.go(4,1.0);h.hover(H::local(300.0,60.0),1.0);
     let check = h.ctx.read_response(egui::Id::new(("card", true, ("todo-check", 0usize)))).unwrap().rect;
@@ -5734,7 +5734,7 @@ fn mascot_keeps_task_celebration_until_panel_closes(){
 }
 #[test]
 fn mascot_drink_nods_and_focus_completion_celebrates(){
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.frame(vec![]);h.app.drink_water();
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;h.frame(vec![]);h.app.drink_water();
     assert_eq!(format!("{:?}",h.app.pet_state()),"Satisfied");
     for _ in 0..240 {h.frame(vec![]);}
     h.app.pomo.running=true;h.app.pomo.remaining=0.01;h.frame(vec![]);
@@ -5743,7 +5743,7 @@ fn mascot_drink_nods_and_focus_completion_celebrates(){
 #[test]
 fn mascot_power_and_network_recover_without_stale_warning(){
     use crate::extras::PetState;
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;
     h.power=(Some(15),false);h.frame(vec![]);assert_eq!(h.app.pet_state(),PetState::Worried);
     h.power.1=true;h.frame(vec![]);assert_eq!(h.app.pet_state(),PetState::Awake);
     h.network=Some(false);h.frame(vec![]);assert_eq!(h.app.pet_state(),PetState::Worried);
@@ -5753,7 +5753,7 @@ fn mascot_power_and_network_recover_without_stale_warning(){
 #[test]
 fn mascot_system_idle_wakes_once_then_follows_pointer(){
     use crate::extras::PetState;
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.opts.pet_idle=45.0;
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;h.app.opts.pet_idle=45.0;
     h.system_idle=Some(200.0);h.frame(vec![]);assert_eq!(h.app.pet_state(),PetState::Sleeping);
     h.system_idle=Some(0.0);h.frame(vec![]);assert_eq!(h.app.pet_state(),PetState::Waking);
     for _ in 0..180 {h.frame(vec![]);}assert_eq!(h.app.pet_state(),PetState::Awake);
@@ -5763,12 +5763,12 @@ fn mascot_system_idle_wakes_once_then_follows_pointer(){
 #[test]
 fn mascot_feedback_plays_beside_notice_and_respects_switches(){
     use crate::extras::PetState;
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.frame(vec![]);
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;h.frame(vec![]);
     h.app.drink_water();h.app.alert("待办到时间了","测试提醒",4,false);
     for _ in 0..60 {h.frame(vec![]);}assert_eq!(h.app.pet_state(),PetState::Satisfied);
     assert!(h.app.notice.is_some());
     let atlas=h.ctx.tex_manager().read().allocated().find_map(|(id,meta)|(meta.name=="daozai-expressions").then_some(*id)).expect("表情图集已加载");
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Mesh(mesh) if mesh.texture_id==atlas)),"通知期间岛仔仍应可见");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Mesh(mesh) if mesh.texture_id==atlas)),"通知期间汐屿仍应可见");
     for _ in 0..240 {h.frame(vec![]);}assert_eq!(h.app.pet_state(),PetState::Awake);
     h.app.notice=None;for _ in 0..240 {h.frame(vec![]);}assert_eq!(h.app.pet_state(),PetState::Awake);
     h.app.drink_water();h.app.settings.minimal=true;h.frame(vec![]);assert!(h.app.pet.reaction.is_none());
@@ -5963,7 +5963,7 @@ fn windows_notification_echo_does_not_duplicate_own_reminders(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.frame(vec![]);
     h.app.alert("喝水时间到了","喝点水吧",2,true);
     h.app.settings.read_notifications=true;h.app.receive_notification("Windows 通知".into(),"test".into(),"喝水时间到了 · 喝点水吧".into());assert_eq!(h.app.history.len(),1);
-    assert_eq!(h.app.alerts.len(),1,"岛仔发出的系统通知不能再次进入岛内通知队列");
+    assert_eq!(h.app.alerts.len(),1,"汐屿发出的系统通知不能再次进入岛内通知队列");
     h.app.notification_apps.items.push(("mail".into(),"邮件".into(),true));h.app.receive_notification("邮件".into(),"mail".into(),"收到一封新邮件".into());assert_eq!(h.app.alerts.len(),2);assert!(h.app.notification_bell_until>h.app.t);
 }
 
@@ -6265,7 +6265,7 @@ fn caldav_tasks_settings_have_a_separate_connection_entry() {
     draw(&mut h, vec![], Some("caldav-task-connection.png"));
     assert!(h.app.task_calendar.form.open);
     assert!(label(&h, "连接待办 CalDAV").is_some());
-    assert!(label(&h, "3. 岛仔会查找账号里支持同步的待办清单").is_some());
+    assert!(label(&h, "3. 汐屿会查找账号里支持同步的待办清单").is_some());
 }
 
 #[test]
@@ -6491,7 +6491,7 @@ fn focus_page_selects_stopped_phases_and_starts_only_from_play(){
 #[test]
 fn collapsed_focus_uses_tomato_and_rest_uses_a_white_cup(){
     use crate::app::Phase;
-    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.app.settings.pet=true;
     for phase in [Phase::Focus,Phase::Rest] {
         h.app.pomo.phase=phase;h.app.pomo.remaining=h.app.phase_secs(phase);h.app.pomo.running=true;
         for _ in 0..120 {h.frame(vec![]);}
@@ -9385,6 +9385,96 @@ fn page_order_drag_applies_on_release_and_saves() {
 }
 
 #[test]
+fn brand_welcome_card_is_shown_once_and_keeps_upstream_attribution(){
+    let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.ctx.set_embed_viewports(false);
+    h.app.show_brand_welcome(crate::brand::LaunchBrand{
+        kind:crate::brand::LaunchKind::Migrated,backup_ready:true,
+    });
+    assert!(h.app.settings_open,"首次欢迎卡应打开设置窗口");
+    assert_eq!(h.app.settings_tab,9,"首次欢迎卡位于关于汐屿");
+    fn draw(h:&mut H,events:Vec<egui::Event>){
+        let output=std::sync::Arc::new(Mutex::new(None));
+        let capture=output.clone();
+        h.t+=0.02;
+        let time=h.t;
+        egui::Context::set_immediate_viewport_renderer(move|ctx,mut viewport|{
+            let id=viewport.ids.this;
+            let raw=egui::RawInput{
+                viewport_id:id,
+                screen_rect:Some(Rect::from_min_size(Pos2::ZERO,egui::vec2(690.0,1200.0))),
+                time:Some(time),
+                events:events.clone(),
+                viewports:std::iter::once((id,egui::ViewportInfo::default())).collect(),
+                ..Default::default()
+            };
+            *capture.lock().unwrap()=Some(ctx.run(raw,|ctx|(viewport.viewport_ui_cb)(ctx)));
+        });
+        let _=h.ctx.run(egui::RawInput::default(),|ctx|h.app.settings_ui(ctx,false));
+        h.shapes=output.lock().unwrap().take().unwrap().shapes;
+    }
+    let text_pos=|h:&H,label:&str|h.shapes.iter().find_map(|s|match &s.shape{
+        egui::Shape::Text(t) if t.galley.text()==label && s.clip_rect.contains(t.visual_bounding_rect().center())=>Some(t.visual_bounding_rect().center()),
+        _=>None,
+    });
+    for _ in 0..3{draw(&mut h,vec![]);}
+    assert!(text_pos(&h,"汐屿已接管旧版配置").is_some(),"旧版升级应看到欢迎与迁移说明");
+    assert!(text_pos(&h,"开始使用").is_some(),"欢迎卡应有开始使用按钮");
+    let pos=text_pos(&h,"开始使用").unwrap();
+    let button=|pos,pressed|egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()};
+    draw(&mut h,vec![egui::Event::PointerMoved(pos),button(pos,true)]);
+    draw(&mut h,vec![button(pos,false)]);
+    assert_eq!(h.app.brand_welcome,None,"开始使用应关闭本次欢迎提示");
+    assert!(!h.app.settings_open,"开始使用后应回到桌面");
+    h.app.open_settings();
+    h.app.settings_tab=9;
+    for _ in 0..3{draw(&mut h,vec![]);}
+    assert!(text_pos(&h,"汐屿已接管旧版配置").is_none(),"同一次运行不重复显示欢迎卡");
+    assert!(text_pos(&h,"开始使用").is_none());
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("基于岛仔上游（MIT 许可）"))),"关于页保留上游 MIT 署名");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("不会下载或安装上游更新"))),"关于页说明预览版更新渠道边界");
+    assert!(!h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="检查更新")),"汐屿界面不提供上游检查更新入口");
+}
+
+#[test]
+#[ignore = "按需导出汐屿欢迎卡软件光栅预览"]
+fn brand_welcome_gallery(){
+    let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_BRAND_PREVIEW_DIR").expect("需指定预览目录"));
+    std::fs::create_dir_all(&dest).unwrap();
+    let mut h=H::new();
+    h.ctx.set_embed_viewports(false);
+    h.app.show_brand_welcome(crate::brand::LaunchBrand{kind:crate::brand::LaunchKind::Fresh,backup_ready:true});
+    let output=std::sync::Arc::new(Mutex::new(None));
+    let capture=output.clone();
+    egui::Context::set_immediate_viewport_renderer(move|ctx,mut viewport|{
+        let id=viewport.ids.this;
+        let raw=egui::RawInput{viewport_id:id,screen_rect:Some(Rect::from_min_size(Pos2::ZERO,egui::vec2(690.0,700.0))),
+            viewports:std::iter::once((id,egui::ViewportInfo{native_pixels_per_point:Some(1.0),..Default::default()})).collect(),..Default::default()};
+        *capture.lock().unwrap()=Some(ctx.run(raw,|ctx|(viewport.viewport_ui_cb)(ctx)));
+    });
+    let mut raster=crate::preview_raster::Raster::new(690,700);
+    for (kind,name) in [(crate::brand::LaunchKind::Fresh,"fresh"),(crate::brand::LaunchKind::Migrated,"migrated")]{
+        h.app.brand_welcome=Some(crate::brand::LaunchBrand{kind,backup_ready:true});
+        for frame in 0..3{
+            h.t+=0.02;
+            let root=h.ctx.run(egui::RawInput{time:Some(h.t),..Default::default()},|ctx|h.app.settings_ui(ctx,false));
+            raster.update_textures(&root.textures_delta);
+            let child=output.lock().unwrap().take().unwrap();
+            raster.update_textures(&child.textures_delta);
+            if frame==2{
+                raster.buf.fill([0.0,0.0,0.0,1.0]);
+                raster.draw(&h.ctx.tessellate(child.shapes,child.pixels_per_point),child.pixels_per_point);
+                let mut rgba=Vec::new();raster.to_rgba8(&mut rgba);
+                image::save_buffer(dest.join(format!("welcome-{name}.png")),&rgba,690,700,image::ColorType::Rgba8).unwrap();
+            }
+            raster.free_textures(&root.textures_delta);raster.free_textures(&child.textures_delta);
+        }
+    }
+}
+
+#[test]
 fn general_settings_controls_fit_when_resizing_to_minimum_width() {
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let mut h=H::new();
@@ -10420,7 +10510,7 @@ fn skin_gallery_pages(){
         for page in 0..9usize {
             let mut h=H::new();h.app.settings.skin=skin;h.app.settings.island_shape=crate::model::IslandShape::Pill;
             h.quota_accounts(2);
-            h.app.todos.items.push(crate::model::TodoItem{text:"整理岛仔皮肤反馈".into(),done_on:None,due:Some("2026-11-05 10:00".into()),reminded:false,..Default::default()});
+            h.app.todos.items.push(crate::model::TodoItem{text:"整理汐屿皮肤反馈".into(),done_on:None,due:Some("2026-11-05 10:00".into()),reminded:false,..Default::default()});
             h.app.todos.items.push(crate::model::TodoItem{text:"已完成的事项".into(),done_on:Some("2026-11-04".into()),due:None,reminded:false,..Default::default()});
             h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
             let (w,hgt)=((crate::app::CANVAS_W*2.0) as usize,(WIN_H*2.0) as usize);
@@ -10830,11 +10920,11 @@ fn feature_gallery(){
     let mut h=H::new();let mut r=feature_raster();h.app.show_page(3);h.app.shelf_tab=1;
     shoot_feature(&mut h,&mut r,&dest,"clip-empty",60,Some(H::local(120.0,60.0)),today);
     {let mut hist=h.app.clipboard.lock();hist.items.clear();
-        for (i,t) in ["https://github.com/Renly1994/xiaotang-daozai/releases","会议纪要：\n1. 周三前确认岛仔竖版方案\n2. 剪贴板记录上线","13800138000","SELECT * FROM todo WHERE repeat > 0 ORDER BY due;","验证码 482913"].iter().enumerate(){hist.push(t,&format!("09:{:02}",30+i));}
+        for (i,t) in ["https://github.com/Renly1994/xiaotang-daozai/releases","会议纪要：\n1. 周三前确认汐屿竖版方案\n2. 剪贴板记录上线","13800138000","SELECT * FROM todo WHERE repeat > 0 ORDER BY due;","验证码 482913"].iter().enumerate(){hist.push(t,&format!("09:{:02}",30+i));}
         hist.items[3].pinned=true;}
     shoot_feature(&mut h,&mut r,&dest,"clip-list",30,Some(H::local(200.0,66.0)),today);
     h.app.shelf_tab=0;
-    let file=std::env::temp_dir().join("岛仔周报.docx");std::fs::write(&file,b"x").unwrap();h.app.shelf.items=vec![file];
+    let file=std::env::temp_dir().join("汐屿周报.docx");std::fs::write(&file,b"x").unwrap();h.app.shelf.items=vec![file];
     shoot_feature(&mut h,&mut r,&dest,"shelf-files",30,Some(H::local(120.0,60.0)),today);
     h.app.confirm_clear=Some(h.app.t);
     shoot_feature(&mut h,&mut r,&dest,"shelf-confirm",5,Some(H::local(120.0,60.0)),today);
@@ -12886,6 +12976,7 @@ fn wide_resident_island_stays_inside_the_window_region_while_morphing() {
     use crate::performance::{BarStyle,Metric};
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let mut h=H::new();
+    h.app.settings.pet=true;
     h.app.set_page_visible(crate::app::PERFORMANCE_PAGE,true);
     h.app.settings.performance_bar=BarStyle::Custom;
     h.app.settings.performance_temperature=true;
@@ -12910,6 +13001,7 @@ fn wide_resident_island_keeps_its_width_between_open_pages() {
 
     let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut h = H::new();
+    h.app.settings.pet=true;
     h.ctx.set_pixels_per_point(2.0);
     h.app.set_page_visible(BLUETOOTH_PAGE, true);
     h.app.set_page_visible(PERFORMANCE_PAGE, true);
@@ -12983,9 +13075,9 @@ fn mcp_setup_selects_client_and_enables_on_explicit_copy() {
     let output = draw(&mut h, vec![]);
     assert!(label(&output, "工具权限").is_none());
     for example in [
-        "写入待办 · “把会议纪要里的行动项加到岛仔待办”",
+        "写入待办 · “把会议纪要里的行动项加到汐屿待办”",
         "到点提醒 · “明天下午 3 点提醒我交周报”",
-        "查询日程 · “查一下岛仔里今天有哪些日程”",
+        "查询日程 · “查一下汐屿里今天有哪些日程”",
         "专注计时 · “开始 25 分钟专注”或“暂停计时”",
     ] {
         assert!(label(&output, example).is_some());
@@ -13038,6 +13130,7 @@ fn long_island_hover_keeps_open_at_the_original_edge() {
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     for dock in [Dock::Top,Dock::Bottom,Dock::Left,Dock::Right] {
         let mut h=H::new();
+        h.app.settings.pet=true;
         h.app.settings.dock=dock;
         h.app.set_page_visible(PERFORMANCE_PAGE,true);
         h.app.settings.performance_bar=BarStyle::Custom;
@@ -13794,7 +13887,7 @@ fn christmas_settings_and_expanded_panel_share_controls() {
         "capabilities": ["status.page", "settings", "appearance.christmas"],
         "settings": [
             {"key":"desktop-snow", "label":"桌面落雪", "type":"switch", "default":"true"},
-            {"key":"island-snow", "label":"岛仔积雪", "type":"switch", "default":"false"}
+            {"key":"island-snow", "label":"汐屿积雪", "type":"switch", "default":"false"}
         ]
     }).to_string()).unwrap();
     h.app.plugins.install(&manifest).unwrap();
@@ -13812,7 +13905,7 @@ fn christmas_settings_and_expanded_panel_share_controls() {
     h.click_text("圣诞灯串");
     h.click_text("天气");
     h.click_text("暴风雪");
-    h.click_text("岛仔积雪");
+    h.click_text("汐屿积雪");
     screenshot(&h, "expanded-weather", h.hit.expand(18.0));
     assert_eq!(h.app.plugins.christmas_effects(), (true, true));
     let options = SnowOptions::load();
@@ -13823,7 +13916,7 @@ fn christmas_settings_and_expanded_panel_share_controls() {
     h.ctx.set_embed_viewports(false);
     for _ in 0..3 { draw_page_management(&mut h, vec![]); }
     screenshot(&h, "settings", Rect::from_min_size(Pos2::ZERO, Vec2::new(690.0, 1180.0)));
-    for label in ["岛仔积雪已开启", "暴风雪", "拖动圣诞树", "开铲雪车", "开源许可"] {
+    for label in ["汐屿积雪已开启", "暴风雪", "拖动圣诞树", "开铲雪车", "开源许可"] {
         assert!(page_management_text_rects(&h, label).next().is_some(), "缺少设置入口：{label}");
     }
 }
@@ -13868,4 +13961,323 @@ fn expand_speed_controls_hover_and_animation_in_both_visibility_modes() {
     settings.expand_speed = ExpandSpeed::Gentle;
     settings.save();
     assert_eq!(crate::model::Settings::load().expand_speed, ExpandSpeed::Gentle);
+}
+
+#[test]
+fn tide_moment_tracks_media_then_yields_to_focus_and_returns() {
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.opts.pet_idle=0.0;
+    assert_eq!(h.app.settings.skin,crate::model::Skin::Tide,"新安装默认启用汐光");
+    h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+    for _ in 0..50 {h.frame(vec![]);}
+    assert!(matches!(h.app.tide_hero(),Some((crate::moment::Signal::Media{ref title,..},a)) if title=="Paper Boats" && a>0.9),"稳定的播放应出现在此刻层：{:?}",h.app.tide_hero());
+
+    h.app.pomo.phase=crate::app::Phase::Focus;
+    h.app.pomo.remaining=1500.0;
+    h.app.pomo.completion_pending=false;
+    h.app.pomo.running=true;
+    for _ in 0..70 {h.frame(vec![]);}
+    assert!(matches!(h.app.tide_hero(),Some((crate::moment::Signal::Focus{remaining,..},a)) if remaining>1400.0 && a>0.9),"正在走的专注优先于音乐：{:?}",h.app.tide_hero());
+
+    h.app.pomo.running=false;
+    for _ in 0..260 {h.frame(vec![]);}
+    assert!(matches!(h.app.tide_hero(),Some((crate::moment::Signal::Media{..},a)) if a>0.5),"专注结束后音乐重新浮现：{:?}",h.app.tide_hero());
+}
+
+#[test]
+fn tide_moment_keeps_resident_clean_while_pet_open_or_skin_differs() {
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.opts.pet_idle=0.0;
+    h.app.settings.pet=true;
+    h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+    for _ in 0..50 {h.frame(vec![]);}
+    assert!(h.app.tide_hero().is_none(),"吉祥物在场时不叠加此刻层");
+    h.app.settings.pet=false;
+    for _ in 0..50 {h.frame(vec![]);}
+    assert!(h.app.tide_hero().is_some());
+    h.app.show_page(1);
+    for _ in 0..40 {h.frame(vec![]);}
+    assert!(h.app.tide_hero().is_none(),"展开面板后此刻层让位于页面");
+
+    let mut classic=H::new();
+    classic.app.settings.skin=crate::model::Skin::Classic;
+    classic.app.settings.pet=false;
+    classic.app.opts.pet_idle=0.0;
+    classic.media=h.media.clone();
+    for _ in 0..50 {classic.frame(vec![]);}
+    assert!(classic.app.tide_hero().is_none(),"其它皮肤保持原样");
+    assert!(classic.app.tide.visible().is_none());
+}
+
+fn tide_test_body(h:&H)->Rect {
+    h.app.island_rect(Rect::from_min_size(Pos2::ZERO,Vec2::new(WIN_W,WIN_H)),h.app.w.pos,h.app.h.pos)
+}
+
+fn tide_test_primary(h:&mut H,pos:Pos2,pressed:bool) {
+    h.frame(vec![egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()}]);
+}
+
+#[test]
+fn tide_moment_click_survives_hover_delay_and_opens_music() {
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.opts.pet_idle=0.0;
+    h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+    h.app.go(crate::app::TODO_PAGE,1.0);
+    for _ in 0..50 {h.frame(vec![]);}
+    let point=tide_test_body(&h).center();
+    h.cursor=Some(point);
+    h.frame(vec![egui::Event::PointerMoved(point)]);
+    tide_test_primary(&mut h,point,true);
+    for _ in 0..36 {h.frame(vec![]);}
+    assert!(!h.app.open,"按住超过悬停阈值时仍应等待明确的点击，不抢跑展开：{:?}",h.app.tide_hero());
+
+    tide_test_primary(&mut h,point,false);
+    assert!(h.app.open && h.app.page()==crate::app::MUSIC_PAGE,"在主角上完成一次按下—释放才进入音乐原生页：open={} page={}",h.app.open,h.app.page());
+    assert!(h.app.tide_hero().is_none(),"展开后保留原生面板，不叠加此刻层");
+}
+
+#[test]
+fn tide_moment_cancelled_click_never_opens_a_page() {
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.opts.pet_idle=0.0;
+    h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+    h.app.go(crate::app::TODO_PAGE,1.0);
+    for _ in 0..50 {h.frame(vec![]);}
+    let body=tide_test_body(&h);
+    let point=body.center();
+    let outside=Pos2::new(body.center().x,body.bottom()+140.0);
+    h.cursor=Some(point);
+    h.frame(vec![egui::Event::PointerMoved(point)]);
+    tide_test_primary(&mut h,point,true);
+    h.cursor=Some(outside);
+    tide_test_primary(&mut h,outside,false);
+    assert!(!h.app.open && h.app.page()==crate::app::TODO_PAGE,"释放落在此刻层之外不得激活：open={} page={}",h.app.open,h.app.page());
+
+    let mut focus=H::new();
+    focus.app.settings.pet=false;
+    focus.app.opts.pet_idle=0.0;
+    focus.app.pomo.phase=crate::app::Phase::Focus;
+    focus.app.pomo.remaining=1500.0;
+    focus.app.pomo.completion_pending=false;
+    focus.app.pomo.running=true;
+    focus.app.go(crate::app::TODO_PAGE,1.0);
+    for _ in 0..70 {focus.frame(vec![]);}
+    let point=tide_test_body(&focus).center();
+    focus.cursor=Some(point);
+    focus.frame(vec![egui::Event::PointerMoved(point)]);
+    tide_test_primary(&mut focus,point,true);
+    assert!(matches!(focus.app.tide_hero(),Some((crate::moment::Signal::Focus{..},_))));
+    // 主活动已自然消失：旧按下不能滞留在状态里，之后同处的点击也不能误开专注页。
+    focus.app.pomo.running=false;
+    for _ in 0..110 {focus.frame(vec![]);}
+    tide_test_primary(&mut focus,point,false);
+    assert!(focus.app.tide.visible().is_none(),"自然结束后旧手势必须取消");
+    assert!(focus.app.page()==crate::app::TODO_PAGE,"旧按下不能在被别人接替后兑现成专注页：page={}",focus.app.page());
+}
+
+#[cfg(all(windows, feature="sdk-js"))]
+#[test]
+fn tide_moment_surfaces_real_codex_pending_states() {
+    use crate::sdk_spike::codex_live::{PendingRequest,RequestKind};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.settings.minimal=false;
+    let request=PendingRequest{id:7,thread_id:"thread".into(),turn_id:None,title:"修改启动项".into(),kind:RequestKind::Approval{details:"运行一条命令".into(),can_approve:true,can_deny:true},submitting:false,error:None};
+    let show=|h:&mut H,pending:Vec<PendingRequest>|{
+        h.app.codex_live.set_pending_for_test(pending);
+        let signals=h.app.tide_signals();
+        for _ in 0..12 {h.app.tide.step(&signals,0.1);}
+        signals
+    };
+
+    let signals=show(&mut h,vec![request.clone()]);
+    assert!(matches!(signals.as_slice(),[crate::moment::Signal::Agent{title,waiting:1,submitting:false,failed:false,running:false}] if title=="修改启动项"),"{signals:?}");
+    assert!(matches!(h.app.tide_hero(),Some((crate::moment::Signal::Agent{waiting:1,..},a)) if a>0.9),"真实待确认任务进入此刻层");
+    assert_eq!(h.app.base_size().0,crate::moment::Signal::Agent{title:String::new(),waiting:1,submitting:false,failed:false,running:false}.width(),"收起态宽度由此刻层决定");
+
+    let mut submitting=request.clone();submitting.submitting=true;
+    let signals=show(&mut h,vec![submitting]);
+    assert!(matches!(signals.as_slice(),[crate::moment::Signal::Agent{waiting:0,submitting:true,failed:false,..}]),"{signals:?}");
+
+    let mut failed=request;failed.error=Some("连接中断".into());
+    let signals=show(&mut h,vec![failed]);
+    assert!(matches!(signals.as_slice(),[crate::moment::Signal::Agent{waiting:0,submitting:false,failed:true,..}]),"{signals:?}");
+
+    let signals=show(&mut h,vec![]);
+    assert!(signals.is_empty(),"没有待办时不得凭空造出任务卡");
+}
+
+#[cfg(all(windows,feature="sdk-js"))]
+#[test]
+fn tide_moment_running_requires_a_fresh_codex_status_and_never_leaks_items() {
+    use crate::plugin_status::PluginStatus;
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.settings.minimal=false;
+    let id=crate::codex_live_ui::SAMPLE_ID;
+    h.app.plugins.install(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spike/examples/codex-tasks/plugin.json")).unwrap();
+    h.app.plugins.enable(id,true).unwrap();
+    let now=chrono::Utc::now().timestamp();
+    let status:PluginStatus=serde_json::from_value(serde_json::json!({
+        "state":"running","label":"含私密任务的显示文案","summary":"不应进入此刻层",
+        "progress_pct":73.0,"series":null,"series_label":null,"note":null,"alert":null,
+        "items":[{"label":"PRIVATE_PROMPT_SHOULD_NOT_LEAK","detail":"秘密正文"}],
+        "observed_at":now,"expires_at":now+60
+    })).unwrap();
+    h.app.plugins.set_status_for_test(id,status.clone());
+    let signals=h.app.tide_signals();
+    assert!(matches!(signals.as_slice(),[crate::moment::Signal::Agent{title,waiting:0,submitting:false,failed:false,running:true}] if title=="Codex 正在执行"),"{signals:?}");
+    assert!(!format!("{signals:?}").contains("PRIVATE_PROMPT"),"只读 Running 枚举，不转发插件条目或摘要");
+    for _ in 0..12 {h.app.tide.step(&signals,0.1);}
+    assert!(matches!(h.app.tide.visible(),Some((crate::moment::Signal::Agent{running:true,..},_))));
+    h.app.pomo.running=true;
+    h.app.pomo.completion_pending=false;
+    let with_focus=h.app.tide_signals();
+    for _ in 0..12 {h.app.tide.step(&with_focus,0.1);}
+    assert!(matches!(h.app.tide.visible(),Some((crate::moment::Signal::Agent{running:true,..},_))),"正在运行与专注同级，不抢走先到的主角");
+    h.app.pomo.running=false;
+    for _ in 0..12 {h.app.tide.step(&signals,0.1);}
+    let mut stale=status;
+    stale.observed_at=Some(now-600);
+    stale.expires_at=Some(now-300);
+    h.app.plugins.set_status_for_test(id,stale);
+    assert!(h.app.tide_signals().iter().all(|signal|!matches!(signal,crate::moment::Signal::Agent{..})),"过期的 Running 不得被当成正在发生");
+}
+
+#[cfg(all(windows,feature="sdk-js"))]
+#[test]
+fn tide_running_requests_no_frames_while_resident_quota_hides_the_hero(){
+    use crate::plugin_status::PluginStatus;
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.settings.minimal=false;
+    h.quota_accounts(1);
+    for _ in 0..120 {h.frame(vec![]);}
+    assert!(!h.animating,"前置条件：常驻额度布局应已静止");
+
+    let id=crate::codex_live_ui::SAMPLE_ID;
+    h.app.plugins.install(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spike/examples/codex-tasks/plugin.json")).unwrap();
+    h.app.plugins.enable(id,true).unwrap();
+    let now=chrono::Utc::now().timestamp();
+    let status:PluginStatus=serde_json::from_value(serde_json::json!({
+        "state":"running","label":"不应显示的标签","summary":null,"progress_pct":null,
+        "series":null,"series_label":null,"note":null,"alert":null,"items":[],
+        "observed_at":now,"expires_at":now+60
+    })).unwrap();
+    h.app.plugins.set_status_for_test(id,status);
+    let signals=h.app.tide_signals();
+    assert!(matches!(signals.as_slice(),[crate::moment::Signal::Agent{running:true,..}]));
+    for _ in 0..12 {h.app.tide.step(&signals,0.1);}
+    // 插件运行时可以在此后刷新状态；这里只验证已经成立的潮线状态在让位时不驱动重绘。
+    h.frame(vec![]);
+    assert!(matches!(h.app.tide.visible(),Some((crate::moment::Signal::Agent{running:true,..},_))),
+        "此刻层仍接收真实运行状态，不因让位而丢弃活动");
+    assert!(h.app.tide_hero().is_none(),"常驻额度在场时此刻层让位");
+    assert!(!h.animating,"不可见的巡游光不能请求常驻动画帧");
+}
+
+#[cfg(all(windows,feature="sdk-js"))]
+#[test]
+fn tide_moment_agent_click_only_opens_its_real_native_page() {
+    use crate::sdk_spike::codex_live::{PendingRequest,RequestKind};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.pet=false;
+    h.app.settings.minimal=false;
+    h.app.opts.pet_idle=0.0;
+    let request=PendingRequest{id:7,thread_id:"thread".into(),turn_id:None,title:"修改启动项".into(),kind:RequestKind::Approval{details:"运行一条命令".into(),can_approve:true,can_deny:true},submitting:false,error:None};
+    h.app.codex_live.set_pending_for_test(vec![request]);
+    h.app.go(crate::app::TODO_PAGE,1.0);
+    for _ in 0..30 {h.frame(vec![]);}
+    assert!(matches!(h.app.tide_hero(),Some((crate::moment::Signal::Agent{waiting:1,..},a)) if a>0.98));
+    assert!(h.app.tide_click_target().is_none(),"没有已启用的真实原生页时，不应把点击导向设置或启用插件");
+    let point=tide_test_body(&h).center();
+    h.click(point);
+    assert!(!h.app.open && h.app.page()==crate::app::TODO_PAGE);
+    // click 的悬停本身会按既有规则展开原生面板；先让它自然收起，再安装真正的原生页。
+    let outside=Pos2::new(0.0,WIN_H-2.0);
+    h.cursor=Some(outside);
+    for _ in 0..120 {
+        h.frame(vec![egui::Event::PointerMoved(outside)]);
+        if !h.app.open && h.app.tide_hero().is_some() {break;}
+    }
+    assert!(!h.app.open && h.app.tide_hero().is_some(),"原生面板应能收起，且无目标时的点击不得留下残留按下状态");
+
+    let id=crate::codex_live_ui::SAMPLE_ID;
+    h.app.plugins.install(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spike/examples/codex-tasks/plugin.json")).unwrap();
+    h.app.plugins.enable(id,true).unwrap();
+    let mut target=None;
+    for _ in 0..60 {
+        h.frame(vec![]);
+        target=h.app.tide_click_target().map(|(_,page)|page);
+        if target.is_some() {break;}
+    }
+    let target=target.expect("已启用的 Codex 原生状态页应成为点击目标");
+    assert!(target>=crate::app::PAGE_NAMES.len());
+    let point=tide_test_body(&h).center();
+    h.click(point);
+    assert!(h.app.open && h.app.page()==target,"点击应直接打开真实原生页：open={} target={} actual={}",h.app.open,target,h.app.page());
+    assert_eq!(h.app.codex_live.pending().len(),1);
+    assert!(!h.app.codex_live.pending()[0].submitting,"打开页面不等于批准，待决定仍原样留给宿主界面");
+    assert!(h.app.codex_live.pending()[0].error.is_none());
+}
+
+#[test]
+#[ignore = "按需导出汐光此刻层预览：设置 DAOZAI_TIDE_PREVIEW_DIR 后运行 cargo test tide_moment_gallery -- --ignored"]
+fn tide_moment_gallery(){
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_TIDE_PREVIEW_DIR").expect("需指定预览目录"));
+    std::fs::create_dir_all(&dest).unwrap();
+    for scene in ["quiet","media","focus","agent"] {
+        if scene=="agent" && !cfg!(all(windows,feature="sdk-js")) {continue;}
+        let mut h=H::new();
+        h.app.settings.skin=crate::model::Skin::Tide;
+        h.app.settings.pet=false;
+        h.app.settings.minimal=false;
+        h.app.opts.pet_idle=0.0;
+        if scene=="media" || scene=="agent" {
+            h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+        }
+        if scene=="focus" {
+            h.app.pomo.phase=crate::app::Phase::Focus;
+            h.app.pomo.remaining=1500.0;
+            h.app.pomo.completion_pending=false;
+            h.app.pomo.running=true;
+        }
+        #[cfg(all(windows,feature="sdk-js"))]
+        if scene=="agent" {
+            use crate::sdk_spike::codex_live::{PendingRequest,RequestKind};
+            h.app.codex_live.set_pending_for_test(vec![PendingRequest{id:7,thread_id:"preview".into(),turn_id:None,title:"等待确认 · 运行发布脚本".into(),kind:RequestKind::Approval{details:"准备执行本地构建，等待回复".into(),can_approve:true,can_deny:true},submitting:false,error:None}]);
+        }
+        let (w,hgt)=((crate::app::CANVAS_W*2.0) as usize,(WIN_H*2.0) as usize);
+        let mut raster=crate::preview_raster::Raster::new(w,hgt);
+        for frame in 0..120 {
+            let t=frame as f64/60.0;
+            let env=Env{t,clock:"21:54:00".into(),today:"2026-11-04".into(),date:"11月4日 周三".into(),media:h.media.clone(),backdrop:Some([0.57,0.72,0.78]),glass_blur:true,..Default::default()};
+            let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(crate::app::CANVAS_W,WIN_H))),time:Some(t),
+                viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(2.0),..Default::default()})).collect(),..Default::default()};
+            let output=h.ctx.run(raw,|ctx|{egui::CentralPanel::default().frame(egui::Frame::new()).show(ctx,|ui|{let win=Rect::from_min_size(ui.max_rect().min,Vec2::new(WIN_W,WIN_H));h.app.frame(ui,win,&env);});});
+            raster.update_textures(&output.textures_delta);
+            if frame==119 {
+                raster.buf.fill([0.57,0.72,0.78,1.0]);
+                raster.draw(&h.ctx.tessellate(output.shapes,output.pixels_per_point),output.pixels_per_point);
+                let mut rgba=Vec::new();raster.to_rgba8(&mut rgba);
+                let image=image::RgbaImage::from_raw(w as u32,hgt as u32,rgba).unwrap();
+                image::imageops::crop_imm(&image,300,0,680,100).to_image().save(dest.join(format!("moment-{scene}.png"))).unwrap();
+                if scene=="quiet" {assert!(h.app.tide_hero().is_none(),"没有真实事件时保持安静");}
+                else {assert!(h.app.tide_hero().is_some(),"预览 {scene} 应显示此刻层：{:?}",h.app.tide_hero());}
+            }
+            raster.free_textures(&output.textures_delta);
+        }
+    }
 }

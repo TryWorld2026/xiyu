@@ -41,7 +41,7 @@ pub(crate) struct CanvasTheme {
 impl CanvasTheme {
     fn token(self, token: &Token) -> Color32 {
         let nominal = match token {
-            Token::Accent => return self.accent.unwrap_or_else(|| self.map(theme::BLUE)),
+            Token::Accent => return self.accent.unwrap_or_else(|| self.map(theme::action())),
             Token::Text => theme::WHITE,
             Token::Muted => theme::GRAY,
             Token::Dim => theme::DIM,

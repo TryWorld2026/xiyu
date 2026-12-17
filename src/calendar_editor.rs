@@ -284,12 +284,12 @@ impl App {
             if r.clicked(){d.reminder=value;}
         }
         let message=if d.error.is_empty(){crate::tr!("日期 年-月-日 · 时间 时:分", "Date YYYY-MM-DD · Time HH:MM")}else{&d.error};
-        c.centered_text(86.0,172.0,&c.fit(message,9.0,W::Regular,284.0-if crate::locale::is_english(){92.0*self.hold_slot}else{68.0*self.hold_slot}),9.0,W::Regular,if d.error.is_empty(){theme::GRAY}else{theme::RED},H::Left);
+        c.centered_text(86.0,172.0,&c.fit(message,9.0,W::Regular,284.0-if crate::locale::is_english(){92.0*self.hold_slot}else{68.0*self.hold_slot}),9.0,W::Regular,if d.error.is_empty(){theme::GRAY}else{theme::danger()},H::Left);
         let mut delete=false;
         if d.uid.is_some(){
             let (r,b)=paint::material_capsule(c,43.0,188.0,82.0,22.0,"calendar-editor-delete",theme::BTN,theme::BTN_HOVER,
                 glass(0.16),#[cfg(all(windows, feature = "sdk-material"))] ControlRole::CalDelete);
-            b.centered_text(84.0,199.0,if d.confirm_delete{crate::tr!("确认删除", "Confirm delete")}else{crate::tr!("删除日程", "Delete event")},9.5,W::Regular,theme::RED,H::Center);
+        b.centered_text(84.0,199.0,if d.confirm_delete{crate::tr!("确认删除", "Confirm delete")}else{crate::tr!("删除日程", "Delete event")},9.5,W::Regular,theme::danger(),H::Center);
             if r.clicked(){if d.confirm_delete{delete=true;}else{d.confirm_delete=true;}}
         }
         let (cancel,b)=paint::material_capsule(c,224.0,188.0,64.0,22.0,"calendar-editor-cancel",theme::BTN,theme::BTN_HOVER,

@@ -181,7 +181,7 @@ impl Panel {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 if let Some(error) = &request.error {
-                    ui.label(RichText::new(error).color(theme::RED_TOP));
+            ui.label(RichText::new(error).color(theme::danger_bright()));
                     return;
                 }
                 if request.submitting {

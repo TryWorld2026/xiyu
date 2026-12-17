@@ -31,7 +31,7 @@ fn find_rc() -> Option<PathBuf> {
 
 fn main() {
     println!("cargo:rerun-if-changed=app.rc");
-    println!("cargo:rerun-if-changed=assets/daozai.ico");
+    println!("cargo:rerun-if-changed=assets/xiyu.ico");
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=DAOZAI_BUNDLED_HALO");
     println!("cargo:rustc-check-cfg=cfg(daozai_bundled_halo)");
@@ -62,7 +62,7 @@ fn main() {
         fs::copy(path, out_dir.join("CpuTemperatureProbe.exe")).expect("无法内置 CPU 采集器");
         println!("cargo:rustc-cfg=daozai_bundled_cpu_probe");
     }
-    let out = out_dir.join("daozai.res");
+    let out = out_dir.join("xiyu.res");
     let Some(rc) = find_rc() else {
         println!("cargo:warning=rc.exe 未找到，跳过图标资源");
         return;

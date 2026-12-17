@@ -1,4 +1,4 @@
-//! 用岛仔画布绘制状态详情。
+//! 用汐屿画布绘制状态详情。
 #[path = "plugin_status_controls.rs"]
 mod controls;
 pub(crate) use controls::{extra_fields_height, ClickTarget, DEFAULT_FORM_HEIGHT, Interaction, InteractionResponse};
@@ -144,7 +144,7 @@ pub(crate) fn draw_title(
             if let Some(tail) = title.strip_prefix(prefix).filter(|tail| !tail.is_empty()) {
                 let width = c.text(15.0, 25.0, prefix, size::TITLE, W::Bold, theme::WHITE, H::Left);
                 let accent = rgb.map_or_else(
-                    || Accent::native(theme::BLUE),
+                    || Accent::native(theme::action()),
                     |[r, g, b]| Accent {
                         color: readable_accent(Color32::from_rgb(r, g, b), background),
                         fixed: true,
@@ -302,7 +302,7 @@ pub(crate) fn draw_attribution(
         c.centered_text(LEFT + WIDTH, top + 3.0, &time, size::TINY, W::Regular, theme::DIM, H::Right);
     }
     let label = c.fit(&crate::tr!("数据来源 {label}", "Source: {label}";), size::TINY, W::Regular, width);
-    let color = if url.is_some() { theme::BLUE } else { theme::DIM };
+    let color = if url.is_some() { theme::action() } else { theme::DIM };
     c.centered_text(LEFT, top + 3.0, &label, size::TINY, W::Regular, color, H::Left);
     if let Some(url) = url {
         let width = c.text_w(&label, size::TINY, W::Regular);
@@ -410,10 +410,10 @@ fn draw_default(c: &Card, status: &PluginStatus, privacy: &SensitiveValues) {
 
 fn state_color(state: StatusState) -> Color32 {
     match state {
-        StatusState::Running => theme::SOFT_GREEN,
-        StatusState::Paused => theme::YELLOW,
+        StatusState::Running => theme::running_accent(),
+        StatusState::Paused => theme::waiting_accent(),
         StatusState::Succeeded => theme::CYAN,
-        StatusState::Error => theme::RED_TOP,
+        StatusState::Error => theme::danger_bright(),
         StatusState::Offline | StatusState::Idle => theme::DIM,
     }
 }

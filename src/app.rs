@@ -155,12 +155,12 @@ pub struct Env {
     pub idle_seconds: Option<f64>,
     /// 当前会话是否处于锁屏（Win + L、自动锁屏、唤醒后的登录界面）。
     pub screen_locked: bool,
-    /// 正在生成岛仔演示录屏。
+    /// 正在生成汐屿演示录屏。
     pub recording: bool,
     /// 所在屏幕已触发全屏隐藏或游戏防误触。
     pub fullscreen_hidden: bool,
     pub island_hotkey_pressed: bool,
-    /// 前台浏览器的顶部是否与岛重叠；岛仔自身窗口或暂不可读时为 None。
+    /// 前台浏览器的顶部是否与岛重叠；汐屿自身窗口或暂不可读时为 None。
     pub browser_at_top: Option<bool>,
     pub media: NowPlaying,
     /// 系统主音量（0..100, 是否静音）；v0.5.4 音量条与系统双向同步。
@@ -273,7 +273,7 @@ pub enum Cmd {
     CalendarForget,
     /// 选择 .ics 文件导入本机日程。
     CalendarImport,
-    /// 重启岛仔（切换渲染方式后生效）。
+    /// 重启汐屿（切换渲染方式后生效）。
     RestartApp,
 }
 
@@ -993,12 +993,14 @@ pub struct App {
     pub(crate) content_scroll: Option<(egui::Id, f32)>,
     wheel_at: f64,
     wheel_page_at: f64,
+    pub(crate) tide: crate::tide::Runtime,
+    tide_press: Option<usize>,
 
     // 拖入
     #[cfg(all(windows, feature="sdk-js"))]
     plugin_file_drop: crate::sdk_spike::local::plugin_file_drop::State,
     #[cfg(all(windows, feature="sdk-js"))]
-    codex_live: crate::sdk_spike::codex_live::Client,
+    pub(crate) codex_live: crate::sdk_spike::codex_live::Client,
     #[cfg(all(windows, feature="sdk-js"))]
     codex_panel: crate::codex_live_ui::Panel,
     pub(crate) drag_hot: bool,
@@ -1170,6 +1172,8 @@ pub struct App {
     pub(crate) time_island: crate::time_island::State,
     pub(crate) weather_source: crate::weather_source_ui::State,
     pub(crate) updates: crate::updates::State,
+    /// 首次启动/从上游迁移时显示一次的品牌欢迎卡片；关闭设置后即消失。
+    pub(crate) brand_welcome: Option<crate::brand::LaunchBrand>,
     pub(crate) supporters: crate::supporters::State,
     pub(crate) resident: bar::Motion,
     pub(crate) performance: crate::performance::Monitor,
@@ -1184,7 +1188,7 @@ impl App {
         ctx.set_visuals(egui::Visuals::dark());
         ctx.style_mut(|s| {
             s.interaction.selectable_labels = false;
-            s.visuals.text_cursor.stroke = egui::Stroke::new(1.5_f32, theme::BLUE);
+            s.visuals.text_cursor.stroke = egui::Stroke::new(1.5_f32, theme::action());
             s.visuals.selection.bg_fill = theme::alpha_blue(0.45);
         });
         let settings = model::Settings::load();
@@ -1283,6 +1287,8 @@ impl App {
             content_scroll: None,
             wheel_at: -1.0,
             wheel_page_at: -1.0,
+            tide: Default::default(),
+            tide_press: None,
             #[cfg(all(windows, feature="sdk-js"))]
             plugin_file_drop: Default::default(),
             #[cfg(all(windows, feature="sdk-js"))]
@@ -1387,6 +1393,7 @@ impl App {
             weather_source,
             time_island: Default::default(),
             updates,
+            brand_welcome: None,
             supporters: crate::supporters::State::new(model::config_dir().join("supporters")),
             performance: Default::default(), resident: Default::default(), resident_power:(None,false),
         }
@@ -2113,6 +2120,14 @@ impl App {
         self.mouse_passthrough_enabled.then_some(self.settings.mouse_passthrough_key)
     }
 
+    /// Show the one-time brand note in the About tab. Kept as a method so the
+    /// window entry point doesn't need to reach into the settings layout state.
+    pub fn show_brand_welcome(&mut self, launch: crate::brand::LaunchBrand) {
+        self.brand_welcome = Some(launch);
+        self.settings_tab = 9;
+        self.open_settings();
+    }
+
     pub fn open_settings(&mut self){
         #[cfg(feature="sdk-js")]
         if self.settings_tab != crate::extras::SETTINGS_TAB_PLUGIN_DETAIL { self.settings_plugin = None; }
@@ -2628,7 +2643,88 @@ impl App {
             Some(mail.map_or(self.notification_bell_at,|at|self.notification_bell_at.max(at)))
         }else{mail}
     }
-    fn base_size(&self) -> (f32, f32) {
+    /// 收起后只展示真实、正在发生的事；展开面板、侧栏、通知、极简与宠物优先。
+    pub(crate) fn tide_hero(&self)->Option<(crate::moment::Signal,f32)>{
+        if self.open {None}else{self.tide_handoff()}
+    }
+    fn tide_handoff(&self)->Option<(crate::moment::Signal,f32)>{
+        if self.effective_skin()!=model::Skin::Tide || self.side() || self.effective_minimal()
+            || self.pet_enabled() || self.island_lyrics_active() || self.notice.is_some()
+            || self.notification_bell().is_some() || self.drag_hot || !self.quota_bar_indices().is_empty() {
+            return None;
+        }
+        self.tide.visible()
+    }
+    /// 此刻层只负责进入已有功能；没有对应原生页或模块关闭时不做任何隐式启用。
+    pub(crate) fn tide_click_target(&self)->Option<(crate::moment::Signal,usize)>{
+        let (signal,alpha)=self.tide_hero()?;
+        // 弹簧收尾会有亚像素到一两像素的超调；点击只在主角已成形时生效，不要求它恰好停在静止帧。
+        if alpha<0.98 || self.w.pos+0.5<signal.width() || (self.h.pos-BAR_H).abs()>2.0 {return None;}
+        let page=match &signal {
+            crate::moment::Signal::Focus{..} if self.module_on(FOCUS_PAGE)=>Some(FOCUS_PAGE),
+            crate::moment::Signal::Media{..} if self.module_on(MUSIC_PAGE)=>Some(MUSIC_PAGE),
+            crate::moment::Signal::Agent{..}=>{
+                #[cfg(all(windows,feature="sdk-js"))]
+                { self.status_pages.iter().position(|(id,_)|id==crate::codex_live_ui::SAMPLE_ID).map(|index|PAGE_NAMES.len()+index).filter(|page|self.module_on(*page)) }
+                #[cfg(not(all(windows,feature="sdk-js")))]
+                { None }
+            },
+            _=>None,
+        }?;
+        Some((signal,page))
+    }
+    pub(crate) fn tide_signals(&self)->Vec<crate::moment::Signal>{
+        use crate::moment::Signal;
+        let mut signals=Vec::new();
+        if self.pomo.running && !self.pomo.completion_pending {
+            signals.push(Signal::Focus{
+                title:self.pomo.phase.label().to_string(),
+                rest:self.pomo.phase==Phase::Rest,
+                remaining:f64::from(self.pomo.remaining.max(0.0)),
+                total:f64::from(self.phase_secs(self.pomo.phase).max(1.0)),
+            });
+        }
+        if self.media.is_music() && self.media.playing && !self.media.title.trim().is_empty() {
+            signals.push(Signal::Media{
+                source:self.media.source.clone(),
+                title:self.media.title.clone(),
+                artist:self.media.artist.clone(),
+                elapsed:self.media.position.is_finite().then_some(self.media.position.max(0.0)),
+                duration:(self.media.duration.is_finite() && self.media.duration>0.0).then_some(self.media.duration),
+            });
+        }
+        #[cfg(all(windows,feature="sdk-js"))]
+        {
+            let pending=self.codex_live.pending();
+            if !pending.is_empty() {
+                let submitting=pending.iter().any(|p|p.submitting);
+                let waiting=pending.iter().filter(|p|!p.submitting && p.error.is_none()).count();
+                let failed=!submitting && waiting==0 && pending.iter().any(|p|p.error.is_some());
+                let representative=if submitting {pending.iter().find(|p|p.submitting)}
+                    else if failed {pending.iter().find(|p|p.error.is_some())}
+                    else {pending.iter().find(|p|!p.submitting && p.error.is_none())}
+                    .or(pending.first());
+                if let Some(request)=representative {
+                    let title=if request.title.trim().is_empty(){
+                        crate::tr!("任务需要你的决定","A task needs your decision").to_string()
+                    }else{request.title.clone()};
+                    signals.push(Signal::Agent{title,waiting,submitting,failed,running:false});
+                }
+            } else {
+                // 只读取官方 Codex 任务插件的新鲜 Running 枚举；不读属于任务正文的标题或条目。
+                let running=matches!(self.plugins.status_page("example.codex-tasks"),
+                    Some((_,Some(status),_)) if status.state==crate::plugin_status::StatusState::Running);
+                if running {
+                    signals.push(Signal::Agent{
+                        title:crate::tr!("Codex 正在执行","Codex is working").to_string(),
+                        waiting:0,submitting:false,failed:false,running:true,
+                    });
+                }
+            }
+        }
+        signals
+    }
+    pub(crate) fn base_size(&self) -> (f32, f32) {
         if !self.compact_notices()&&!self.open {
             if let Some(a)=&self.notice {let (width,height)=self.notice_size(a);return (width+self.pet_space(),height);}
         }
@@ -2640,6 +2736,8 @@ impl App {
             (self.lyric_bar_width(),BAR_H)
         } else if self.effective_minimal()&&self.notification_bell().is_none() {
             (BAR_W_MIN, BAR_H_MIN)
+        } else if let Some((hero,_))=self.tide_hero() {
+            (hero.width(),BAR_H)
         } else {
             (self.resident.target.width.min(self.resident_limit()), BAR_H)
         }
@@ -2741,6 +2839,7 @@ impl App {
     // ---------------------------------------------------------------
     pub fn frame(&mut self, ui: &mut egui::Ui, win: Rect, env: &Env) -> FrameOut {
         let ctx = ui.ctx().clone();
+        crate::theme::set_tide_palette(self.effective_skin() == model::Skin::Tide);
         #[cfg(feature="sdk-js")]
         {
             self.pet.expressions.set_sheets(self.plugins.appearance_pet());
@@ -2829,6 +2928,16 @@ impl App {
         self.notice_width.target=notice_target;
         if self.compact_notices(){self.notice_width.step(dt);}else{self.notice_width.snap(0.0);self.notice_details=false;}
         self.update_media(env,&ctx);
+        if self.effective_skin()==model::Skin::Tide {
+            let signals=self.tide_signals();
+            let artwork=if self.media.is_music() && !self.media.title.trim().is_empty() {
+                self.music_artwork.as_ref().map(|(image,texture)|(texture.id(),self.media.title.as_str(),image.as_ref()))
+            } else {None};
+            self.tide.observe_artwork(artwork);
+            self.tide.step_frame(&signals,dt,bar::animations_enabled());
+        } else {
+            self.tide=Default::default();
+        }
         let bell=self.notification_bell().is_some()&&!self.compact_notices();
         self.resident_power=(env.battery,env.charging);
         let mut layout=Layout::new(self.settings.show_battery&&env.battery.is_some(),self.quota_bar_indices().len(),self.media.is_music()&&!bell,self.pomo.running,bell,self.pet_enabled(),self.weather_pill().is_some());
@@ -2968,6 +3077,33 @@ impl App {
         let (offset,badge,notice)=self.bar_parts(win,self.island_rect(win,self.w.pos,self.h.pos));
         let cx=win.center().x+offset.x;
         let hit = if side {self.side_hit_rect(win,p_prev,self.page_height.pos).translate(offset)} else {orient(self.hit_rect(cx, top, p_prev))};
+        // 此刻层是一次明确的直接操作：按下到释放都锁住悬停展开，避免主角在 click 完成前消失。
+        // 拖出、失焦、切走主角或来源失效只取消这次手势；不吞掉原生页的其它输入。
+        let tide_body=orient(self.island_rect(win,self.w.pos,self.h.pos).translate(offset));
+        let tide_pointer_ready=!side && !env.fullscreen_hidden && !env.screen_locked && self.position_drag.is_none();
+        let (pointer_held,pointer_pressed,pointer_released)=ctx.input(|i|(i.pointer.primary_down(),i.pointer.primary_pressed(),i.pointer.primary_released()));
+        let tide_pointer_inside=env.cursor.is_some_and(|cursor|tide_body.contains(cursor));
+        let mut tide_activated=None;
+        if !tide_pointer_ready {
+            self.tide_press=None;
+        } else if pointer_pressed {
+            self.tide_press=None;
+            if tide_pointer_inside && p_prev<0.02 {
+                self.tide_press=self.tide_click_target().map(|(_,page)|page);
+            }
+        } else if let Some(target)=self.tide_press {
+            let still_current=self.tide_click_target().is_some_and(|(_,page)|page==target) && p_prev<0.02;
+            if !still_current {
+                self.tide_press=None;
+            } else if pointer_released {
+                self.tide_press=None;
+                if tide_pointer_inside {tide_activated=Some(target);}
+            } else if !pointer_held || !tide_pointer_inside {
+                self.tide_press=None;
+            }
+        }
+        let tide_holding=self.tide_press.is_some();
+        if let Some(target)=tide_activated {self.show_page(target);}
         let page_before=self.page;
         let previous_menu=self.shelf_menu_rect.take();
         let inside = !env.fullscreen_hidden && env.cursor.is_some_and(|c| hit.contains(c) || previous_menu.is_some_and(|r|r.contains(c)));
@@ -3132,9 +3268,9 @@ impl App {
                 self.expand_page();
             }
         }
-        let hover_wants_open = (page_hover || self.open && opening_area_hovered) && !self.hover_lock
+        let hover_wants_open = !tide_holding && (page_hover || self.open && opening_area_hovered) && !self.hover_lock
             && (self.compact_notices() || self.notice.is_none() || self.open);
-        let want = plugin_notice_detail || self.hold_open || self.hotkey_waiting_for_mouse || hover_wants_open || self.open && on_notice || (self.open && self.t<self.forced_open_until) || self.drag_hot || plugin_drop_hovered || volume_dragging || time_dragging || (self.is_editing() && self.open);
+        let want = !tide_holding && (plugin_notice_detail || self.hold_open || self.hotkey_waiting_for_mouse || hover_wants_open || self.open && on_notice || (self.open && self.t<self.forced_open_until) || self.drag_hot || plugin_drop_hovered || volume_dragging || time_dragging || (self.is_editing() && self.open));
         #[cfg(feature="sdk-js")]
         let want = {
             if crate::plugin_status_ui::plugin_actions_blocked(env) || plugin_notice_detail {
@@ -3543,7 +3679,12 @@ impl App {
             || self.hud_alpha > 0.003 && self.hud_alpha < 0.997
             || !self.notice_width.settled(1.0);
         let pet_visible=self.pet_a>0.01 && !self.open && !minimal_pill;
-        let ambient=!self.glassy() && self.effective_skin()==model::Skin::Fluid && self.fluid.animating() || self.pomo.running && (self.open && self.page==1 || !self.open && !minimal_pill && self.notice.is_none() && bar::animations_enabled())
+        let tide_motion=!self.glassy() && self.effective_skin()==model::Skin::Tide && !minimal_pill
+            && !env.screen_locked && !env.fullscreen_hidden && bar::animations_enabled()
+            // 只有潮线真的可能被看见时才申请动画帧。此刻层在后台仍会继续
+            // 仲裁与计时，但被吉祥物／常驻额度等让位时不驱动潮线，也不刷新。
+            && self.tide_hero().is_some();
+        let ambient=tide_motion || !self.glassy() && self.effective_skin()==model::Skin::Fluid && self.fluid.animating() || self.pomo.running && (self.open && self.page==1 || !self.open && !minimal_pill && self.notice.is_none() && bar::animations_enabled())
             || self.media.playing && (self.open && self.page==0 || !self.open && !minimal_pill && self.notice.is_none() && self.media.is_music())
             || self.notice.as_ref().is_some_and(|notice|notice.meeting.is_some())
             || self.wireless_animating();
@@ -4002,7 +4143,7 @@ impl App {
     pub(crate) fn skin_palette(&self)->Option<crate::skin_paint::Palette> {
         #[cfg(feature="sdk-js")]
         if let Some(skin)=self.plugins.active_skin() {return Some(skin.palette);}
-        match self.settings.skin {model::Skin::Cream=>Some(crate::skin_paint::CREAM),model::Skin::GlassLight=>Some(crate::skin_paint::GLASS_LIGHT),model::Skin::GlassDark=>Some(crate::skin_paint::GLASS_DARK),model::Skin::Classic|model::Skin::Fluid|model::Skin::StarRain|model::Skin::GlassLens|model::Skin::DeepSea=>None}
+        match self.settings.skin {model::Skin::Cream=>Some(crate::skin_paint::CREAM),model::Skin::GlassLight=>Some(crate::skin_paint::GLASS_LIGHT),model::Skin::GlassDark=>Some(crate::skin_paint::GLASS_DARK),model::Skin::Classic|model::Skin::Fluid|model::Skin::StarRain|model::Skin::GlassLens|model::Skin::DeepSea|model::Skin::Tide=>None}
     }
 
     /// 设置页预览用的岛体底色：没有真实模糊，毛玻璃按较实的玻璃表现。
@@ -4030,6 +4171,7 @@ impl App {
             model::Skin::StarRain|model::Skin::DeepSea=>crate::animated_skin::BASE,
             model::Skin::GlassLens=>Color32::from_rgba_unmultiplied(16,17,22,174),
             model::Skin::Fluid=>self.fluid.compose(0.5,0.5,1.0,1.0,0.0),
+            model::Skin::Tide=>Color32::from_rgb(7,15,26),
         }
     }
 
@@ -4042,6 +4184,13 @@ impl App {
     /// 绘制岛体（或通知胶囊）的本体：经典皮肤为纯黑；毛玻璃为着色底 + 顶部柔光 + 边缘高光。
     fn paint_body(&self,painter:&egui::Painter,rect:Rect,flare:f32,flare_h:f32,radius:f32,feather:f32) -> egui::layers::ShapeIdx {
         let skin=self.effective_skin();
+        if !self.glassy() && skin==model::Skin::Tide {
+            let pill=self.settings.island_shape==model::IslandShape::Pill;
+            let notch=if pill {None}else{Some((self.dock(),flare,flare_h))};
+            let moving=bar::animations_enabled() && self.tide_hero().is_some();
+            let look=self.tide.appearance();
+            return crate::tide::paint_body(painter,rect,radius,notch,feather,if moving {self.t as f32} else {0.0},moving,&look);
+        }
         if skin==model::Skin::Fluid {
             let pill=self.settings.island_shape==model::IslandShape::Pill;
             let (map,frame)=shape::EdgeMap::of(rect,if pill {model::Dock::Top}else{self.dock()});
@@ -4455,6 +4604,29 @@ impl App {
     // 顶栏：电池 + 日期 + 时钟。药丸里的电池与时钟会「飞」到顶栏位置（共享元素过渡）。
     // ---------------------------------------------------------------
     fn shared_header(&mut self, base: &Card, cx: f32, p: f32, reveal: f32, env: &Env, resident_day: Option<&ResidentDay>) {
+        if !self.side() {
+            if let Some((signal,alpha))=self.tide_handoff() {
+                let handoff=1.0-smoothstep(0.0,0.30,p);
+                let hero_alpha=alpha*handoff;
+                if hero_alpha>0.002 {
+                    let left=cx-base.origin.x-self.w.pos.max(1.0)*0.5;
+                    let c=base.shifted(left,0.0);
+                    let artwork=self.music_artwork.as_ref().map(|(_,texture)|texture);
+                    let tint=self.tide.appearance().tint;
+                    crate::tide::draw_hero(&c,&signal,hero_alpha,artwork,tint,self.t as f32);
+                }
+                let legacy=1.0-hero_alpha;
+                if legacy>0.004 {
+                    let c=base.faded(legacy);
+                    self.shared_header_inner(&c,cx,p,reveal,env,resident_day);
+                }
+                return;
+            }
+        }
+        self.shared_header_inner(base,cx,p,reveal,env,resident_day);
+    }
+
+    fn shared_header_inner(&mut self, base: &Card, cx: f32, p: f32, reveal: f32, env: &Env, resident_day: Option<&ResidentDay>) {
         let local_cx = cx - base.origin.x;
         let fit = self.resident_fit();
         let fitted=base.scaled(local_cx,15.0,lerp(fit,1.0,p));
@@ -4926,7 +5098,7 @@ impl App {
         }
         let (a, b, col) = match page {
             0 | CALENDAR_PAGE => return,
-            1 => (crate::tr!("番茄", "Pomodoro"), crate::tr!("专注", ""), theme::RED_TOP),
+            1 => (crate::tr!("番茄", "Pomodoro"), crate::tr!("专注", ""), theme::signal()),
             // 健康页的标题由页面自己画（「健康提醒」+ 喝水/久坐分段切换）。
             2 => return,
             // 置物架的标题就是「置物架 | 剪贴板」分栏，由页面自己画。
@@ -4941,7 +5113,7 @@ impl App {
             BLUETOOTH_PAGE if self.wireless_focus.is_some() && self.wireless_devices.len()>1 => return,
             BLUETOOTH_PAGE => (crate::tr!("无线", "Wireless "), crate::tr!("设备", "Devices"), theme::CYAN),
             TIME_ISLAND_PAGE => (crate::tr!("时光", "Time "), crate::tr!("岛", "Isle"), theme::CYAN),
-            _ => (crate::tr!("岛仔", "Daozai "), crate::tr!("设置", "Settings"), theme::WHITE),
+            _ => (crate::tr!("汐屿", "Xiyu "), crate::tr!("设置", "Settings"), theme::WHITE),
         };
         let wa = c.text(15.0, base, a, size::TITLE, W::Bold, theme::WHITE, H::Left);
         if !b.is_empty() {

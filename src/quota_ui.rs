@@ -7,7 +7,7 @@ use std::collections::{HashMap,HashSet};
 use chrono::Datelike;
 
 fn claude_local_notice()->&'static str {
-    crate::tr!("由于 Claude 对网络使用环境要求较高，岛仔不会使用登录凭证向 Claude 服务发送任何请求，只读取本机用量记录与缓存，自动显示其中的重置时间；缺少有效记录时，显示“重置时间未知”。", "Daozai reads local Claude usage records and cached reset times. It does not send requests to Claude using your credentials. Missing reset times are shown as unknown.")
+    crate::tr!("由于 Claude 对网络使用环境要求较高，汐屿不会使用登录凭证向 Claude 服务发送任何请求，只读取本机用量记录与缓存，自动显示其中的重置时间；缺少有效记录时，显示“重置时间未知”。", "Xiyu reads local Claude usage records and cached reset times. It does not send requests to Claude using your credentials. Missing reset times are shown as unknown.")
 }
 
 #[derive(Default)]
@@ -230,7 +230,7 @@ fn relay_icon_picker(ui:&mut egui::Ui,provider:Provider,icon:&mut RelayIcon){
 }
 fn deepseek_badge_svg(skin:crate::model::Skin)->String{
     use crate::model::Skin;
-    let (fill,rim)=match skin{Skin::Classic|Skin::StarRain|Skin::GlassLens|Skin::DeepSea=>("#e9edff","#cfd7ff"),Skin::Cream=>("#e9edff","#dce2fc"),Skin::GlassLight=>("#f5f7ff","#dfe5fa"),Skin::GlassDark|Skin::Fluid=>("#dce4fa","#b8c9ec")};
+    let (fill,rim)=match skin{Skin::Classic|Skin::StarRain|Skin::GlassLens|Skin::DeepSea|Skin::Tide=>("#e9edff","#cfd7ff"),Skin::Cream=>("#e9edff","#dce2fc"),Skin::GlassLight=>("#f5f7ff","#dfe5fa"),Skin::GlassDark|Skin::Fluid=>("#dce4fa","#b8c9ec")};
     let whale=include_str!("../assets/ai-icons/deepseek.svg").replace("currentColor","#4d6bfe").replace("width=\"1em\"","x=\"12.5\" width=\"75\"").replace("height=\"1em\"","y=\"12.5\" height=\"75\"");
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"{fill}\" stroke=\"{rim}\" stroke-width=\"3\"/>{whale}</svg>")
 }
@@ -436,7 +436,7 @@ fn quota_reset_text(snapshot:&Snapshot,window:&quota::Window,now:&chrono::DateTi
 fn claude_disclaimer(ui:&mut egui::Ui){
     ui.separator();
     ui.label(egui::RichText::new(crate::tr!("免责声明", "Disclaimer")).size(12.0).strong());
-    ui.add(egui::Label::new(egui::RichText::new(crate::tr!("岛仔为非官方辅助工具，数据仅供参考，以 Claude 官方显示为准；本地读取不构成账号安全保证。", "Daozai is an independent tool. The official Claude usage display is authoritative. Reading local records does not guarantee account security.")).size(12.0).color(crate::settings_theme::color(ui.ctx(),Color32::from_gray(180),Color32::from_gray(75)))).wrap());
+    ui.add(egui::Label::new(egui::RichText::new(crate::tr!("汐屿为非官方辅助工具，数据仅供参考，以 Claude 官方显示为准；本地读取不构成账号安全保证。", "Xiyu is an independent tool. The official Claude usage display is authoritative. Reading local records does not guarantee account security.")).size(12.0).color(crate::settings_theme::color(ui.ctx(),Color32::from_gray(180),Color32::from_gray(75)))).wrap());
 }
 impl App {
     fn quota_badge_skin(&self)->crate::model::Skin {
@@ -1119,7 +1119,7 @@ impl App {
                 });
                 ui.label(egui::RichText::new(crate::tr!("使用已登录的 Chrome 144+，允许连接后验证额度，无需扩展。", "Sign in using Chrome 144+ and grant access to verify quota.")).size(12.0).color(ui.visuals().weak_text_color()));
                 ui.horizontal_wrapped(|ui|{ui.label(crate::tr!("首次在 Chrome 开启原生连接：", "Set up the Chrome connection:"));ui.code("chrome://inspect/#remote-debugging");if ui.small_button(crate::tr!("复制地址", "Copy address")).clicked(){ui.ctx().copy_text("chrome://inspect/#remote-debugging".into());}});
-                ui.add(egui::Label::new(egui::RichText::new(crate::tr!("Chrome 会请求浏览器会话访问权限。岛仔仅在连接时读取 Gemini 登录，完成后断开，后续使用本机加密会话刷新。", "Chrome requests permission to read its session. Daozai reads the Gemini sign-in during setup, then disconnects and refreshes from the locally encrypted session.")).size(11.0).color(ui.visuals().weak_text_color())).wrap());
+                ui.add(egui::Label::new(egui::RichText::new(crate::tr!("Chrome 会请求浏览器会话访问权限。汐屿仅在连接时读取 Gemini 登录，完成后断开，后续使用本机加密会话刷新。", "Chrome requests permission to read its session. Xiyu reads the Gemini sign-in during setup, then disconnects and refreshes from the locally encrypted session.")).size(11.0).color(ui.visuals().weak_text_color())).wrap());
                 settings_control_row(ui,crate::tr!("Google 邮箱", "Google email"),80.0,|ui|{ui.add_sized([ui.available_width(),27.0],egui::TextEdit::singleline(&mut self.quota.gemini_email).vertical_align(egui::Align::Center).hint_text(crate::tr!("可选：指定要连接的 Google 邮箱", "Optional: Google email to connect")))});
                 ui.collapsing(crate::tr!("高级：手动 Cookie 连接", "Advanced: connect using cookies"),|ui|{
                     ui.label(crate::tr!("在已登录的 Gemini 用量页按 F12，打开「网络」并刷新。选择 gemini.google.com 的用量页文档请求，复制请求头中的 Cookie。", "On the signed-in Gemini usage page, press F12, open Network, and reload. Select the usage page document on gemini.google.com and copy its Cookie request header."));

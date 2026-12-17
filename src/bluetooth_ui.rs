@@ -53,7 +53,7 @@ pub(crate) fn level_color(level:u8)->Color32 {
     band_color(band(level))
 }
 fn band(level:u8)->u8 {if level>=50 {3} else if level>=20 {2} else if level>=10 {1} else {0}}
-fn band_color(value:u8)->Color32 {[theme::RED,theme::ORANGE,theme::YELLOW,theme::GREEN][value as usize]}
+fn band_color(value:u8)->Color32 {[theme::danger(),theme::ORANGE,theme::YELLOW,theme::GREEN][value as usize]}
 fn display_band(device:&Device,fx:Option<&WirelessFx>)->Option<u8> {
     device.battery.map(|level|fx.filter(|f|f.last_level.is_some()).map_or_else(||band(level),|f|band(f.band_level)))
 }
@@ -67,7 +67,7 @@ fn low(device:&Device,fx:Option<&WirelessFx>)->bool {
 fn xbox_color(level:XboxBattery)->Color32 {
     match level {
         XboxBattery::Unknown=>theme::DIM,
-        XboxBattery::Critical=>theme::RED,
+        XboxBattery::Critical=>theme::danger(),
         XboxBattery::Low=>theme::ORANGE,
         XboxBattery::Medium=>theme::YELLOW,
         XboxBattery::High|XboxBattery::Full=>theme::GREEN,
@@ -134,7 +134,7 @@ fn ring(c:&Card,cx:f32,cy:f32,spec:&RingSpec,device:&Device,fx:Option<&WirelessF
     let is_low=low(device,fx);
     let mut col=color(device,fx);
     let fx=fx.filter(|_|spec.live);
-    if spec.live&&critical&&!stale(device)&&!chg {track=paint::mix(track,theme::RED,0.22);}
+            if spec.live&&critical&&!stale(device)&&!chg {track=paint::mix(track,theme::danger(),0.22);}
     match device.battery {
         // 已连接无电量：轨道中线压一条细蓝环，表示“连着”，不表示电量。
         None if spec.linked=>{c.ring_centered(cx,cy,rr,spec.w,track);c.ring_centered(cx,cy,rr,spec.w*0.5,paint::alpha(theme::LINK,0.9));}
