@@ -1,9 +1,64 @@
-param([switch]$SkipBuild, [string]$Executable, [string]$NsisCompiler, [string]$OutputDirectory, [string]$HaloExecutable)
+﻿param(
+    [switch]$SkipBuild,
+    [string]$Executable,
+    [string]$NsisCompiler,
+    [string]$OutputDirectory,
+    [string]$HaloExecutable,
+    [switch]$Unsigned,
+    [string]$SignTool,
+    [string]$CertificateThumbprint,
+    [string]$CertificateFile,
+    [string]$CertificatePassword,
+    [string]$TimestampUrl = 'https://timestamp.digicert.com'
+)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
+function Resolve-SignTool([string]$Requested) {
+    $candidates = @()
+    if ($Requested) { $candidates += $Requested }
+    elseif ($env:XIYU_SIGNTOOL) { $candidates += $env:XIYU_SIGNTOOL }
+    else {
+        $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+        if (Test-Path -LiteralPath $kits) {
+            $candidates += @(Get-ChildItem -LiteralPath $kits -Directory -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending |
+                ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' })
+        }
+        $command = Get-Command signtool.exe -ErrorAction SilentlyContinue
+        if ($command) { $candidates += $command.Source }
+    }
+    foreach ($candidate in $candidates) {
+        if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf)) { return (Get-Item -LiteralPath $candidate).FullName }
+    }
+    throw 'Authenticode signing requested but signtool.exe was not found; install the Windows SDK or pass -SignTool (or use -Unsigned for a local preview build).'
+}
+function Invoke-Signing($Signer, [string]$File) {
+    if (-not $Signer.TimestampUrl) { throw 'A trusted timestamp URL is required for signed releases.' }
+    $arguments = @('sign', '/fd', 'sha256')
+    if ($Signer.Thumbprint) { $arguments += @('/sha1', $Signer.Thumbprint) }
+    else {
+        $arguments += @('/f', $Signer.CertificateFile)
+        if ($Signer.Password) { $arguments += @('/p', $Signer.Password) }
+    }
+    $arguments += @('/tr', $Signer.TimestampUrl, '/td', 'sha256', $File)
+    & $Signer.Tool @arguments
+    if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed: $File" }
+    & $Signer.Tool verify /pa /tw "$($Signer.TimestampUrl)" /v $File
+    if ($LASTEXITCODE -ne 0) { throw "Authenticode verification failed: $File" }
+}
 Push-Location $projectRoot
 try {
     $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "([^"]+)"').Groups[1].Value
+    $signer = $null
+    if (-not $Unsigned) {
+        if (-not $CertificateThumbprint -and $env:XIYU_SIGN_CERT_THUMBPRINT) { $CertificateThumbprint = $env:XIYU_SIGN_CERT_THUMBPRINT }
+        if (-not $CertificateFile -and $env:XIYU_SIGN_CERT_FILE) { $CertificateFile = $env:XIYU_SIGN_CERT_FILE }
+        if (-not $CertificatePassword -and $env:XIYU_SIGN_CERT_PASSWORD) { $CertificatePassword = $env:XIYU_SIGN_CERT_PASSWORD }
+        if ($CertificateThumbprint -and $CertificateFile) { throw 'Choose either a certificate thumbprint or a PFX file, not both.' }
+        if (-not $CertificateThumbprint -and -not $CertificateFile) { throw 'Signed releases require -CertificateThumbprint or -CertificateFile; use -Unsigned only for a preview build.' }
+        if ($CertificateFile) { $CertificateFile = (Resolve-Path -LiteralPath $CertificateFile).Path }
+        $signer = @{ Tool = (Resolve-SignTool $SignTool); Thumbprint = $CertificateThumbprint; CertificateFile = $CertificateFile; Password = $CertificatePassword; TimestampUrl = $TimestampUrl }
+    }
     # 发布版不嵌入构建机器的用户目录和项目路径：依赖源码路径换成中性前缀，PDB 只记文件名。
     # 用 CARGO_ENCODED_RUSTFLAGS（\x1f 分隔）避免路径里的空格被拆开；它会覆盖 .cargo/config.toml 的 rustflags，所以带上 crt-static。
     $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
@@ -56,6 +111,7 @@ try {
                 if ($content.IndexOf($private.Replace('/', '\'), [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "$($program.Name) 包含本机构建路径（$($encoding.WebName)）" }
             }
         }
+        if ($signer) { Invoke-Signing $signer $program.FullName }
     }
     if (-not $NsisCompiler) {
         $compiler = Get-Command makensis.exe -ErrorAction SilentlyContinue
@@ -81,6 +137,7 @@ try {
     $setup = Join-Path $outputDirectory "Xiyu-Setup-v$version-x64.exe"
     & $NsisCompiler /V2 /WX "/DAPP_VERSION=$version" "/DPROJECT_DIR=$projectRoot" "/DSOURCE_EXE=$($binary.FullName)" "/DOUTPUT_FILE=$setup" (Join-Path $projectRoot 'installer\setup.nsi')
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+    if ($signer) { Invoke-Signing $signer $setup }
     $archive = Join-Path $outputDirectory "$packageName.zip"
     Compress-Archive -LiteralPath $stagingDirectory -DestinationPath $archive
     @($setup, $archive) | ForEach-Object {
@@ -89,4 +146,5 @@ try {
     } | Set-Content -LiteralPath (Join-Path $outputDirectory 'SHA256SUMS.txt') -Encoding ascii
     Write-Output $setup
     Write-Output $archive
+    if ($Unsigned) { Write-Warning 'Unsigned preview build: binaries and installer have no Authenticode signature.' }
 } finally { Pop-Location }

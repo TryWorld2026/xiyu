@@ -14,7 +14,12 @@ Unicode true
 !endif
 ; Autostart keeps the upstream value name so an existing login entry is
 ; adopted (and its path updated) instead of creating a second startup item.
-!define AUTOSTART_VALUE "Daozai"
+!ifndef AUTOSTART_VALUE
+  !define AUTOSTART_VALUE "Daozai"
+!endif
+!ifndef LEGACY_MUTEX_NAME
+  !define LEGACY_MUTEX_NAME "Daozai.SingleInstance"
+!endif
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}"
 Name "${APP_NAME}"
 OutFile "${OUTPUT_FILE}"
@@ -245,7 +250,7 @@ Function ${Prefix}CheckClosed
     SetErrorLevel 2
     Abort
   ${EndIf}
-  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\Daozai.SingleInstance") p .r0'
+  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\${LEGACY_MUTEX_NAME}") p .r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
     MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "请先从系统托盘退出正在运行的${APP_NAME}或旧版岛仔，然后点击重试。" /SD IDCANCEL IDRETRY retry
