@@ -4,11 +4,11 @@
 
 **此刻有潮汐。** 一款以原创「汐光 / 潮线 / 此刻层」为体验核心的 Windows 桌面灵动岛。
 
-[![版本](https://img.shields.io/badge/版本-0.9.1-58d5df)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-1f6f8b)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
+[![版本](https://img.shields.io/badge/版本-1.0.0-58d5df)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-1f6f8b)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
 
-> **v0.9.1 日用桌面验收预览。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版仍是可运行的自有品牌预览；签名与安装交付单列，不把预览称作商业签名正式版。
+> **v1.0.0 安装工程预览（未签名发布候选）。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版交付 NSIS 安装、升级与卸载工程；没有受信任商业签名，不把它称作已签名正式版。
 
-私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。可运行归档、SHA-256 与边界见 [v0.9.1 发布](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)；此前版本见 [v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
+私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。安装器、归档、SHA-256 与边界见 [v1.0.0 安装预览](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.1)；此前未签名预览见 [v0.9.1](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)、[v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
 
 ## 这一刻，不再堆满控件
 
@@ -56,7 +56,7 @@ Windows 10 / 11 x64。发布归档中的程序为静态 CRT 构建，不要求�
 
 默认从 **汐光** 开始：悬停顶部小岛展开；点击收起的潮线进入当前主角的原生页面；移出后收起。新安装默认不开吉祥物与额度环，已有配置不会被强制改回默认。可在设置中更换皮肤、页面与组件。
 
-> 预览构建未做商业代码签名，Windows SmartScreen 可能提示未知发布者。归档中的诊断工具 `daozai-codex-adapter.exe` 是保留旧内部名称的兼容组件，不是第二个产品入口。
+> v1.0.0 预览的 setup、主程序与适配器均未做商业代码签名，Windows SmartScreen 可能提示未知发布者。归档中的诊断工具 `daozai-codex-adapter.exe` 是保留旧内部名称的兼容组件，不是第二个产品入口。
 
 ## 从源码构建
 
@@ -66,7 +66,9 @@ Windows 10 / 11 x64。发布归档中的程序为静态 CRT 构建，不要求�
 cargo build --locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter
 ```
 
-产物位于 Cargo 的 `release` 目录。若只需要核心界面，可仅启用 `--features sdk-js`。打包脚本 `scripts/package.ps1` 还支持 NSIS 安装器；v0.9.0 的便携归档不依赖 NSIS。图标可从 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
+产物位于 Cargo 的 `release` 目录。若只需要核心界面，可仅启用 `--features sdk-js`。图标可从 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
+
+NSIS 3.13 与签名路径见 [发布签名说明](docs/release-signing.md)。`scripts/package.ps1` 默认要求受信任证书，并按 `xiyu.exe` → 适配器 → setup 的顺序签名和校验；`-Unsigned` 只用于生成明确标注的本地或预发布预览。发布脚本同时执行静态运行时检查、PE 版本核对、两编码私钥路径扫描与 SHA-256 生成。`scripts/get-nsis.ps1` 只下载固定校验和的工具，不参与应用内更新。
 
 ## 已验证与仍未完成
 
