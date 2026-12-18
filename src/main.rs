@@ -301,6 +301,16 @@ impl Shell {
                 app.settings.save();
             }
         }
+        // The old switch could only disable a retired upstream channel. Carry
+        // those previews into the signed updater exactly once; respect a check
+        // history or an explicit choice made in the new updater.
+        if app.brand_update.adopt_legacy_auto_default(&mut app.settings.auto_update) {
+            app.brand_update.set_auto_update(true);
+            app.brand_update.remember_choice();
+            if brand_launch.backup_ready {
+                app.settings.save();
+            }
+        }
         // 玻璃透镜在驱动尚未就绪时可能在首帧前反复重启。短时间连续启动仍没稳定，
         // 自动回到新安装默认的奶油；普通退出后再试仍允许重新选择透镜。
         #[cfg(all(windows, feature = "sdk-material"))]

@@ -378,6 +378,32 @@ impl State {
         }
     }
 
+    fn choice_path(&self) -> Option<PathBuf> {
+        self.history_path.as_ref().map(|path| path.with_file_name("brand-update-choice.txt"))
+    }
+
+    /// Older previews shipped with `auto_update=0`, while the control could only
+    /// point at the retired upstream channel. Adopt those settings once. A
+    /// completed check or an explicit choice in this updater means the saved
+    /// value is intentional and must be preserved.
+    pub(crate) fn adopt_legacy_auto_default(&self, enabled: &mut bool) -> bool {
+        if *enabled || self.history_path.as_ref().is_some_and(|path| path.exists())
+            || self.choice_path().is_some_and(|path| path.exists())
+        {
+            return false;
+        }
+        *enabled = true;
+        true
+    }
+
+    /// Record an intentional choice, including turning automatic updates off
+    /// before this installation has completed its first background check.
+    pub(crate) fn remember_choice(&self) {
+        let Some(path) = self.choice_path() else { return; };
+        if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
+        let _ = std::fs::write(path, "brand-update");
+    }
+
     fn remember(&mut self, delay: Duration) {
         self.next_auto = Some(Instant::now() + delay);
         let Some(path) = &self.history_path else { return; };
@@ -587,6 +613,7 @@ impl State {
         if ui.checkbox(auto_update, crate::tr!("自动检查并下载更新（后台进行，退出时安装）", "Check and download updates automatically (in background, install on exit)")).changed() {
             changed = true;
             self.set_auto_update(*auto_update);
+            self.remember_choice();
         }
         crate::extras::settings_hint(ui, crate::tr!("更新来自汐屿 GitHub 正式发布页，并经过 Ed25519 签名校验。关闭此选项不会卸载已下载的版本。", "Updates come from Xiyu's GitHub releases and are verified with Ed25519. Turning this off keeps an update that was already downloaded."));
         changed
@@ -797,5 +824,36 @@ mod tests {
         assert_eq!(state.phase, Phase::Idle);
         assert!(!state.automatic_download);
         assert!(state.cancel.is_none());
+    }
+
+    #[test]
+    fn legacy_preview_adopts_signed_updates_once_and_preserves_explicit_opt_out() {
+        let folder = std::env::temp_dir().join(format!("xiyu-updater-migration-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        let history = folder.join("brand-update.json");
+
+        // A fresh preview installed with the retired upstream switch still off.
+        let first = State::load(history.clone());
+        let mut enabled = false;
+        assert!(first.adopt_legacy_auto_default(&mut enabled));
+        assert!(enabled);
+        assert!(!first.adopt_legacy_auto_default(&mut enabled), "migration must not save twice");
+
+        // Turning it off before the first check is an explicit decision.
+        first.remember_choice();
+        let second = State::load(history.clone());
+        let mut disabled = false;
+        assert!(!second.adopt_legacy_auto_default(&mut disabled));
+        assert!(!disabled);
+
+        // A check record also proves this is a preview using the signed updater.
+        std::fs::remove_file(folder.join("brand-update-choice.txt")).unwrap();
+        std::fs::write(&history, "0").unwrap();
+        let third = State::load(history);
+        let mut disabled = false;
+        assert!(!third.adopt_legacy_auto_default(&mut disabled));
+        assert!(!disabled);
+        let _ = std::fs::remove_dir_all(folder);
     }
 }
