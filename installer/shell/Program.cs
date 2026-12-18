@@ -128,10 +128,17 @@ namespace Xiyu.Installer
 
     internal sealed class SetupWindow : Window
     {
-        private const string VersionLabel = "1.0.0-preview.6";
+        private static readonly string VersionLabel = ResolveVersionLabel();
         private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Xiyu";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string StartLabel = "开始安装";
+
+        private static string ResolveVersionLabel()
+        {
+            var attribute = (AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
+                typeof(SetupWindow).Assembly, typeof(AssemblyInformationalVersionAttribute));
+            return attribute == null ? "development" : attribute.InformationalVersion;
+        }
 
         private readonly FontFamily display;
         private readonly FontFamily text;

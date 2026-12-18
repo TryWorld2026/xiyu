@@ -3,7 +3,7 @@ param(
     [string]$EnginePath = "",
     [string]$AppExe = "",
     [string]$MakeNSIS = "",
-    [string]$AppVersion = "1.0.0-preview.6",
+    [string]$AppVersion = "1.0.0-preview.7",
     [string]$AppFileVersion = "1.0.0.0"
 )
 $ErrorActionPreference = "Stop"
