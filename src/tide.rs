@@ -303,7 +303,7 @@ fn progress_arc(painter: &egui::Painter, ribbon: &Ribbon, ratio: f64, color: Col
     }
 }
 
-// 奶油潮线只画实芯和边缘羽化，不叠宽晕；状态色都是浅底上的最终色。
+// 岛内下沿的细线只画实芯与羽化，不再沿岛体外缘描边；状态色都是浅底上的最终色。
 #[allow(clippy::too_many_arguments)]
 fn warm_range(painter: &egui::Painter, ribbon: &Ribbon, from: f32, to: f32, color: Color32, opacity: f32, width: f32, fade: Fade) {
     if !(to > from) || opacity <= 0.002 || width <= 0.0 { return; }
@@ -319,7 +319,7 @@ fn warm_running(painter: &egui::Painter, ribbon: &Ribbon, time: f32, speed: f32,
     if opacity <= 0.002 { return; }
     if !motion {
         let from = 0.5 - tail * 0.5;
-        warm_range(painter, ribbon, from, from + tail, color, opacity * 0.94, 1.65, Fade::SoftEnds);
+        warm_range(painter, ribbon, from, from + tail, color, opacity * 0.94, 1.3, Fade::SoftEnds);
         return;
     }
     let (head, start) = if ribbon.closed {
@@ -330,76 +330,60 @@ fn warm_running(painter: &egui::Painter, ribbon: &Ribbon, time: f32, speed: f32,
         (phase.min(1.0), (phase - tail).max(0.0))
     };
     if head <= start + 0.0001 { return; }
-    warm_range(painter, ribbon, start, head, color, opacity * 0.96, 1.55, Fade::Rising);
-    warm_tip(painter, ribbon.at(head), color, opacity * 0.88, 1.05);
+    warm_range(painter, ribbon, start, head, color, opacity * 0.96, 1.3, Fade::Rising);
+    warm_tip(painter, ribbon.at(head), color, opacity * 0.88, 0.78);
 }
 
 fn warm_progress(painter: &egui::Painter, ribbon: &Ribbon, ratio: f64, color: Color32, opacity: f32, width: f32) {
     if !ratio.is_finite() { return; }
     let ratio = ratio.clamp(0.0, 1.0) as f32;
-    warm_range(painter, ribbon, 0.0, 1.0, color, opacity * 0.17, width * 0.72, Fade::Flat);
     if ratio > 0.0001 {
-        warm_range(painter, ribbon, 0.0, ratio, color, opacity * 0.96, width, Fade::Rising);
+        warm_range(painter, ribbon, 0.0, ratio, color, opacity * 0.94, width, Fade::Rising);
         warm_tip(painter, ribbon.at(ratio), color, opacity * 0.86, width * 0.55);
     }
 }
 
-/// 奶油表面的一条潮线：常态只是暖纸上的一道浅茶色边，状态到来时才局部上色。
-/// 与 `paint_body` 分开，纸面仍由通用奶油皮肤绘制；这里只叠加轮廓上的真实表达。
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn paint_warm_contour(
+/// 奶油岛内的状态提示：只在内侧下沿画一条短细线。
+/// 空闲时完全不画；岛体最外圈没有边框，进度和运行状态也不再绕着轮廓走。
+pub(crate) fn paint_warm_indicator(
     painter: &egui::Painter,
     rect: Rect,
-    radius: f32,
-    notch: Option<(Dock, f32, f32)>,
     time: f32,
     motion: bool,
     look: &Appearance,
 ) {
-    if rect.width() < 8.0 || rect.height() < 4.0 { return; }
-    let radius = radius.min(rect.width().min(rect.height()) * 0.5);
-    let (dock, flare, flare_h) = notch.unwrap_or((Dock::Top, 0.0, 0.5));
-    let (map, frame) = crate::shape::EdgeMap::of(rect, dock);
-    let inset = 1.15_f32.min(rect.width() * 0.12).min(rect.height() * 0.20);
-    let line_rect = frame.shrink(inset);
-    let line_radius = (radius - inset).max(0.0);
-    let points = if notch.is_none() {
-        rounded_loop(line_rect, line_radius)
-    } else if dock == Dock::Top {
-        crate::shape::outline(line_rect, flare, flare_h, line_radius)
-    } else {
-        crate::shape::outline_docked(line_rect, dock, flare, flare_h, line_radius)
-    };
-    let Some(ribbon) = Ribbon::new(points, &map, notch.is_none()) else { return; };
-    warm_range(painter, &ribbon, 0.0, 1.0, W_LINE, 0.30, 0.90, Fade::Flat);
     let Some(signal) = look.signal.as_ref() else { return; };
     let alpha = look.opacity.clamp(0.0, 1.0);
-    if alpha <= 0.002 { return; }
+    if alpha <= 0.002 || rect.width() < 112.0 || rect.height() < 28.0 { return; }
+    let inset = 24.0_f32.min(rect.width() * 0.2);
+    // 下沿的呼吸空间很小：贴近圆角内侧底部，避开第二行文字的下伸部。
+    let y = rect.bottom() - (2.25_f32.min(rect.height() * 0.075));
+    let points = vec![pos2(rect.left() + inset, y), pos2(rect.right() - inset, y)];
+    let Some(ribbon) = Ribbon::new(points, &crate::shape::EdgeMap::TOP, false) else { return; };
     match signal {
         Signal::Focus { rest, remaining, total, .. } => {
             let accent = if *rest { W_REST } else { W_ACCENT };
-            warm_progress(painter, &ribbon, *remaining / total, accent, alpha, 1.65);
+            warm_progress(painter, &ribbon, *remaining / total, accent, alpha * 0.9, 1.32);
         }
         Signal::Media { elapsed, duration, .. } => match (*elapsed, *duration) {
             (Some(elapsed), Some(duration)) if elapsed.is_finite() && duration.is_finite() && duration > 0.0 => {
-                warm_progress(painter, &ribbon, elapsed / duration, W_ACCENT, alpha, 1.7);
+                warm_progress(painter, &ribbon, elapsed / duration, W_ACCENT, alpha * 0.9, 1.32);
             }
-            // 没有可信时长就不画进度，只留一段低对比暖线表示音乐仍在。
-            _ => warm_range(painter, &ribbon, 0.0, 1.0, W_ACCENT, alpha * 0.36, 1.25, Fade::Flat),
+            // 没有可信时长就不伪造进度，只留一小段低对比暖线表示音乐仍在。
+            _ => warm_range(painter, &ribbon, 0.24, 0.76, W_ACCENT, alpha * 0.32, 1.25, Fade::SoftEnds),
         },
         Signal::Agent { waiting, submitting, failed, running, .. } => {
             if *failed {
-                let from = 0.38_f32;
-                warm_range(painter, &ribbon, from, from + 0.24, W_DANGER, alpha * 0.94, 1.65, Fade::SoftEnds);
+                warm_range(painter, &ribbon, 0.38, 0.62, W_DANGER, alpha * 0.9, 1.32, Fade::SoftEnds);
                 warm_tip(painter, ribbon.at(0.5), W_DANGER, alpha * 0.78, 1.2);
             } else if *submitting {
-                warm_running(painter, &ribbon, time, 0.82, 0.16, W_OCHRE, alpha * 0.92, motion);
+                warm_running(painter, &ribbon, time, 0.82, 0.16, W_OCHRE, alpha * 0.88, motion);
             } else if *running {
-                warm_running(painter, &ribbon, time, 0.24, 0.24, W_ACCENT, alpha * 0.94, motion);
+                warm_running(painter, &ribbon, time, 0.24, 0.24, W_ACCENT, alpha * 0.9, motion);
             } else if *waiting > 0 {
                 let length = if *waiting > 1 { 0.32 } else { 0.24 };
                 let from = 0.5 - length * 0.5;
-                warm_range(painter, &ribbon, from, from + length, W_ACCENT_DEEP, alpha * 0.95, 1.7, Fade::SoftEnds);
+                warm_range(painter, &ribbon, from, from + length, W_ACCENT_DEEP, alpha * 0.9, 1.32, Fade::SoftEnds);
                 warm_tip(painter, ribbon.at(0.5), W_ACCENT_DEEP, alpha * 0.82, 1.25);
             }
         }

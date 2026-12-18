@@ -4218,16 +4218,13 @@ impl App {
             }
             return painter.add(egui::Shape::mesh(mesh));
         }
-        // 奶油：纸面由常规皮肤底层负责，其上只留一条暖色潮线；不画发光层。
-        // 潮线在内容换色标记之前绘制，颜色已经是浅底可读的最终值。
-        let warm_moment=!self.glassy() && skin==model::Skin::Cream;
-        let moment_rect_radius=radius;
-        let moment_contour=|painter:&egui::Painter| {
-            if warm_moment {
-                let pill=self.settings.island_shape==model::IslandShape::Pill;
-                let notch=if pill {None}else{Some((self.dock(),flare,flare_h))};
+        // 奶油：纸面就是一块干净的暖色表面，不再沿岛体最外缘描边。
+        // 专注、媒体与待办的状态只在内侧下沿留一条细线，文字和图标保持可读。
+        let warm_indicator=!self.glassy() && skin==model::Skin::Cream;
+        let paint_indicator=|painter:&egui::Painter| {
+            if warm_indicator {
                 let moving=bar::animations_enabled() && self.tide_hero().is_some();
-                crate::tide::paint_warm_contour(painter,rect,moment_rect_radius,notch,if moving {self.t as f32} else {0.0},moving,&self.tide.appearance());
+                crate::tide::paint_warm_indicator(painter,rect,if moving {self.t as f32} else {0.0},moving,&self.tide.appearance());
             }
         };
         if self.settings.island_shape==model::IslandShape::Pill {
@@ -4236,13 +4233,13 @@ impl App {
             if skin.is_glass() && rect.height()>=10.0 {
                 painter.rect_stroke(rect,radius,egui::Stroke::new(1.0_f32,self.glass_rim()),egui::StrokeKind::Inside);
             }
-            moment_contour(painter);
+            paint_indicator(painter);
             return fill;
         }
         let dock=self.dock();
         if dock!=model::Dock::Top {
             let fill = shape::fill_docked(painter,rect,dock,flare,flare_h,radius,self.glass_fill(),feather);
-            if !skin.is_glass() {moment_contour(painter);return fill;}
+            if !skin.is_glass() {paint_indicator(painter);return fill;}
             if skin==model::Skin::GlassLight {
                 let sheen=Color32::from_white_alpha(15);
                 shape::fill_gradient_docked(painter,rect,dock,flare,flare_h,radius,sheen,Color32::TRANSPARENT,(rect.width()*0.6).min(64.0),feather);
@@ -4256,7 +4253,7 @@ impl App {
             return fill;
         }
         let fill = shape::fill(painter,rect,flare,flare_h,radius,self.glass_fill(),feather);
-        if !skin.is_glass() {moment_contour(painter);return fill;}
+        if !skin.is_glass() {paint_indicator(painter);return fill;}
         // 玻璃厚度带来的上亮下暗：顶部白光在前 60% 高度（最多 64 点）内淡出；浅色玻璃更亮。
         if skin==model::Skin::GlassLight {
             let sheen=Color32::from_white_alpha(15);
