@@ -26,9 +26,9 @@ Windows 下的工作日历连接使用系统 TLS 和证书信任库，保留证�
 
 天气连接诊断保存在 `diagnostics/weather-network.log`，只记录请求阶段、服务域名、直连或代理、耗时和错误类别，不记录 IP、经纬度、城市查询参数、代理地址或凭据。每份日志最多 256KB，轮转保留上一份，不会自动上传。
 
-汐屿不使用上游岛仔的更新渠道。`1.0.0-preview.4` 起，应用自有更新器默认开启：启动约 12 秒后及此后约每 24 小时，会经 HTTPS 请求汐屿官网的 `/api/releases/latest?channel=<预览版或正式版>`，由 Cloudflare Worker 向 GitHub 的汐屿公开仓库查询正式发布并返回签名清单。请求会让服务器看到通常的网络元数据（如 IP 地址、时间、User-Agent 与请求路径）；客户端不附带邮箱、账号、设置、设备标识或其他用户数据，也不使用站内分析 SDK 或 Cookie。官网由 Cloudflare 提供，平台可能注入自己的 Web Analytics 探针；GitHub、Cloudflare 对访问日志的处理适用各自政策。也可在「设置 → 关于汐屿」关闭自动检查；手动点击“检查更新”仍会查询一次。
+汐屿不使用上游岛仔的更新渠道。`1.0.0-preview.5` 起，应用自有更新器默认开启：启动约 12 秒后及此后约每 24 小时，会经 HTTPS 请求汐屿官网的 `/api/releases/latest?channel=<预览版或正式版>`，由 Cloudflare Worker 向 GitHub 的汐屿公开仓库查询正式发布并返回签名清单。请求会让服务器看到通常的网络元数据（如 IP 地址、时间、User-Agent 与请求路径）；客户端不附带邮箱、账号、设置、设备标识或其他用户数据，也不使用站内分析 SDK 或 Cookie。官网由 Cloudflare 提供，平台可能注入自己的 Web Analytics 探针；GitHub、Cloudflare 对访问日志的处理适用各自政策。也可在「设置 → 关于汐屿」关闭自动检查；手动点击“检查更新”仍会查询一次。
 
-发现更新后，客户端按[自动更新说明](auto-update.md)验证清单签名、下载包摘要和程序摘要，在 `%LOCALAPPDATA%\Xiyu\Updates` 下暂存，成功准备后由独立 PowerShell 脚本替换当前目录的 `xiyu.exe`。更新不删除 `%APPDATA%\Daozai` 的设置、记录或系统凭据。下载失败或离线时不会上传诊断内容。旧版 preview.3 的自动更新仍保持关闭，需要手动安装一次 preview.4 才进入该通道；品牌安装器本身仍不联网检查更新。
+发现更新后，客户端按[自动更新说明](auto-update.md)验证清单签名、下载包摘要和程序摘要，在 `%LOCALAPPDATA%\Xiyu\Updates` 下暂存，成功准备后由独立 PowerShell 脚本替换当前目录的 `xiyu.exe`。更新不删除 `%APPDATA%\Daozai` 的设置、记录或系统凭据。下载失败或离线时不会上传诊断内容。旧版 preview.3 的自动更新仍保持关闭，需要手动安装一次 preview.5 才进入该通道；品牌安装器本身仍不联网检查更新。
 
 汐屿预览不显示上游「支持作者」入口，打开「设置 → 关于」不会主动刷新上游感谢墙名单或图片。
 

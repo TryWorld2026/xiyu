@@ -3,6 +3,7 @@ main = "worker/releases.js"
 account_id = "d59de4a1d41cd3bfce2ce0c459cfe359"
 compatibility_date = "2026-12-10"
 workers_dev = false
+routes = [{ pattern = "xiyu.tryworld.com.cn", custom_domain = true }]
 
 [assets]
 directory = "./dist"
