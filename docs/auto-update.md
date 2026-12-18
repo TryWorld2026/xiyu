@@ -16,13 +16,13 @@ Cloudflare Worker（筛选已发布版本，只代理原始签名清单）
 
 ## 发布一个新版本
 
-1. 将 `Cargo.toml`、`app.rc` 和安装器壳的显示版本改为同一个新版本号，例如 `1.0.0-preview.5`。预发布标签必须含连字符；正式版使用 `X.Y.Z`。
-2. 在 `CHANGELOG.md` 顶部增加 `## v1.0.0-preview.5 …` 一节。该节会成为 GitHub Release 和应用内展示的更新说明。
+1. 将 `Cargo.toml`、`app.rc` 和安装器壳的显示版本改为同一个新版本号，例如 `1.0.0-preview.7`。预发布标签必须含连字符；正式版使用 `X.Y.Z`。
+2. 在 `CHANGELOG.md` 顶部增加 `## v1.0.0-preview.7 …` 一节。该节会成为 GitHub Release 和应用内展示的更新说明。
 3. 在默认分支推送与版本完全一致的标签：
 
    ```powershell
-   git tag v1.0.0-preview.5
-   git push origin v1.0.0-preview.5
+   git tag v1.0.0-preview.7
+   git push origin v1.0.0-preview.7
    ```
 
 `Release` 工作流先核对标签与 `Cargo.toml`，再构建 `xiyu.exe`、适配器、内嵌 NSIS 引擎的钴蓝品牌安装器和便携 ZIP。它把私钥只注入清单签名步骤，以仓库 Secret `XIYU_UPDATE_SIGNING_KEY` 提供（Ed25519 PKCS#8 DER 的 Base64）。私钥不在仓库、网站代码或站点服务器中。
@@ -51,7 +51,7 @@ Release 资产 `update.json` 同时供官网和桌面端读取：
 - 预发布版可升级到更高的预览版，也可升到更高正式版；正式版不会自动或手动降到预览版，也不会自动接收预览版。相等或更旧的清单不触发更新。
 - 官网初始静态内容是内置兜底，API 不可达、响应损坏、签名错误或版本不够新时保持原下载，不报错、不展示未验签内容。
 
-实际更新脚本在 `installer/update.ps1`，会在替换前检查目标位于程序自身目录、拒绝目录联接路径和 ZIP 路径穿越；缓存目录只允许 `%LOCALAPPDATA%\Xiyu\Updates` 下本次创建的工作目录。替换后同步卸载登记版本与体积。为了兼容预览版，二进制版本校验为数字三元组 `.0`；完整性由更强且发布时签名的二进制 SHA-256 提供。
+实际更新脚本在 `installer/update.ps1`，会在替换前检查目标位于程序自身目录、拒绝目录联接路径和 ZIP 路径穿越；缓存目录只允许 `%LOCALAPPDATA%\Xiyu\Updates` 下本次创建的工作目录。替换后同步卸载登记版本与体积。二进制版本校验接受实际文件版本号或数字三元组的 `.0` 形式；完整性由发布时签名的二进制 SHA-256 提供。
 
 ## 本地验证
 
