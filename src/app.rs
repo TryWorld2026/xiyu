@@ -1183,6 +1183,19 @@ pub struct App {
 }
 
 impl App {
+    /// Carry retired preview settings into the signed updater once. Kept on
+    /// App because the binary entry point cannot access the updater's state.
+    pub fn adopt_legacy_auto_update(&mut self, persist_choice: bool) -> bool {
+        let adopted = self.brand_update.adopt_legacy_auto_default(&mut self.settings.auto_update);
+        if adopted {
+            self.brand_update.set_auto_update(true);
+            if persist_choice {
+                self.brand_update.remember_choice();
+            }
+        }
+        adopted
+    }
+
     pub fn new(ctx: &egui::Context, opts: Options) -> Self {
         theme::load_fonts(ctx);
         egui_extras::install_image_loaders(ctx);

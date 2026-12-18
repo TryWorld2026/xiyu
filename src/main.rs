@@ -304,9 +304,7 @@ impl Shell {
         // The old switch could only disable a retired upstream channel. Carry
         // those previews into the signed updater exactly once; respect a check
         // history or an explicit choice made in the new updater.
-        if app.brand_update.adopt_legacy_auto_default(&mut app.settings.auto_update) {
-            app.brand_update.set_auto_update(true);
-            app.brand_update.remember_choice();
+        if app.adopt_legacy_auto_update(brand_launch.backup_ready) {
             if brand_launch.backup_ready {
                 app.settings.save();
             }
