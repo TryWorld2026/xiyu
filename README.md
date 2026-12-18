@@ -3,13 +3,13 @@
 <p align="center"><strong>给屏幕，留一点空白。</strong><br>一枚安静、克制的 Windows 桌面灵动岛。<br>专注时陪你计时，听歌时沿边画进度；其余时间退到屏幕顶端，把桌面还给你。</p>
 
 <p align="center">
-<a href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.7/Xiyu-Setup-v1.0.0-preview.7-x64.exe"><img src="https://img.shields.io/badge/下载-安装程序-2c56f6?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 安装程序"></a>
-<a href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.7/Xiyu-v1.0.0-preview.7-windows-x64.zip"><img src="https://img.shields.io/badge/下载-免安装版-ff745b?style=for-the-badge" alt="下载免安装版"></a>
+<a href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.8/Xiyu-Setup-v1.0.0-preview.8-x64.exe"><img src="https://img.shields.io/badge/下载-安装程序-2c56f6?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 安装程序"></a>
+<a href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.8/Xiyu-v1.0.0-preview.8-windows-x64.zip"><img src="https://img.shields.io/badge/下载-免安装版-ff745b?style=for-the-badge" alt="下载免安装版"></a>
 <a href="https://xiyu.tryworld.com.cn/"><img src="https://img.shields.io/badge/访问-官方网站-ffe188?style=for-the-badge&labelColor=101b45" alt="访问汐屿官方网站"></a>
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/版本-1.0.0--preview.7-未签名预览-c99262" alt="版本 1.0.0-preview.7，未签名预览"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/版本-1.0.0--preview.8-未签名预览-c99262" alt="版本 1.0.0-preview.8，未签名预览"></a>
 <a href="docs/product-blueprint.md"><img src="https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-8c9b95" alt="平台 Windows 10/11 x64"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/许可-MIT-ffc18b" alt="MIT 许可"></a>
 </p>
@@ -22,7 +22,7 @@
 
 <p align="center"><sub>生产页面的动效实录 · 800×500 · 四种状态由真实交互切换</sub></p>
 
-> **正在使用预览版，不是正式稳定版。** `v1.0.0-preview.7` 的主程序、安装器与适配器均未做受信任的商业代码签名，Windows SmartScreen 可能提示“未知发布者”。从 preview.6 起内置自有更新器；preview.6 会发现这一版，仍在使用 preview.3 的安装需要最后手动装一次 preview.7。[发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.7)提供下载与说明。
+> **正在使用预览版，不是正式稳定版。** `v1.0.0-preview.8` 的主程序、安装器与适配器均未做受信任的商业代码签名，Windows SmartScreen 可能提示“未知发布者”。从 preview.6 起内置自有更新器，preview.6／preview.7 会发现这一版；仍在使用 preview.3 的安装需要最后手动装一次 preview.7 或更新版。[发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.8)提供下载与说明。
 
 ## 一枚岛，四种恰到好处的在场
 
@@ -43,14 +43,14 @@
 
 | 下载 | 适合 | 大小 | 当前 SHA-256 |
 | --- | --- | --- | --- |
-| **[安装程序](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.7/Xiyu-Setup-v1.0.0-preview.7-x64.exe)** | 想要桌面／开始菜单入口与卸载项 | 55,481,344 字节（约 55.5 MB） | `416ff29c7bf855e473ed1b33a71c782d9edd4798c55e695832194acc9f41f138` |
-| **[免安装版](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.7/Xiyu-v1.0.0-preview.7-windows-x64.zip)** | 解压后直接运行 `xiyu.exe`，不写安装登记 | 60,591,810 字节（约 60.6 MB） | `9c541574ca3e5f25725600b48e46b52594fcf7974c9b85044f384016752de3e8` |
+| **[安装程序](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.8/Xiyu-Setup-v1.0.0-preview.8-x64.exe)** | 想要桌面／开始菜单入口与卸载项 | 55,476,736 字节（约 55.5 MB） | `d9496d81e4724e717a60335eba9aa6941f42bb2f9375e03f21df567c372cb91b` |
+| **[免安装版](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.8/Xiyu-v1.0.0-preview.8-windows-x64.zip)** | 解压后直接运行 `xiyu.exe`，不写安装登记 | 60,573,519 字节（约 60.6 MB） | `4bcd2856b9589f8643b3ba88b312fef401359db42730abba05d6ece463414d45` |
 
-两者都在 [GitHub 预发布](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.7)；完整摘要也见 [SHA256SUMS.txt](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.7/SHA256SUMS.txt)。这里的 SHA-256 用于核对下载完整性；应用内更新还会验证独立 Ed25519 签名清单与包内程序摘要。它们都不是商业 Authenticode 代码签名。
+两者都在 [GitHub 预发布](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.8)；完整摘要也见 [SHA256SUMS.txt](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.8/SHA256SUMS.txt)。这里的 SHA-256 用于核对下载完整性；应用内更新还会验证独立 Ed25519 签名清单与包内程序摘要。它们都不是商业 Authenticode 代码签名。
 
 ```powershell
 # 下载后自行复算
-Get-FileHash .\Xiyu-Setup-v1.0.0-preview.7-x64.exe -Algorithm SHA256
+Get-FileHash .\Xiyu-Setup-v1.0.0-preview.8-x64.exe -Algorithm SHA256
 ```
 
 <p align="center"><img src="docs/images/readme/xiyu-installer-welcome.png" width="760" alt="汐屿 preview.3 安装器欢迎页：钴蓝背景、奶油色卡片与珊瑚橙主按钮"></p>
@@ -59,7 +59,7 @@ Get-FileHash .\Xiyu-Setup-v1.0.0-preview.7-x64.exe -Algorithm SHA256
 
 ### 第一次见面，很简单
 
-1. **安装版**：运行 `Xiyu-Setup-v1.0.0-preview.7-x64.exe`。预览包未签名，请只从[本仓库发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.7)获取并核对摘要。安装器可更改位置、选择桌面快捷方式与开机启动；已有 preview.3 安装可直接运行这一版覆盖升级，设置与数据保留，并一次性迁入自有自动更新通道。
+1. **安装版**：运行 `Xiyu-Setup-v1.0.0-preview.8-x64.exe`。预览包未签名，请只从[本仓库发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.8)获取并核对摘要。安装器可更改位置、选择桌面快捷方式与开机启动；已有 preview.3 安装可直接运行这一版覆盖升级，设置与数据保留，并一次性迁入自有自动更新通道。
 2. **免安装版**：解压整个归档，保留目录结构，双击 `xiyu.exe`。静态 C runtime，不需要另装 Visual C++ 运行库。
 3. 应用默认使用 `%APPDATA%\Daozai`，保留它是为了兼容旧数据。想隔离试用，可先为进程设置 `DAOZAI_DATA_DIR` 指向另一目录。
 4. 安装版从设置或 Windows 应用列表卸载；卸载会移除程序、快捷方式与启动登记，保留你的数据。新安装默认不启用吉祥物与额度环，已有选择不会被强制改回默认；天气、专注等原生功能页仍保留原有功能图标色。
@@ -129,7 +129,7 @@ npm run preview      # 预览构建，127.0.0.1:4174
 | **新版安装器界面** | 912×640 单窗口在 150% DPI 真实桌面上验证：键盘进入与激活、“更改…”位置选择、实时进度、安装完成后的文件/快捷方式/卸载项、卸载与用户数据保留、还原旧预览包。 |
 | **有限资源观察** | 最终 preview.3 二进制在一台机器、全新隔离数据静置约 15 分钟、180 个样本全部响应；排除前 30 秒后 173 个稳态区间平均 **2.965% 单逻辑核**。这是短时单机观察，不是所有机器的性能承诺，也不是内存无泄漏认证。 |
 | **官网** | 真实 Edge 桌面、平板、手机与 320 px 小屏实跑；四态键盘操作、实时时钟、专注与演示播放、动效减少模式、无脚本内容可见性、对比度与公网资源校验。 |
-| **自动更新** | 签名清单的验签/篡改/错钥/版本通道单测；Workers 路由单测；真实 Edge 对官网远程验签及篡改、离线回退验收。独立目录中以真实 preview.6 归档执行替换脚本，preview.3 二进制被替换为清单摘要一致的新程序，临时文件清理；错误程序摘要被拒绝且旧程序未改动。preview.7 发布后，公网清单验签、五个视口的官网自动同步与下载摘要一致；本机由 preview.3 经真实安装器升级，程序版本与摘要正确，旧关闭设置一次性迁入自动更新并完成首次检查。 |
+| **自动更新** | 签名清单的验签/篡改/错钥/版本通道单测；Workers 路由单测；真实 Edge 对官网远程验签及篡改、离线回退验收。独立目录中以真实 preview.6 归档执行替换脚本，preview.3 二进制被替换为清单摘要一致的新程序，临时文件清理；错误程序摘要被拒绝且旧程序未改动。preview.7 发布后，公网清单验签、五个视口的官网自动同步与下载摘要一致；本机由 preview.3 经真实安装器升级，程序版本与摘要正确，旧关闭设置一次性迁入自动更新并完成首次检查。preview.8 发布后，公网签名清单与官网同步到这一版；本机 preview.7 真实自动检查并下载验证过的更新包，已就绪的内嵌脚本在旧进程关闭后完成替换、登记更新并重启到摘要一致的 preview.8，缓存已清理。本次替换由验收直接启动应用落盘的脚本，不记为托盘按钮点击。 |
 
 仍缺的：受信任的商业代码签名与公开时间戳；多活动显示器、高 DPI、独占全屏游戏、锁屏与休眠唤醒的全面现场矩阵；真实音乐、Agent 与通知的全链路实机矩阵；全皮肤长时资源与整机功耗认证。组件测试和软件光栅预览各有适用范围，不把前者说成所有场景已现场验收，也不把后者当桌面截图。完整数字、证书边界及历史记录见[产品蓝图](docs/product-blueprint.md)、[更新记录](CHANGELOG.md) 与各预览版发布说明。
 
