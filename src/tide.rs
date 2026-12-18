@@ -1,7 +1,7 @@
-//! 汐光：岛体自身的深色玻璃、缓慢流动的水光，以及收起后的「此刻」页。
+//! 此刻层与潮线：当前默认画在奶油的暖白纸面上，用克制的暖橙细线表达真实状态。
 //!
-//! 岛体不套主题皮肤：底色足够深，环境光只改变底色冷暖。画面时间由调用方给，
-//! 关掉动画时会停在同一个可读的帧；眼睛关闭时整个模块不绘制、不请求重绘。
+//! 旧汐光的深色玻璃与冷青水光保留给已有设置作兼容；它的绘制逻辑不再用于新安装。
+//! 画面时间由调用方给，关掉动画时会停在同一个可读的帧；此刻层让位时不请求重绘。
 
 use crate::model::Dock;
 use crate::moment::{Arbiter, Signal};
@@ -93,6 +93,20 @@ const SOFT: Color32 = Color32::from_rgb(173, 214, 223);
 const INK: Color32 = Color32::from_rgb(239, 250, 252);
 const ROSE: Color32 = Color32::from_rgb(255, 145, 161);
 const AMBER: Color32 = Color32::from_rgb(255, 207, 140);
+
+// 奶油画布上的最终颜色：暖白纸、深棕字、焙茶色辅助文字与少量陶土橙。
+// 这一组不交给深色主题的换色器，所有透明度都按浅底直接指定。
+const W_PAPER: Color32 = Color32::from_rgb(255, 243, 228);
+const W_INK: Color32 = Color32::from_rgb(54, 38, 27);
+const W_SUB: Color32 = Color32::from_rgb(122, 95, 76);
+const W_TRACK: Color32 = Color32::from_rgb(174, 143, 116);
+const W_LINE: Color32 = Color32::from_rgb(151, 128, 108);
+const W_ACCENT: Color32 = Color32::from_rgb(184, 91, 39);
+const W_ACCENT_DEEP: Color32 = Color32::from_rgb(150, 68, 28);
+const W_REST: Color32 = Color32::from_rgb(89, 112, 77);
+const W_OCHRE: Color32 = Color32::from_rgb(151, 99, 35);
+const W_DANGER: Color32 = Color32::from_rgb(158, 70, 56);
+const W_COVER: Color32 = Color32::from_rgb(239, 222, 201);
 
 /// 深海玻璃：上面更暗，屏幕边缘透出微弱的冷光。
 fn ink(x: f32, y: f32, time: f32) -> Color32 {
@@ -286,6 +300,109 @@ fn progress_arc(painter: &egui::Painter, ribbon: &Ribbon, ratio: f64, color: Col
     if ratio > 0.0001 {
         draw_range(painter, ribbon, 0.0, ratio, color, opacity * 0.96, width, Fade::Rising);
         head_light(painter, ribbon.at(ratio), color, opacity * 0.88, width * 0.92);
+    }
+}
+
+// 奶油潮线只画实芯和边缘羽化，不叠宽晕；状态色都是浅底上的最终色。
+#[allow(clippy::too_many_arguments)]
+fn warm_range(painter: &egui::Painter, ribbon: &Ribbon, from: f32, to: f32, color: Color32, opacity: f32, width: f32, fade: Fade) {
+    if !(to > from) || opacity <= 0.002 || width <= 0.0 { return; }
+    draw_stroke(painter, ribbon, from, to, color, opacity, width, fade);
+}
+
+fn warm_tip(painter: &egui::Painter, point: Pos2, color: Color32, opacity: f32, radius: f32) {
+    if opacity <= 0.002 { return; }
+    painter.circle_filled(point, radius, rgba(color, opacity));
+}
+
+fn warm_running(painter: &egui::Painter, ribbon: &Ribbon, time: f32, speed: f32, tail: f32, color: Color32, opacity: f32, motion: bool) {
+    if opacity <= 0.002 { return; }
+    if !motion {
+        let from = 0.5 - tail * 0.5;
+        warm_range(painter, ribbon, from, from + tail, color, opacity * 0.94, 1.65, Fade::SoftEnds);
+        return;
+    }
+    let (head, start) = if ribbon.closed {
+        let head = (time * speed).rem_euclid(1.0);
+        (head, head - tail)
+    } else {
+        let phase = (time * speed).rem_euclid(1.0 + tail);
+        (phase.min(1.0), (phase - tail).max(0.0))
+    };
+    if head <= start + 0.0001 { return; }
+    warm_range(painter, ribbon, start, head, color, opacity * 0.96, 1.55, Fade::Rising);
+    warm_tip(painter, ribbon.at(head), color, opacity * 0.88, 1.05);
+}
+
+fn warm_progress(painter: &egui::Painter, ribbon: &Ribbon, ratio: f64, color: Color32, opacity: f32, width: f32) {
+    if !ratio.is_finite() { return; }
+    let ratio = ratio.clamp(0.0, 1.0) as f32;
+    warm_range(painter, ribbon, 0.0, 1.0, color, opacity * 0.17, width * 0.72, Fade::Flat);
+    if ratio > 0.0001 {
+        warm_range(painter, ribbon, 0.0, ratio, color, opacity * 0.96, width, Fade::Rising);
+        warm_tip(painter, ribbon.at(ratio), color, opacity * 0.86, width * 0.55);
+    }
+}
+
+/// 奶油表面的一条潮线：常态只是暖纸上的一道浅茶色边，状态到来时才局部上色。
+/// 与 `paint_body` 分开，纸面仍由通用奶油皮肤绘制；这里只叠加轮廓上的真实表达。
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn paint_warm_contour(
+    painter: &egui::Painter,
+    rect: Rect,
+    radius: f32,
+    notch: Option<(Dock, f32, f32)>,
+    time: f32,
+    motion: bool,
+    look: &Appearance,
+) {
+    if rect.width() < 8.0 || rect.height() < 4.0 { return; }
+    let radius = radius.min(rect.width().min(rect.height()) * 0.5);
+    let (dock, flare, flare_h) = notch.unwrap_or((Dock::Top, 0.0, 0.5));
+    let (map, frame) = crate::shape::EdgeMap::of(rect, dock);
+    let inset = 1.15_f32.min(rect.width() * 0.12).min(rect.height() * 0.20);
+    let line_rect = frame.shrink(inset);
+    let line_radius = (radius - inset).max(0.0);
+    let points = if notch.is_none() {
+        rounded_loop(line_rect, line_radius)
+    } else if dock == Dock::Top {
+        crate::shape::outline(line_rect, flare, flare_h, line_radius)
+    } else {
+        crate::shape::outline_docked(line_rect, dock, flare, flare_h, line_radius)
+    };
+    let Some(ribbon) = Ribbon::new(points, &map, notch.is_none()) else { return; };
+    warm_range(painter, &ribbon, 0.0, 1.0, W_LINE, 0.30, 0.90, Fade::Flat);
+    let Some(signal) = look.signal.as_ref() else { return; };
+    let alpha = look.opacity.clamp(0.0, 1.0);
+    if alpha <= 0.002 { return; }
+    match signal {
+        Signal::Focus { rest, remaining, total, .. } => {
+            let accent = if *rest { W_REST } else { W_ACCENT };
+            warm_progress(painter, &ribbon, *remaining / total, accent, alpha, 1.65);
+        }
+        Signal::Media { elapsed, duration, .. } => match (*elapsed, *duration) {
+            (Some(elapsed), Some(duration)) if elapsed.is_finite() && duration.is_finite() && duration > 0.0 => {
+                warm_progress(painter, &ribbon, elapsed / duration, W_ACCENT, alpha, 1.7);
+            }
+            // 没有可信时长就不画进度，只留一段低对比暖线表示音乐仍在。
+            _ => warm_range(painter, &ribbon, 0.0, 1.0, W_ACCENT, alpha * 0.36, 1.25, Fade::Flat),
+        },
+        Signal::Agent { waiting, submitting, failed, running, .. } => {
+            if *failed {
+                let from = 0.38_f32;
+                warm_range(painter, &ribbon, from, from + 0.24, W_DANGER, alpha * 0.94, 1.65, Fade::SoftEnds);
+                warm_tip(painter, ribbon.at(0.5), W_DANGER, alpha * 0.78, 1.2);
+            } else if *submitting {
+                warm_running(painter, &ribbon, time, 0.82, 0.16, W_OCHRE, alpha * 0.92, motion);
+            } else if *running {
+                warm_running(painter, &ribbon, time, 0.24, 0.24, W_ACCENT, alpha * 0.94, motion);
+            } else if *waiting > 0 {
+                let length = if *waiting > 1 { 0.32 } else { 0.24 };
+                let from = 0.5 - length * 0.5;
+                warm_range(painter, &ribbon, from, from + length, W_ACCENT_DEEP, alpha * 0.95, 1.7, Fade::SoftEnds);
+                warm_tip(painter, ribbon.at(0.5), W_ACCENT_DEEP, alpha * 0.82, 1.25);
+            }
+        }
     }
 }
 
@@ -544,10 +661,152 @@ fn agent(c: &Card, title: &str, waiting: usize, submitting: bool, failed: bool, 
     c.centered_text(48.0, 20.1, &c.fit(detail, 9.7, W::Regular, 258.0), 9.7, W::Regular, rgba(SOFT, 0.84), H::Left);
 }
 
+fn warm_focus(c: &Card, title: &str, rest: bool, remaining: f32, total: f32) {
+    let total = total.max(1.0);
+    let left = remaining.clamp(0.0, total);
+    let ratio = (left / total).clamp(0.0, 1.0);
+    let text_accent = if rest { W_REST } else { W_ACCENT_DEEP };
+    // 图标是纸面上的刻度，不抢潮线的状态色；休息时仍整体转绿。
+    let icon = if rest { W_REST } else { W_LINE };
+    c.track(27.0, 15.0, 10.5, 2.0, rgba(W_TRACK, 0.38));
+    if ratio > 0.004 {
+        c.arc(27.0, 15.0, 10.5, -PI * 0.5, -PI * 0.5 + TAU * ratio, 2.15, rgba(icon, 0.90));
+    }
+    c.circle(27.0, 15.0, 2.5, rgba(icon, 0.94));
+    c.circle(27.0, 15.0, 1.05, W_PAPER);
+    let paused = crate::tr!("已暂停", "Paused");
+    let title = if title.trim().is_empty() { paused } else { title };
+    let countdown = clock(f64::from(left));
+    let countdown_w = c.text_w(&countdown, 13.2, W::Semibold);
+    let title_w = (232.0 - 48.0 - countdown_w - 10.0).max(60.0);
+    c.centered_text(48.0, 10.3, &c.fit(title, 11.6, W::Semibold, title_w), 11.6, W::Semibold, W_INK, H::Left);
+    let sub = if rest {
+        crate::tr!("起身，看看远处", "Stand up and look far away")
+    } else {
+        crate::tr!("只做眼前这一件事", "Just this one thing for now")
+    };
+    c.centered_text(48.0, 20.5, &c.fit(sub, 9.6, W::Regular, 142.0), 9.6, W::Regular, W_SUB, H::Left);
+    c.centered_text(232.0, 10.4, &countdown, 13.2, W::Semibold, text_accent, H::Right);
+    c.centered_text(232.0, 20.6, crate::tr!("本轮剩余", "Left in this round"), 9.3, W::Regular, W_SUB, H::Right);
+}
+
+fn warm_media(c: &Card, source: &str, title: &str, artist: &str, elapsed: Option<f64>, _duration: Option<f64>, artwork: Option<&egui::TextureHandle>) {
+    let w = c.rect(0.0, 0.0, 292.0, 30.0).width() / c.s;
+    // 真封面保持原色，居中裁切；占位只用暖纸色与陶土橙音符，不合成专辑色。
+    let art = c.rect(10.0, 3.0, 24.0, 24.0);
+    c.fill(10.0, 3.0, 24.0, 24.0, 7.5, W_COVER);
+    if let Some(texture) = artwork {
+        let [iw, ih] = texture.size();
+        let iw = iw.max(1) as f32;
+        let ih = ih.max(1) as f32;
+        let uv = if iw > ih {
+            let part = ih / iw;
+            Rect::from_min_size(pos2((1.0 - part) * 0.5, 0.0), vec2(part, 1.0))
+        } else {
+            let part = iw / ih;
+            Rect::from_min_size(pos2(0.0, (1.0 - part) * 0.5), vec2(1.0, part))
+        };
+        c.painter.add(egui::epaint::RectShape::filled(art, 7.5 * c.s, Color32::WHITE).with_texture(texture.id(), uv));
+    } else {
+        crate::paint::note(c, 22.0, 15.0, 12.0, rgba(W_ACCENT, 0.88));
+    }
+    c.stroke(10.0, 3.0, 24.0, 24.0, 7.5, 0.8, rgba(W_SUB, 0.28));
+    let shown_title = if title.trim().is_empty() { crate::tr!("正在播放", "Now playing") } else { title };
+    let elapsed_text = elapsed.map(clock).unwrap_or_default();
+    let elapsed_w = if elapsed_text.is_empty() { 0.0 } else { c.text_w(&elapsed_text, 10.4, W::Semibold) };
+    let reserve = if elapsed_w > 0.0 { elapsed_w + 10.0 } else { 0.0 };
+    let title_w = (w - 44.0 - 14.0 - reserve).max(40.0);
+    c.centered_text(44.0, 10.1, &c.fit(shown_title, 11.7, W::Semibold, title_w), 11.7, W::Semibold, W_INK, H::Left);
+    if elapsed.is_some() {
+        c.centered_text(w - 14.0, 10.2, &elapsed_text, 10.4, W::Semibold, W_ACCENT_DEEP, H::Right);
+    }
+    let secondary = if !artist.trim().is_empty() {
+        artist.to_string()
+    } else {
+        let lower = source.to_ascii_lowercase();
+        if lower.contains("cloudmusic") {
+            crate::tr!("网易云音乐", "NetEase Cloud Music").to_string()
+        } else if lower.contains("qqmusic") || lower.contains("tencent.qqmusic") {
+            crate::tr!("QQ 音乐", "QQ Music").to_string()
+        } else if lower.contains("kugou") {
+            crate::tr!("酷狗音乐", "Kugou Music").to_string()
+        } else if source.trim().is_empty() {
+            crate::tr!("正在播放", "Now playing").to_string()
+        } else {
+            source.to_string()
+        }
+    };
+    let sub_w = (w - 44.0 - 14.0 - reserve).max(40.0);
+    c.centered_text(44.0, 20.3, &c.fit(&secondary, 9.7, W::Regular, sub_w), 9.7, W::Regular, W_SUB, H::Left);
+    // 播放进度只走岛的外轮廓；卡片里不再重复第二条进度线。
+}
+
+fn warm_agent(c: &Card, title: &str, waiting: usize, submitting: bool, failed: bool, running: bool) {
+    let (accent, status) = if failed {
+        (W_DANGER, crate::tr!("操作未送达", "Not delivered"))
+    } else if submitting {
+        (W_OCHRE, crate::tr!("正在提交", "Sending"))
+    } else if running {
+        (W_ACCENT_DEEP, crate::tr!("正在运行", "Running"))
+    } else if waiting > 1 {
+        (W_ACCENT_DEEP, crate::tr!("多项待确认", "Decisions waiting"))
+    } else {
+        (W_ACCENT_DEEP, crate::tr!("等你确认", "Your turn"))
+    };
+    // 菱形潮标沿用原来的语义：等用户是暂停符，运行是一点；只换纸面上的颜色。
+    let diamond = [pos2(28.0, 6.2), pos2(36.8, 15.0), pos2(28.0, 23.8), pos2(19.2, 15.0)];
+    let screen = |point: Pos2| c.pos(point.x, point.y);
+    let pts: Vec<Pos2> = diamond.iter().map(|p| screen(*p)).collect();
+    // 潮标用中性的茶色描边，只有需要留意的点与文字带状态色。
+    c.painter.add(egui::Shape::convex_polygon(pts, rgba(W_LINE, 0.09), Stroke::new(1.05 * c.s, rgba(W_LINE, 0.82))));
+    if running && !failed && !submitting {
+        c.circle(28.0, 15.0, 3.0, rgba(accent, 0.20));
+        c.circle(28.0, 15.0, 1.5, rgba(accent, 0.96));
+    } else {
+        c.circle(28.0, 12.7, 1.15, rgba(accent, 0.96));
+        c.circle(28.0, 17.3, 1.15, rgba(accent, 0.96));
+    }
+    if waiting > 0 && !failed && !submitting {
+        c.circle(35.6, 8.2, 2.45, W_PAPER);
+        c.circle(35.6, 8.2, 1.7, accent);
+    }
+    let status_w = c.text_w(status, 9.4, W::Semibold);
+    let title_room = (320.0 - 48.0 - 14.0 - status_w - 10.0).max(80.0);
+    c.centered_text(48.0, 10.0, &c.fit(title, 11.7, W::Semibold, title_room), 11.7, W::Semibold, W_INK, H::Left);
+    c.centered_text(306.0, 10.4, status, 9.4, W::Semibold, accent, H::Right);
+    let detail = if failed {
+        crate::tr!("打开汐屿查看详情，或稍后再试", "Open the island for details, or try again later")
+    } else if submitting {
+        crate::tr!("你的选择正在送往任务", "Your answer is on its way")
+    } else if running {
+        crate::tr!("正在后台推进，有新进展会告诉你", "Working in the background; new progress will appear here")
+    } else {
+        crate::tr!("任务在等你点头，确认后继续", "The task continues when you confirm")
+    };
+    c.centered_text(48.0, 20.1, &c.fit(detail, 9.7, W::Regular, 258.0), 9.7, W::Regular, W_SUB, H::Left);
+}
+
+fn keep_warm_tone(color: Color32, _palette: &crate::skin_paint::Palette) -> Color32 {
+    color
+}
+
 /// 在已缩放、已整体淡出的画布上画中心内容。透明度来自仲裁器，不在这里再猜。
-pub(crate) fn draw_hero(c: &Card, signal: &Signal, alpha: f32, artwork: Option<&egui::TextureHandle>, tint: [f32; 3], time: f32) {
+pub(crate) fn draw_hero(c: &Card, signal: &Signal, alpha: f32, artwork: Option<&egui::TextureHandle>, tint: [f32; 3], time: f32, warm: bool) {
     if alpha <= 0.002 || !c.live { return; }
+    let ctx = c.ui.ctx().clone();
+    let layer = c.painter.layer_id();
+    let from = if warm { crate::skin_paint::shape_count(&ctx, layer) } else { 0 };
     let c = c.faded(alpha);
+    if warm {
+        match signal {
+            Signal::Focus { title, rest, remaining, total } => warm_focus(&c, title, *rest, *remaining as f32, *total as f32),
+            Signal::Media { source, title, artist, elapsed, duration } => warm_media(&c, source, title, artist, *elapsed, *duration, artwork),
+            Signal::Agent { title, waiting, submitting, failed, running } => warm_agent(&c, title, *waiting, *submitting, *failed, *running),
+        }
+        // 奶油字与状态色已经按暖纸算好；挡住后面的通用深色主题换色，不让它们再被加深或替换。
+        crate::skin_paint::tone_since(&ctx, layer, from, keep_warm_tone);
+        return;
+    }
     match signal {
         Signal::Focus { title, rest, remaining, total } => focus(&c, title, *rest, *remaining as f32, *total as f32, time),
         Signal::Media { source, title, artist, elapsed, duration } => media(&c, source, title, artist, *elapsed, *duration, artwork, album_accent(tint)),

@@ -799,8 +799,9 @@ fn xbox_five_segments_reach_wireless_detail_and_resident() {
     for (level,segments) in [(XboxBattery::High,4),(XboxBattery::Full,5)] {
         h.receivers[0].xbox_battery=Some(level);
         h.frame(vec![]);
+        let expected=crate::skin_paint::map_color(crate::theme::GREEN,&crate::skin_paint::CREAM);
         let lit=h.shapes.iter().filter(|shape|matches!(&shape.shape,
-            egui::Shape::Rect(rect) if rect.fill==crate::theme::GREEN)).count();
+            egui::Shape::Rect(rect) if rect.fill==expected)).count();
         assert_eq!(lit,segments);
     }
 

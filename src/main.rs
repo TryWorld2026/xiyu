@@ -302,21 +302,21 @@ impl Shell {
             }
         }
         // 玻璃透镜在驱动尚未就绪时可能在首帧前反复重启。短时间连续启动仍没稳定，
-        // 自动回到原生绘制的汐光；普通退出后再试仍允许重新选择透镜。
+        // 自动回到新安装默认的奶油；普通退出后再试仍允许重新选择透镜。
         #[cfg(all(windows, feature = "sdk-material"))]
         if !material_debug
             && app.settings.skin == daozai::model::Skin::GlassLens
             && daozai::lens_guard::record_start(daozai::lens_guard::now_ms())
         {
-            diagnostics::startup("玻璃透镜连续启动未稳定，回退汐光");
-            app.settings.skin = daozai::model::Skin::Tide;
+            diagnostics::startup("玻璃透镜连续启动未稳定，回退奶油");
+            app.settings.skin = daozai::model::Skin::Cream;
             // 迁移前备份未就绪时只在本次运行回退，不能借护栏写回原始设置。
             if brand_launch.backup_ready {
                 app.settings.save();
             }
             app.say(daozai::tr!(
-                "玻璃透镜连续启动未稳定，已自动切回汐光",
-                "Glass Lens did not settle after repeated starts. Switched back to Tideglow."
+                "玻璃透镜连续启动未稳定，已自动切回奶油",
+                "Glass Lens did not settle after repeated starts. Switched back to Cream."
             ));
         }
         diagnostics::startup("启动剪贴板记录");

@@ -5073,8 +5073,9 @@ fn mail_code_banner_copies_and_restores_the_avoidance_strip() {
     h.app.mail_event(crate::mail::Event::Mail { item: item.clone(), new: true });
     h.browser_at_top = Some(true);
     for _ in 0..45 { h.frame(vec![]); }
+    let green = crate::skin_paint::map_color(crate::theme::GREEN, &crate::skin_paint::CREAM);
     assert!(h.shapes.iter().any(|shape| matches!(&shape.shape, egui::Shape::Text(text)
-        if text.galley.text() == "482731" && text.fallback_color == crate::theme::GREEN
+        if text.galley.text() == "482731" && text.fallback_color == green
         && text.galley.job.sections[0].format.font_id.size >= 23.0)));
     assert!((h.hit.width() - 270.0).abs() < 1.0 && (h.hit.height() - 60.0).abs() < 1.0);
     assert!(h.app.history.iter().any(|alert| alert.title == "新邮件"));
@@ -6496,13 +6497,18 @@ fn collapsed_focus_uses_tomato_and_rest_uses_a_white_cup(){
         h.app.pomo.phase=phase;h.app.pomo.remaining=h.app.phase_secs(phase);h.app.pomo.running=true;
         for _ in 0..120 {h.frame(vec![]);}
         let secs=h.app.pomo.remaining.ceil() as u32;let text=format!("{:02}:{:02}",secs/60,secs%60);
-        let color=if phase==Phase::Focus{crate::theme::signal()}else{crate::theme::rest_accent()};
+        // 默认奶油在绘制后会把旧的高饱和信号色映射到暖纸色板；这里验证映射后的真实输出。
+        let palette=&crate::skin_paint::CREAM;
+        let signal=crate::skin_paint::map_color(crate::theme::signal(),palette);
+        let rest=crate::skin_paint::map_color(crate::theme::rest_accent(),palette);
+        let color=if phase==Phase::Focus{signal}else{rest};
         assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()==text && t.fallback_color==color)),"常驻倒计时颜色应跟随阶段");
-        let tomato=h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Mesh(m) if m.vertices.iter().any(|v|v.color==crate::theme::signal())));
+        let tomato=h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Mesh(m) if m.vertices.iter().any(|v|v.color==signal)));
         if phase==Phase::Focus {assert!(tomato,"专注时应显示当前皮肤语义色的番茄水位");}
         else {
             assert!(!tomato,"休息时应替换番茄");
-            assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Rect(r) if r.fill==egui::Color32::from_rgb(245,242,234) && (7.0..13.0).contains(&r.rect.width()) && (5.0..10.0).contains(&r.rect.height()))),"休息时应显示白瓷茶杯");
+            let porcelain=crate::skin_paint::map_color(egui::Color32::from_rgb(245,242,234),palette);
+            assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Rect(r) if r.fill==porcelain && (7.0..13.0).contains(&r.rect.width()) && (5.0..10.0).contains(&r.rect.height()))),"休息时应显示白瓷茶杯");
         }
         assert!((h.hit.height()-34.0).abs()<0.1,"图标不能撑高常驻岛");
     }
@@ -9523,11 +9529,12 @@ fn general_settings_controls_fit_when_resizing_to_minimum_width() {
 }
 
 #[test]
-fn settings_theme_follows_system_and_preserves_island_style() {
+fn settings_theme_starts_light_and_can_follow_system_without_changing_island_style() {
     use crate::settings_theme::SettingsTheme;
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let mut h=H::new();h.app.open_settings();h.ctx.set_embed_viewports(false);
-    assert_eq!(h.app.settings.settings_theme,SettingsTheme::System);
+    assert_eq!(h.app.settings.skin,crate::model::Skin::Cream,"新安装先呈现奶油");
+    assert_eq!(h.app.settings.settings_theme,SettingsTheme::Light,"新安装的设置窗也从浅色开始，不随深色系统突然变黑");
     assert_eq!(SettingsTheme::parse("unknown"),SettingsTheme::System);
     let mut raster=crate::preview_raster::Raster::new(690,1240);
     for (mode,system,dark) in [(SettingsTheme::System,false,false),(SettingsTheme::System,true,true),
@@ -13969,7 +13976,7 @@ fn tide_moment_tracks_media_then_yields_to_focus_and_returns() {
     let mut h=H::new();
     h.app.settings.pet=false;
     h.app.opts.pet_idle=0.0;
-    assert_eq!(h.app.settings.skin,crate::model::Skin::Tide,"新安装默认启用汐光");
+    assert_eq!(h.app.settings.skin,crate::model::Skin::Cream,"新安装默认使用奶油，此刻层由其暖色潮线承载");
     h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
     for _ in 0..50 {h.frame(vec![]);}
     assert!(matches!(h.app.tide_hero(),Some((crate::moment::Signal::Media{ref title,..},a)) if title=="Paper Boats" && a>0.9),"稳定的播放应出现在此刻层：{:?}",h.app.tide_hero());
@@ -14010,6 +14017,14 @@ fn tide_moment_keeps_resident_clean_while_pet_open_or_skin_differs() {
     for _ in 0..50 {classic.frame(vec![]);}
     assert!(classic.app.tide_hero().is_none(),"其它皮肤保持原样");
     assert!(classic.app.tide.visible().is_none());
+    let mut old=H::new();
+    old.app.settings.skin=crate::model::Skin::Tide;
+    old.app.settings.pet=false;
+    old.app.opts.pet_idle=0.0;
+    old.media=h.media.clone();
+    for _ in 0..50 {old.frame(vec![]);}
+    assert!(old.app.tide_hero().is_some(),"已有设置明确选择旧汐光时仍保留原来的此刻层");
+    assert!(old.app.tide.visible().is_some());
 }
 
 fn tide_test_body(h:&H)->Rect {
@@ -14233,7 +14248,7 @@ fn tide_moment_agent_click_only_opens_its_real_native_page() {
 }
 
 #[test]
-#[ignore = "按需导出汐光此刻层预览：设置 DAOZAI_TIDE_PREVIEW_DIR 后运行 cargo test tide_moment_gallery -- --ignored"]
+#[ignore = "按需导出奶油此刻层预览：设置 DAOZAI_TIDE_PREVIEW_DIR 后运行 cargo test tide_moment_gallery -- --ignored"]
 fn tide_moment_gallery(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_TIDE_PREVIEW_DIR").expect("需指定预览目录"));
@@ -14241,7 +14256,7 @@ fn tide_moment_gallery(){
     for scene in ["quiet","media","focus","agent"] {
         if scene=="agent" && !cfg!(all(windows,feature="sdk-js")) {continue;}
         let mut h=H::new();
-        h.app.settings.skin=crate::model::Skin::Tide;
+        h.app.settings.skin=crate::model::Skin::Cream;
         h.app.settings.pet=false;
         h.app.settings.minimal=false;
         h.app.opts.pet_idle=0.0;

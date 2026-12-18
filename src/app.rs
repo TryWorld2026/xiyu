@@ -2648,7 +2648,7 @@ impl App {
         if self.open {None}else{self.tide_handoff()}
     }
     fn tide_handoff(&self)->Option<(crate::moment::Signal,f32)>{
-        if self.effective_skin()!=model::Skin::Tide || self.side() || self.effective_minimal()
+        if !self.effective_skin().carries_moment() || self.side() || self.effective_minimal()
             || self.pet_enabled() || self.island_lyrics_active() || self.notice.is_some()
             || self.notification_bell().is_some() || self.drag_hot || !self.quota_bar_indices().is_empty() {
             return None;
@@ -2928,7 +2928,7 @@ impl App {
         self.notice_width.target=notice_target;
         if self.compact_notices(){self.notice_width.step(dt);}else{self.notice_width.snap(0.0);self.notice_details=false;}
         self.update_media(env,&ctx);
-        if self.effective_skin()==model::Skin::Tide {
+        if self.effective_skin().carries_moment() {
             let signals=self.tide_signals();
             let artwork=if self.media.is_music() && !self.media.title.trim().is_empty() {
                 self.music_artwork.as_ref().map(|(image,texture)|(texture.id(),self.media.title.as_str(),image.as_ref()))
@@ -3679,7 +3679,7 @@ impl App {
             || self.hud_alpha > 0.003 && self.hud_alpha < 0.997
             || !self.notice_width.settled(1.0);
         let pet_visible=self.pet_a>0.01 && !self.open && !minimal_pill;
-        let tide_motion=!self.glassy() && self.effective_skin()==model::Skin::Tide && !minimal_pill
+        let tide_motion=!self.glassy() && self.effective_skin().carries_moment() && !minimal_pill
             && !env.screen_locked && !env.fullscreen_hidden && bar::animations_enabled()
             // 只有潮线真的可能被看见时才申请动画帧。此刻层在后台仍会继续
             // 仲裁与计时，但被吉祥物／常驻额度等让位时不驱动潮线，也不刷新。
@@ -4211,18 +4211,31 @@ impl App {
             }
             return painter.add(egui::Shape::mesh(mesh));
         }
+        // 奶油：纸面由常规皮肤底层负责，其上只留一条暖色潮线；不画发光层。
+        // 潮线在内容换色标记之前绘制，颜色已经是浅底可读的最终值。
+        let warm_moment=!self.glassy() && skin==model::Skin::Cream;
+        let moment_rect_radius=radius;
+        let moment_contour=|painter:&egui::Painter| {
+            if warm_moment {
+                let pill=self.settings.island_shape==model::IslandShape::Pill;
+                let notch=if pill {None}else{Some((self.dock(),flare,flare_h))};
+                let moving=bar::animations_enabled() && self.tide_hero().is_some();
+                crate::tide::paint_warm_contour(painter,rect,moment_rect_radius,notch,if moving {self.t as f32} else {0.0},moving,&self.tide.appearance());
+            }
+        };
         if self.settings.island_shape==model::IslandShape::Pill {
             let radius=radius.min(rect.height().min(rect.width())*0.5);
             let fill = painter.rect_filled(rect,radius,self.glass_fill());
             if skin.is_glass() && rect.height()>=10.0 {
                 painter.rect_stroke(rect,radius,egui::Stroke::new(1.0_f32,self.glass_rim()),egui::StrokeKind::Inside);
             }
+            moment_contour(painter);
             return fill;
         }
         let dock=self.dock();
         if dock!=model::Dock::Top {
             let fill = shape::fill_docked(painter,rect,dock,flare,flare_h,radius,self.glass_fill(),feather);
-            if !skin.is_glass() {return fill;}
+            if !skin.is_glass() {moment_contour(painter);return fill;}
             if skin==model::Skin::GlassLight {
                 let sheen=Color32::from_white_alpha(15);
                 shape::fill_gradient_docked(painter,rect,dock,flare,flare_h,radius,sheen,Color32::TRANSPARENT,(rect.width()*0.6).min(64.0),feather);
@@ -4236,7 +4249,7 @@ impl App {
             return fill;
         }
         let fill = shape::fill(painter,rect,flare,flare_h,radius,self.glass_fill(),feather);
-        if !skin.is_glass() {return fill;}
+        if !skin.is_glass() {moment_contour(painter);return fill;}
         // 玻璃厚度带来的上亮下暗：顶部白光在前 60% 高度（最多 64 点）内淡出；浅色玻璃更亮。
         if skin==model::Skin::GlassLight {
             let sheen=Color32::from_white_alpha(15);
@@ -4613,7 +4626,7 @@ impl App {
                     let c=base.shifted(left,0.0);
                     let artwork=self.music_artwork.as_ref().map(|(_,texture)|texture);
                     let tint=self.tide.appearance().tint;
-                    crate::tide::draw_hero(&c,&signal,hero_alpha,artwork,tint,self.t as f32);
+                    crate::tide::draw_hero(&c,&signal,hero_alpha,artwork,tint,self.t as f32,self.effective_skin()==model::Skin::Cream);
                 }
                 let legacy=1.0-hero_alpha;
                 if legacy>0.004 {

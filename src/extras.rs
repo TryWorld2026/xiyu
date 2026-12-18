@@ -3139,8 +3139,8 @@ impl App {
                                 }
                                 if lens {
                                     settings_hint(ui,crate::tr!(
-                                        "折射使用 Direct3D 12，切换时可能重启汐屿。生效时汐屿会从截图和录屏中隐藏；连续启动未稳定会自动切回汐光。",
-                                        "Refraction uses Direct3D 12 and may restart Xiyu. Xiyu is hidden from screenshots and recordings while refraction is active. Repeated unstable starts fall back to Tideglow."
+                                        "折射使用 Direct3D 12，切换时可能重启汐屿。生效时汐屿会从截图和录屏中隐藏；连续启动未稳定会自动切回奶油。",
+                                        "Refraction uses Direct3D 12 and may restart Xiyu. Xiyu is hidden from screenshots and recordings while refraction is active. Repeated unstable starts fall back to Cream."
                                     ));
                                 }
                             }
@@ -3803,8 +3803,8 @@ impl App {
                                 crate::brand::LaunchKind::Fresh => (
                                     crate::tr!("欢迎来到汐屿", "Welcome to Xiyu"),
                                     crate::tr!(
-                                        "原创汐光皮肤已就绪：悬停展开，点击潮线进入对应的原生页面。新安装默认不启用吉祥物与额度环，让此刻层保持清爽。",
-                                        "Your Tideglow island is ready. Hover to expand, or click the tide line to open its native page. New installs start without the mascot or quota rings, keeping the moment layer clear."
+                                        "奶油主视觉已就绪：暖白底配克制的暖橙潮线。悬停展开，点击此刻层的潮线进入对应的原生页面；新安装默认不启用吉祥物与额度环，让这里保持清爽。",
+                                        "Your Cream island is ready: warm white paper with a restrained amber tide line. Hover to expand, or click the tide line to open its native page. New installs start without the mascot or quota rings, keeping the moment layer clear."
                                     ),
                                 ),
                                 crate::brand::LaunchKind::Migrated => (
