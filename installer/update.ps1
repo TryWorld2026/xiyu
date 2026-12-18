@@ -88,7 +88,7 @@ try {
     if ((Get-FileHash -LiteralPath $staged -Algorithm SHA256).Hash -ne $expectedBinaryHash) { throw '更新程序摘要与签名清单不符。' }
     $actual = [Diagnostics.FileVersionInfo]::GetVersionInfo($staged).FileVersion
     $numeric = $version.Split('-')[0]
-    if ($actual -ne "$numeric.0" -and $actual -ne $numeric) { throw '安装包版本不匹配。' }
+    if ($actual -ne $version -and $actual -ne "$numeric.0" -and $actual -ne $numeric) { throw '安装包版本不匹配。' }
     Set-Content -LiteralPath (Join-Path $workRoot 'ready') -Value 'ok'
     if ($ParentProcessId -gt 0) {
         $parent = Get-Process -Id $ParentProcessId -ErrorAction SilentlyContinue
