@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { compareVersions, selectRelease, latestRelease } from "./releases.js";
 
 const asset = (name = "update.json") => ({ name, state: "uploaded", url: `https://api.github.test/assets/${name}` });
-const release = (tagName, extra = {}) => ({ tagName, draft: false, assets: [asset(), asset("Xiyu.zip")], ...extra });
+const release = (tagName, extra = {}) => ({ tag_name: tagName, draft: false, prerelease: tagName.includes("-"), assets: [asset(), asset("Xiyu.zip")], ...extra });
 
 test("semver orders numeric preview identifiers and stable releases", () => {
   assert.ok(compareVersions({ numbers: [1, 0, 0], pre: ["preview", "10"] }, { numbers: [1, 0, 0], pre: ["preview", "2"] }) > 0);
@@ -17,19 +17,19 @@ test("directory advertises the newest preview and graduates to stable", () => {
   const stable = release("v1.0.0");
   const nextPreview = release("v1.0.1-preview.1");
   const input = [release("v1.0.0-preview.3"), preview, stable, nextPreview];
-  assert.equal(selectRelease(input, "stable").tagName, "v1.0.0");
-  assert.equal(selectRelease(input, "preview").tagName, "v1.0.1-preview.1");
-  assert.equal(selectRelease([release("v1.0.0-preview.3"), stable], "preview").tagName, "v1.0.0");
+  assert.equal(selectRelease(input, "stable").tag_name, "v1.0.0");
+  assert.equal(selectRelease(input, "preview").tag_name, "v1.0.1-preview.1");
+  assert.equal(selectRelease([release("v1.0.0-preview.3"), stable], "preview").tag_name, "v1.0.0");
 });
 
 test("directory ignores drafts, incomplete releases, and non-semver tags", () => {
   const input = [
     release("v9.0.0", { draft: true }),
-    { tagName: "v8.0.0", draft: false, assets: [asset("only-an-installer.exe")] },
+    { tag_name: "v8.0.0", draft: false, assets: [asset("only-an-installer.exe")] },
     release("nightly-2026"),
     release("v1.0.0-preview.4"),
   ];
-  assert.equal(selectRelease(input, "preview").tagName, "v1.0.0-preview.4");
+  assert.equal(selectRelease(input, "preview").tag_name, "v1.0.0-preview.4");
   assert.equal(selectRelease(input, "stable"), null);
 });
 

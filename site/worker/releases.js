@@ -54,11 +54,11 @@ export function compareVersions(left, right) {
  */
 export function selectRelease(releases, channel) {
   return releases
-    .filter((release) => release && !release.draft && release.tagName)
+    .filter((release) => release && !release.draft && (release.tag_name || release.tagName))
     .filter((release) => Array.isArray(release.assets) && release.assets.some(
       (asset) => asset.name === MANIFEST_ASSET && asset.state !== "starter" && asset.state !== "deleted",
     ))
-    .map((release) => ({ release, version: parseVersion(release.tagName) }))
+    .map((release) => ({ release, version: parseVersion(release.tag_name || release.tagName) }))
     .filter(({ version }) => version && (channel === "preview" || version.stable))
     .sort((a, b) => compareVersions(b.version, a.version))[0]?.release ?? null;
 }
@@ -117,7 +117,9 @@ export async function latestRelease(request, environment = {}) {
   const selected = selectRelease(Array.isArray(releases) ? releases : [], channel);
   if (!selected) return json({ error: "no_release_for_channel", channel }, 404);
   const asset = selected.assets.find((candidate) => candidate.name === MANIFEST_ASSET);
-  const assetUrl = asset.url || asset.browser_download_url;
+  // Prefer the public download origin. The API asset endpoint consumes the
+  // caller's GitHub quota and requires an octet-stream negotiation.
+  const assetUrl = asset.browser_download_url || asset.url;
   if (!assetUrl || !String(assetUrl).startsWith("https://")) return json({ error: "manifest_unavailable" }, 502);
 
   let manifest;
