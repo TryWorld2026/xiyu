@@ -152,7 +152,7 @@
 - **自动验证**：品牌启动逻辑 3 项（新装仅欢迎一次且不写设置；旧设置逐字节备份且原文件不动；备份不可写不改原设置并可重试）、更新逻辑 30 项通过／2 项忽略、托盘单实例与菜单相关 8 项、诊断开关 1 项通过。新增软件光栅 UI 回归「欢迎卡只显示一次并保留上游署名」1 项通过，验证旧配置接管卡出现、点击「开始使用」关闭欢迎并回桌面、再次打开关于不重复欢迎、MIT 署名与预览版更新边界均显示；按需欢迎卡预览 1 项通过，导出新装与迁移两张图。旧上游作者支持预览因该入口已从运行界面移除而不再适用，不属于产品验收。v0.8 未重跑全量库测试，不覆盖 v0.7.0 记录的唯一环境相关失败。
 - **离线视觉检查**：`outputs/tide-brand-preview/welcome-fresh.png`、`welcome-migrated.png` 与 `about-dark-closed.png` 是由真实设置界面与控件树经测试软件光栅生成的离线预览，不是桌面现场截图。已人工查看：新图标、标题、正文与「开始使用」均在卡内；关于显示 0.8.0、上游署名与预览版更新说明，不再显示检查更新按钮。
 - **最终构建与启动验证**：`--locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter` 完成，静态 CRT 版 `xiyu.exe` 为 30,656,000 字节，SHA-256 `f321f8e84e3d7bd4b24c65dc9231c886f8d9cc0572c09f10fec257eea998b845`；`daozai-codex-adapter.exe` 为 806,912 字节，SHA-256 `1150984180f326a10e4eef74a40bd42c219f609d2e1054c4cc9d9eb49145c42c`。PE 产品名为「汐屿 Xiyu」，产品版本为 0.8.0，原文件名为 `xiyu.exe`；运行库检查通过，无外部 C/C++ 运行库依赖。用 `DAOZAI_DATA_DIR` 指向隔离目录启动：新装进程 `xiyu` 启动 10 秒后仍存活且响应，窗口标题「汐屿」，`xiyu-brand.txt` 记录 `origin=fresh`、`version=0.8.0`，没有为欢迎流程预写 `settings.txt`。另以含 `auto_update=1` 等字段的 48 字节旧式 `settings.txt` 启动，进程同样存活响应，自动更新改为关；迁移前备份为 48 字节且 SHA-256 与原始输入完全相同，实际设置文件由程序正常管理。日志保留在 `outputs/tide-v08-release-final.log`、`outputs/tide-v08-smoke-fresh.log`、`outputs/tide-v08-smoke-migrated.log`。
-- **独立仓库与发布**：源码、产品蓝图与变更记录收拢到私有仓库 [TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)，以 `v0.8.0` 标签和 GitHub 预发布归档同一份可运行预览；归档附带校验值，不宣称正式安装或商店上架。原上游 `.github` 模板与旧名称根启动脚本不沿用，开发、报告问题与安全问题分别使用仓库内 `CONTRIBUTING.md`、问题模板与 `SECURITY.md`。
+- **独立仓库与发布**：源码、产品蓝图与变更记录收拢到独立仓库 [TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)（建立时为私有，现已公开），以 `v0.8.0` 标签和 GitHub 预发布归档同一份可运行预览；归档附带校验值，不宣称正式安装或商店上架。原上游 `.github` 模板与旧名称根启动脚本不沿用，开发、报告问题与安全问题分别使用仓库内 `CONTRIBUTING.md`、问题模板与 `SECURITY.md`。
 - **发布边界**：便携预览归档与校验值见交付说明。上述是进程级隔离启动与离线软件光栅检查，不是对实际桌面行为、全量历史配置或所有皮肤的现场验收。正式 NSIS 安装器、代码签名、多屏／高 DPI／全屏避让和长时功耗实测仍属于后续发布工作；v0.8.0 交付的是自有品牌外壳与可运行预览，不是 v1.0。
 
 ## 12. v0.9.0 · 日用稳定版（2026-12-18）
@@ -196,3 +196,11 @@ v0.9.0 不增加新功能。它是日用稳定性的质量收口：全量测试�
 - **官方打包**：`package.ps1 -SkipBuild -Unsigned` 退出 0，日志 `outputs/tide-v100-preview2-package-unsigned.log`。`Xiyu-Setup-v1.0.0-preview.2-x64.exe` 12,612,353 字节，SHA-256 `13ea0de886dbdb7b4dfcd58cc014f3d9488f9aa14ee535781d40af3f9fcf71d9`，PE FileVersion `1.0.0-preview.2`、描述「汐屿安装程序」，Authenticode `NotSigned`；`Xiyu-v1.0.0-preview.2-windows-x64.zip` 16,361,654 字节，SHA-256 `f12adc621760f73390efdde97d2b9abf030c245cef35ee6e1763f03551beb68c`，内含最终主程序、适配器、LICENSE、THIRD_PARTY_NOTICES 与在原位调用 `--collect-diagnostics` 的诊断启动 cmd。`SHA256SUMS.txt` 两条摘要逐一复算一致；归档解压出的两个 PE 亦为 `NotSigned`。
 - **最终包冒烟**：直接启动官方归档暂存目录内的最终 `xiyu.exe`，`DAOZAI_DATA_DIR=outputs/tide-v100-preview2-lab/smoke-data` 是全新隔离目录。7 秒后 PID 5992 存活且 Responding，标题「汐屿」，工作集约 132.2 MiB、29 线程；`xiyu-brand.txt` 写入 `version=1.0.0-preview.2`、`origin=fresh`。仅结束此次冒烟进程 PID 5992，未改动用户真实数据。
 - **未覆盖范围**：未对 preview.2 重跑全部 1946 项库测试、30 分钟长时采样或所有平台的安装；继承的 v0.9.0／v0.9.1 与 preview.1 实测证据仅适用于当时产物，关键差异通过定向回归、重新构建及新包冒烟复核。未进行真实鼠标点击安装向导或验收商业签名；多活动显示、高 DPI、独占全屏游戏、锁屏、休眠唤醒与整机功耗仪仍不在已验收范围。软件标签虽为 v1.0.0 系列，当前交付是可安装的未签名预发布，不宣称正式签名 v1.0。
+
+## 16. 公开仓库与下载（2026-12-18）
+
+仓库 [TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu) 与 [v1.0.0-preview.2 预发布](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2) 现为公开可读。安装器与免安装归档仍是未签名预览；`SHA256SUMS.txt` 只用于核对下载文件与发布附件是否一致，不能证明发布者身份，也不等于 Windows SmartScreen 信誉。
+
+- **公开前审计范围**：检查当前跟踪树（1,141 个文件）中的凭据模式、个人构建路径、运行数据与敏感扩展名；另对汐屿新增提交的净差异检查高置信度令牌模式。未发现跟踪的 `.env`、私钥／签名材料、可执行归档、日志、用户数据库或本机绝对用户目录。自动模式扫描有两类预期命中：`src/calendar/tls_test_certificates.json` 的证书仅用于本机回环 TLS 回归，其说明与原文件一致标明为不对应真实服务的合成测试材料；`vendor/ureq/tests/https-agent.rs` 属于上游 MIT 依赖的测试夹具。另有额度测试中的 `synthetic-*` 模拟请求头，不是真实账户凭据。
+- **审计限度**：这是文本模式与文件清单审计，不是对全部图片、字体或第三方源码内容安全性的证明，也不替代 GitHub 密钥扫描或专业供应链审计。维护者和报告者仍应避免把真实令牌、账号设置、邮件、聊天记录或个人绝对路径贴入 issue、提交或截图；公开仓库不扩大应用诊断默认白名单，当前受支持的预览版本与私下报告渠道见仓库 `SECURITY.md`。
+- **公开后的文档**：README 顶部直接链接公开仓库、未签名预览与校验清单；CONTRIBUTING 与 SECURITY 更新当前预览阶段和仍然关闭的商业签名／全场景验收边界；历史 v0.8 的私有仓库描述保留为当时状态并注明后来已公开。代码、运行行为及已发布附件不因此次文档更新而改变。

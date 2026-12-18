@@ -8,7 +8,7 @@
 
 > **v1.0.0-preview.2 未签名安装工程预览。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版交付 NSIS 安装、升级与卸载工程；没有受信任商业签名，不把它称作已签名正式版。
 
-私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。安装器、归档、SHA-256 与边界见 [v1.0.0-preview.2 安装预览](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2)；此前未签名预览见 [v0.9.1](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)、[v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
+公开源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。安装器、归档、SHA-256 与边界见 [v1.0.0-preview.2 安装预览](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2)；此前未签名预览见 [v0.9.1](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)、[v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。下载后请用 [SHA256SUMS.txt](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.2/SHA256SUMS.txt) 核对文件；校验值用于发现传输损坏，不是代码签名或发布者身份认证。
 
 ## 这一刻，不再堆满控件
 
