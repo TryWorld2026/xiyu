@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c46e8" />
+    <meta
+      name="description"
+      content="汐屿是一款安静的 Windows 桌面小岛。专注、音乐、天气与待确认的事，在你需要时出现；其余时候，退到屏幕顶端。免费开源，支持 Windows 10 / 11 x64。"
+    />
+    <meta property="og:title" content="汐屿 · 给屏幕，留一点空白。" />
+    <meta property="og:description" content="一枚住在 Windows 桌面顶端的安静小岛。该出现时出现，该安静时安静。" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/media/xiyu-mark.png" />
+    <title>汐屿 · 给屏幕，留一点空白。</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">直接看主要内容</a>
+
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3.5v11.3m0 0 4.3-4.3M12 14.8 7.7 10.5M5 19.5h14" />
+      </symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24">
+        <path d="M12 4v15m0 0 5.3-5.3M12 19l-5.3-5.3" />
+      </symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24">
+        <circle cx="12" cy="13.3" r="7.4" />
+        <path d="M12 13.3V9.4M9.2 2.8h5.6M12 2.8v3.1M17.8 6.8l1.6-1.6" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M4.4 10.2A8 8 0 1 1 5 15.7M4.4 10.2V4.8m0 5.4h5.2" />
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.1" />
+        <path d="M19.3 13.7a7.8 7.8 0 0 0 0-3.4l1.8-1.4-1.8-3.2-2.2.9a8 8 0 0 0-2.9-1.7L14 2.5h-3.7l-.3 2.4a8 8 0 0 0-2.9 1.7l-2.2-.9-1.8 3.2 1.8 1.4a7.8 7.8 0 0 0 0 3.4l-1.8 1.4 1.8 3.2 2.2-.9a8 8 0 0 0 2.9 1.7l.3 2.4H14l.3-2.4a8 8 0 0 0 2.9-1.7l2.2.9 1.8-3.2-1.9-1.4Z" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="m9 5 10 7-10 7V5Z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path d="M8 5v14M16 5v14" stroke-width="3.6" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
+        <path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 2.5c.9 5.9 3.1 8.1 9 9-5.9.9-8.1 3.1-9 9-.9-5.9-3.1-8.1-9-9 5.9-.9 8.1-3.1 9-9Z" />
+      </symbol>
+      <symbol id="i-diamond" viewBox="0 0 24 24">
+        <path d="m12 3.2 8.8 8.8-8.8 8.8L3.2 12 12 3.2Z" />
+      </symbol>
+      <symbol id="i-arrow-external" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </symbol>
+    </svg>
+
+    <header class="site-header" id="site-header">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="汐屿 · 回到页面开头">
+          <span class="brand-name">汐屿</span>
+          <span class="brand-dot" aria-hidden="true"></span>
+        </a>
+        <nav class="primary-nav" aria-label="主要导航">
+          <a href="#quiet">为什么是汐屿</a>
+          <a href="#moments">四种此刻</a>
+          <a href="#real">真实样子</a>
+          <a href="#measured">静息实测</a>
+        </nav>
+        <a class="nav-download" href="#download">
+          <span>下载汐屿</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="availability"><i aria-hidden="true"></i>Windows 桌面小岛 · 预览版已上线</p>
+            <h1 class="hero-title display" id="hero-title">
+              <span class="hero-title-line">给屏幕，</span>
+              <span class="hero-title-line hero-title-line--second">留一点<br class="tiny-only" />空白。</span>
+            </h1>
+            <p class="hero-lede">
+              汐屿是 <span class="keep">Windows 桌面</span><span class="keep">顶端的一枚小岛</span>。<span class="keep">专注</span>、<span class="keep">音乐</span>、<span class="keep">天气</span><span class="keep">和等你确认的事</span>，<span class="keep">需要时浮上来</span>；其余时候，<span class="keep">安静待在旁边</span>。
+            </p>
+            <div class="hero-actions">
+              <a class="button button--butter" href="#download">
+                <span>免费下载</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              </a>
+              <a class="text-link text-link--light" href="#moments">
+                <span class="text-link-play" aria-hidden="true"><svg class="icon"><use href="#i-arrow-down"></use></svg></span>
+                <span>先看看它怎么工作</span>
+              </a>
+            </div>
+            <p class="hero-meta">
+              <span>Windows 10 / 11 · x64</span>
+              <span aria-hidden="true">/</span>
+              <span>v1.0.0-preview.3</span>
+              <span aria-hidden="true">/</span>
+              <span>免费开源</span>
+            </p>
+          </div>
+
+          <div class="hero-art" role="group" aria-label="汐屿交互演示">
+            <div class="hero-sun" aria-hidden="true"></div>
+            <div class="hero-orbit hero-orbit--outer" aria-hidden="true"></div>
+            <div class="hero-orbit hero-orbit--inner" aria-hidden="true"></div>
+            <svg class="hero-spark hero-spark--one" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <svg class="hero-spark hero-spark--two" aria-hidden="true"><use href="#i-spark"></use></svg>
+
+            <div class="island-stage">
+              <div class="island-window" id="island-window" data-mode="focus">
+                <section class="island-panel panel-focus" id="panel-focus" role="tabpanel" aria-labelledby="tab-focus">
+                  <div class="focus-top">
+                    <span class="focus-app">番茄专注</span>
+                    <span class="focus-date" id="hero-date">12月18日 · 周五</span>
+                    <svg class="icon focus-gear" aria-hidden="true"><use href="#i-gear"></use></svg>
+                  </div>
+                  <div class="focus-core">
+                    <div class="focus-ring" aria-hidden="true">
+                      <svg viewBox="0 0 180 180">
+                        <circle class="focus-ring-track" cx="90" cy="90" r="75"></circle>
+                        <circle class="focus-ring-value" id="focus-ring" cx="90" cy="90" r="75"></circle>
+                      </svg>
+                      <span class="focus-ring-icon"><svg class="icon"><use href="#i-timer"></use></svg></span>
+                    </div>
+                    <div class="focus-readout">
+                      <span class="focus-caption">专注时间</span>
+                      <output class="focus-time" id="focus-time" aria-label="剩余专注时间">25:00</output>
+                      <p class="focus-message" id="focus-message">一次，只做好一件事。</p>
+                      <div class="focus-actions">
+                        <button class="focus-primary" id="focus-primary" type="button" aria-label="开始专注">
+                          <svg class="icon focus-icon-play" aria-hidden="true"><use href="#i-play"></use></svg>
+                          <svg class="icon focus-icon-pause" aria-hidden="true"><use href="#i-pause"></use></svg>
+                          <span id="focus-primary-label">开始</span>
+                        </button>
+                        <button class="focus-reset" id="focus-reset" type="button" aria-label="重置专注计时">
+                          <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+                          <span>重置</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="focus-durations" role="group" aria-label="选择专注时长">
+                      <span class="focus-durations-title">时长</span>
+                      <button type="button" data-duration="1" aria-pressed="false">1 分钟</button>
+                      <button type="button" data-duration="25" aria-pressed="true">25 分钟</button>
+                      <button type="button" data-duration="45" aria-pressed="false">45 分钟</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="island-panel panel-music" id="panel-music" role="tabpanel" aria-labelledby="tab-music" hidden>
+                  <div class="cover-shell">
+                    <div class="cover-art" aria-hidden="true">
+                      <span class="cover-sun"></span>
+                      <span class="cover-wave cover-wave--one"></span>
+                      <span class="cover-wave cover-wave--two"></span>
+                      <span class="cover-tick"></span>
+                    </div>
+                  </div>
+                  <div class="music-copy">
+                    <div class="music-heading">
+                      <div>
+                        <p class="music-kicker">音乐 · 界面演示</p>
+                        <p class="music-title">Sundial</p>
+                        <p class="music-artist">Xiyu Studio <span aria-hidden="true">·</span> 03:48</p>
+                      </div>
+                      <span class="music-state" id="music-state">已暂停</span>
+                    </div>
+                    <div class="music-progress">
+                      <div class="music-track" id="music-track" role="progressbar" aria-label="演示曲目播放进度" aria-valuemin="0" aria-valuemax="228" aria-valuenow="0">
+                        <span class="music-fill" id="music-fill"></span>
+                      </div>
+                      <time class="music-clock" id="music-clock">00:00 / 03:48</time>
+                    </div>
+                    <div class="music-actions">
+                      <button class="music-primary" id="music-primary" type="button" aria-label="播放进度演示">
+                        <svg class="icon music-icon-play" aria-hidden="true"><use href="#i-play"></use></svg>
+                        <svg class="icon music-icon-pause" aria-hidden="true"><use href="#i-pause"></use></svg>
+                        <span id="music-primary-label">播放</span>
+                      </button>
+                      <button class="music-reset" id="music-reset" type="button" aria-label="演示曲目回到开头">
+                        <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+                      </button>
+                      <span class="music-silent">仅演示界面与进度，不输出声音</span>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="island-panel panel-agent" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent" hidden>
+                  <div class="agent-mark" aria-hidden="true">
+                    <svg class="icon"><use href="#i-diamond"></use></svg>
+                  </div>
+                  <div class="agent-copy">
+                    <p class="agent-kicker"><span>Codex</span> · 正在等你确认</p>
+                    <p class="agent-title">这一步，由你决定。</p>
+                    <p class="agent-body">汐屿只负责提醒你回去。任务内容与确认操作，都留在原来的页面。</p>
+                  </div>
+                  <div class="agent-return" aria-hidden="true">
+                    <svg class="icon"><use href="#i-arrow-external"></use></svg>
+                  </div>
+                </section>
+
+                <section class="island-panel panel-rest" id="panel-rest" role="tabpanel" aria-labelledby="tab-rest" hidden>
+                  <time class="rest-time" id="rest-time">12:39</time>
+                  <span class="rest-slash" aria-hidden="true"></span>
+                  <svg class="icon rest-weather-icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+                  <span class="rest-temp" aria-hidden="true">22°</span>
+                </section>
+              </div>
+
+              <div class="state-switch" role="tablist" aria-label="切换汐屿的四种此刻">
+                <button id="tab-focus" type="button" role="tab" aria-selected="true" aria-controls="panel-focus" tabindex="0"><i aria-hidden="true"></i>专注</button>
+                <button id="tab-music" type="button" role="tab" aria-selected="false" aria-controls="panel-music" tabindex="-1"><i aria-hidden="true"></i>音乐</button>
+                <button id="tab-agent" type="button" role="tab" aria-selected="false" aria-controls="panel-agent" tabindex="-1"><i aria-hidden="true"></i>待确认</button>
+                <button id="tab-rest" type="button" role="tab" aria-selected="false" aria-controls="panel-rest" tabindex="-1"><i aria-hidden="true"></i>静息</button>
+              </div>
+              <p class="demo-note">点一点，换一种此刻。这里是网页演绎，演示数据不写入桌面。</p>
+              <p class="sr-only" id="island-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="promise" id="quiet" aria-labelledby="promise-title">
+        <div class="wrap">
+          <div class="promise-intro">
+            <p class="section-mark"><span aria-hidden="true"></span>汐屿的安静，是设计出来的</p>
+            <h2 class="display" id="promise-title">它不抢镜。<br />它只是，<br /><span class="accent-blue">刚刚好在。</span></h2>
+            <div class="promise-aside">
+              <p>桌面已经够热闹了。我们只想在需要时，递上刚刚好的那一小块，再把注意力原样还给你。</p>
+              <p class="promise-sign">一枚会看时机的岛。</p>
+            </div>
+          </div>
+
+          <div class="promise-grid">
+            <article class="promise-item">
+              <h3 class="promise-word">先退后。</h3>
+              <p>没有消息时，它只是屏幕顶端很轻的一条边。不闪，不响，不占满你的视线。</p>
+            </article>
+            <article class="promise-item">
+              <h3 class="promise-word">再靠近。</h3>
+              <p>时间、旋律或一件待决的事，一次只让一个主角出现。先后清楚，才不慌乱。</p>
+            </article>
+            <article class="promise-item">
+              <h3 class="promise-word">把选择留给你。</h3>
+              <p>汐屿可以提醒，却不能替你决定。重要操作，总要回到原来的页面，由你亲手完成。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="moments" id="moments" aria-labelledby="moments-title">
+        <div class="moments-head wrap">
+          <div>
+            <p class="section-mark section-mark--ink"><span aria-hidden="true"></span>一天里的汐屿</p>
+            <h2 class="display" id="moments-title">一枚小岛，<br />四种恰到好处的<br class="mobile-only" />在场。</h2>
+          </div>
+          <div class="moments-note">
+            <p>不是把更多功能塞进任务栏，而是把每一件正在发生的小事，浓缩成恰如其分的形状。</p>
+            <a href="#focus-feature">从专注开始，慢慢往下看 <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+          </div>
+        </div>
+
+        <article class="chapter chapter--focus" id="focus-feature" aria-labelledby="focus-title">
+          <div class="chapter-inner wrap">
+            <div class="chapter-copy">
+              <p class="chapter-label">专注时</p>
+              <h3 class="display" id="focus-title">二十五分钟，<br />可以很小，<br />也可以很完整。</h3>
+              <p class="chapter-body">把注意力交给一枚番茄钟。真正剩下的时间，沿着圆环慢慢减少；你不需要一直盯着它，只需要在它轻轻提醒时，回来。</p>
+              <dl class="focus-facts">
+                <div><dt>挑选节奏</dt><dd>1 / 25 / 45 分钟</dd></div>
+                <div><dt>暂停以后</dt><dd>时间如实停在原地</dd></div>
+                <div><dt>该休息了</dt><dd>从陶土橙换成橄榄绿</dd></div>
+              </dl>
+            </div>
+            <div class="chapter-art focus-art">
+              <span class="art-note art-note--focus" aria-hidden="true">一次，只盯一件事。</span>
+              <div class="focus-poster" aria-hidden="true">
+                <svg class="focus-poster-ring" viewBox="0 0 460 460">
+                  <circle cx="230" cy="230" r="204" fill="#FFF8E9" />
+                  <circle cx="230" cy="230" r="189" fill="none" stroke="#F17256" stroke-width="34" stroke-linecap="round" stroke-dasharray="1088 1200" transform="rotate(-90 230 230)" />
+                  <circle cx="230" cy="230" r="157" fill="none" stroke="#E9D8C2" stroke-width="2" stroke-dasharray="2 13" />
+                </svg>
+                <div class="focus-poster-center">
+                  <span class="focus-poster-label">专注时间</span>
+                  <strong>25:00</strong>
+                  <span class="focus-poster-small">把此刻，放回一件事</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapter chapter--music" id="music-feature" aria-labelledby="music-title">
+          <div class="chapter-inner wrap chapter-inner--reverse">
+            <div class="chapter-art music-art" aria-hidden="true">
+              <div class="sound-ripple sound-ripple--one"></div>
+              <div class="sound-ripple sound-ripple--two"></div>
+              <div class="sound-ripple sound-ripple--three"></div>
+              <div class="music-poster">
+                <svg class="music-poster-edge" viewBox="0 0 640 220" preserveAspectRatio="none">
+                  <rect x="5" y="5" width="630" height="210" rx="105" fill="none" stroke="#D86648" stroke-width="8" stroke-linecap="round" stroke-dasharray="265 640" />
+                </svg>
+                <div class="music-poster-cover">
+                  <span></span><i></i><b></b>
+                </div>
+                <div class="music-poster-text">
+                  <span class="music-poster-small">正在播放</span>
+                  <strong>Sundial</strong>
+                  <span class="music-poster-artist">Xiyu Studio</span>
+                  <div class="music-poster-time"><span>01:24</span><i></i><span>03:48</span></div>
+                </div>
+                <span class="music-poster-play"><svg class="icon"><use href="#i-play"></use></svg></span>
+              </div>
+              <span class="art-note art-note--music">旋律沿岛缘，慢慢地走。</span>
+            </div>
+            <div class="chapter-copy">
+              <p class="chapter-label">听歌时</p>
+              <h3 class="display" id="music-title">给旋律，<br />一个很小的<br class="micro-only" />舞台。</h3>
+              <p class="chapter-body">播放时，一圈细细的暖色沿岛缘缓缓走过。专辑封面原本是什么颜色，汐屿就保留什么颜色，不为了统一配色把它重画一遍。</p>
+              <div class="honest-note">
+                <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+                <p><strong>没有可信的时长，就不画进度。</strong><br />宁可只安静地显示封面和歌名，也不编一个看起来准确的<span class="keep">百分比</span>。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapter chapter--agent" id="agent-feature" aria-labelledby="agent-title">
+          <div class="chapter-inner wrap">
+            <div class="agent-heading">
+              <div>
+                <p class="chapter-label chapter-label--light">等你确认时</p>
+                <h3 class="display" id="agent-title">要你决定的事，<br />才值得打断你。</h3>
+              </div>
+              <div class="agent-intro">
+                <p>只有当 Agent 真的停下来等你确认，汐屿才会亮起那枚小菱形，告诉你是哪个来源在等。</p>
+                <p>它不把任务正文搬上桌面，也不在收起的小岛里替你按下“同意”。汐屿负责提醒，决定仍属于你。</p>
+              </div>
+            </div>
+            <div class="agent-art" aria-hidden="true">
+              <div class="agent-beam agent-beam--one"></div>
+              <div class="agent-beam agent-beam--two"></div>
+              <div class="agent-beam agent-beam--three"></div>
+              <span class="agent-orbit-dot agent-orbit-dot--one"></span>
+              <span class="agent-orbit-dot agent-orbit-dot--two"></span>
+              <div class="agent-island">
+                <svg class="agent-diamond"><use href="#i-diamond"></use></svg>
+                <span class="agent-island-label">等待确认</span>
+                <span class="agent-island-source">来自 Codex</span>
+              </div>
+              <span class="agent-caption agent-caption--left">只带来源</span>
+              <span class="agent-caption agent-caption--right">不带任务正文</span>
+            </div>
+            <div class="agent-foot">
+              <span>运行中</span><i aria-hidden="true"></i><span>只显示通用状态</span><i aria-hidden="true"></i><span>确认与修改，回到原生页面</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapter chapter--rest" id="rest-feature" aria-labelledby="rest-title">
+          <div class="chapter-inner wrap">
+            <div class="rest-heading">
+              <div>
+                <p class="chapter-label">静息时</p>
+                <h3 class="display" id="rest-title">什么事都没有，<br />它最好看。</h3>
+              </div>
+              <p class="rest-copy">没有专注、没有旋律、没有待确认。只剩时间和天气，安静地贴着屏幕顶端。你可以很久都不想起它，这正是它的工作。</p>
+            </div>
+            <div class="rest-scene">
+              <span class="rest-cloud rest-cloud--one" aria-hidden="true"></span>
+              <span class="rest-cloud rest-cloud--two" aria-hidden="true"></span>
+              <span class="rest-cloud rest-cloud--three" aria-hidden="true"></span>
+              <div class="rest-island-demo" role="img" aria-label="汐屿静息状态界面演绎：显示本地时间与演示天气"><time id="scene-time">12:39</time>
+                <span class="rest-dot" aria-hidden="true">•</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+                <span aria-hidden="true">22°</span>
+              </div>
+              <p class="rest-scene-note"><span aria-hidden="true">↑</span> 时钟跟随你的设备，天气为演示数据</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="evidence" id="real" aria-labelledby="evidence-title">
+        <div class="wrap">
+          <div class="evidence-head">
+            <div>
+              <p class="section-mark section-mark--ink"><span aria-hidden="true"></span>真实捕获</p>
+              <h2 class="display" id="evidence-title">先看真样子。</h2>
+            </div>
+            <p>网页会动、会回应，是它的演绎；下面这三张，则是最终预览程序跑在 Windows 桌面上的真实窗口。没有把概念图假装成产品。</p>
+          </div>
+
+          <div class="real-grid">
+            <figure class="shot shot--focus">
+              <div class="shot-meta"><span>展开态 · 专注进行中</span><span>真实窗口裁剪 454 × 141</span></div>
+              <div class="shot-picture">
+                <span class="shot-halo shot-halo--one" aria-hidden="true"></span>
+                <span class="shot-halo shot-halo--two" aria-hidden="true"></span>
+                <img src="/media/shot-focus.png" width="454" height="141" loading="lazy" alt="汐屿最终预览程序真实窗口：奶油色展开的番茄专注页面，红色外环围绕计时图标，中间显示剩余 24:59，底部有专注、暂停和休息控制。" />
+              </div>
+              <figcaption><strong>番茄专注，正在走。</strong><span>时间、圆环和暂停键，都来自最终程序。</span></figcaption>
+            </figure>
+
+            <figure class="shot shot--settings">
+              <div class="shot-meta"><span>浅色设置页</span><span>真实窗口捕获 706 × 599</span></div>
+              <div class="shot-picture shot-picture--settings">
+                <img src="/media/shot-settings.png" width="706" height="599" loading="lazy" alt="汐屿最终预览程序的真实设置窗口：浅色界面，左侧是通用、外观、位置与各功能的图标导航，右侧是系统托盘与快捷键设置。" />
+              </div>
+              <figcaption><strong>需要调整时，也清清爽爽。</strong><span>新安装默认浅色。外观与功能开关都在这里。</span></figcaption>
+            </figure>
+
+            <figure class="shot shot--rest">
+              <div class="shot-meta"><span>静息态 · 收起</span><span>真实窗口裁剪 142 × 31</span></div>
+              <div class="shot-picture shot-picture--rest">
+                <span class="shot-rest-sun" aria-hidden="true"></span>
+                <img src="/media/shot-rest.png" width="142" height="31" loading="lazy" alt="汐屿最终预览程序的真实静息收起态：一张贴在屏幕顶端的暖奶油色小纸条，显示时间 12:39、蓝色天气图标和 30°。" />
+              </div>
+              <figcaption><strong>收起以后，只留一小条。</strong><span>不打扰，是它最常保持的样子。</span></figcaption>
+            </figure>
+          </div>
+          <p class="evidence-small">图片来源：v1.0.0-preview.3 最终程序的自身窗口捕获。仅裁去窗口外的黑色采集底，未重绘界面；网页实时交互为独立界面演绎。</p>
+        </div>
+      </section>
+
+      <section class="measured" id="measured" aria-labelledby="measured-title">
+        <div class="wrap">
+          <div class="measured-head">
+            <div>
+              <p class="section-mark section-mark--light"><span aria-hidden="true"></span>静息实测 · 单台 Windows 主机</p>
+              <h2 class="display" id="measured-title">安静，<br />也有自己的<br />分量。</h2>
+            </div>
+            <p>陪伴不该成为负担。在 preview.3 的有限静息采样里，它退到后台，把桌面留给正在忙的事。</p>
+          </div>
+
+          <div class="measured-grid">
+            <div class="chart-card">
+              <div class="chart-top">
+                <div>
+                  <span class="chart-name">单逻辑核 CPU 占用</span>
+                  <strong>稳态采样曲线</strong>
+                </div>
+                <div class="chart-legend"><span><i class="legend-line"></i>每 5 秒采样</span><span><i class="legend-dash"></i>区间均值 2.965%</span></div>
+              </div>
+              <div class="chart-frame">
+                <div class="chart-y" aria-hidden="true"><span>12%</span><span>10%</span><span>8%</span><span>6%</span><span>4%</span><span>2%</span><span>0%</span></div>
+                <svg id="idle-chart" class="idle-chart" viewBox="0 0 760 290" preserveAspectRatio="none" role="img" aria-labelledby="chart-title chart-desc">
+                  <title id="chart-title">汐屿静息态 CPU 占用实测曲线</title>
+                  <desc id="chart-desc">排除前 30 秒启动阶段后，173 个稳态采样区间的实测折线。占用围绕 2.965% 的均值波动，短时峰值约 10.58%，纵轴上限为 12%。</desc>
+                </svg>
+              </div>
+              <div class="chart-x" aria-hidden="true"><span>约 0:35</span><span>约 4:11</span><span>约 7:47</span><span>约 11:22</span><span>约 14:58</span></div>
+              <p class="chart-caption">稳态区间单核占用，均值 <strong>2.965%</strong>。纵轴为单逻辑核百分比。</p>
+            </div>
+
+            <div class="measured-stats">
+              <div class="headline-stat">
+                <span class="stat-caption">CPU 平均占用 · 单逻辑核</span>
+                <div class="stat-big"><strong>2.965</strong><span>%</span></div>
+                <p>约 15 分钟的静息观察，排除启动后前 30 秒。</p>
+              </div>
+              <dl class="stat-list">
+                <div><dt>工作集均值<small>126.07–141.87 MiB</small></dt><dd>129.71<small>MiB</small></dd></div>
+                <div><dt>私有内存均值<small>62.23–65.74 MiB</small></dt><dd>63.99<small>MiB</small></dd></div>
+                <div><dt>30 秒后内存观察<small>180 次均响应，取 174 次</small></dt><dd>174<small>次观察</small></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="measured-foot">
+            <p>这是对<strong>一台 Windows 主机</strong>、一个最终预览构建的有限观测，用来如实说明当下表现，不代替所有设备、长时运行或功耗认证。</p>
+            <span>产品库回归 1,792 通过 / 0 失败 / 154 忽略</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="download" id="download" aria-labelledby="download-title">
+        <div class="wrap">
+          <div class="download-grid">
+            <div class="download-copy">
+              <p class="download-kicker"><span aria-hidden="true"></span>Windows 10 / 11 · x64 · 免费开源</p>
+              <h2 class="display" id="download-title">把桌面，<br />留白一点。</h2>
+            </div>
+            <div class="download-panel">
+              <p class="download-lede">一枚不催你的小岛，<br class="narrow-only" /><span class="keep">已经在屏幕顶端等好</span>。<br class="wide-only" />下载 preview.3，今天就可以试用。</p>
+              <div class="download-actions">
+                <a class="button button--navy button--large" href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/Xiyu-Setup-v1.0.0-preview.3-x64.exe">
+                  <span class="button-stack"><strong>下载安装程序</strong><small>Windows x64 · 12.9 MB</small></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                </a>
+                <a class="button button--outline button--large" href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/Xiyu-v1.0.0-preview.3-windows-x64.zip">
+                  <span class="button-stack"><strong>下载免安装版</strong><small>解压即用 · 16.4 MB</small></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                </a>
+              </div>
+              <p class="download-fine">这是未签名的预览版本，Windows 可能提示“未知发布者”。<a href="https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3">查看发布说明与 SHA-256 校验值 <svg class="icon" aria-hidden="true"><use href="#i-arrow-external"></use></svg></a></p>
+            </div>
+          </div>
+          <footer class="site-footer">
+            <div class="footer-brand"><span class="brand-name">汐屿</span><span>一枚会看时机的 Windows 小岛。</span></div>
+            <nav class="footer-links" aria-label="页脚链接">
+              <a href="https://github.com/TryWorld2026/xiyu">GitHub 源码</a>
+              <a href="https://github.com/TryWorld2026/xiyu/blob/main/LICENSE">MIT 许可</a>
+              <a href="#top">回到顶部 ↑</a>
+            </nav>
+            <p class="footer-note">© 2026 汐屿 · 基于岛仔 Daozai（MIT）演化，保留上游版权与许可。</p>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

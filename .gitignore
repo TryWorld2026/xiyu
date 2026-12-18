@@ -4,6 +4,8 @@
 /dist/
 /artifacts/
 /outputs/
+/site/node_modules/
+/site/dist/
 /xiyu.exe
 /daozai.exe
 /编译并测试-Claude.cmd
