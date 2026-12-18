@@ -8,5 +8,5 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCopyright("汐屿 · MIT License")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0-preview.3")]
+[assembly: AssemblyInformationalVersion("1.0.0-preview.4")]
 [assembly: ComVisible(false)]

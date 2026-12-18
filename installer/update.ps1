@@ -71,10 +71,12 @@ try {
     $staged = Join-Path $targetDir ('xiyu-update-' + [Guid]::NewGuid().ToString('N') + '.exe')
     $backup = Join-Path $workRoot 'previous.exe'
     $version = (Get-Content -LiteralPath (Join-Path $workRoot 'version.txt') -Raw).Trim()
-    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw '更新版本号无效。' }
+    if ($version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$') { throw '更新版本号无效。' }
     $archive = Join-Path $workRoot 'update.zip'
     $expectedHash = (Get-Content -LiteralPath (Join-Path $workRoot 'hash.txt') -Raw).Trim()
     if ($expectedHash -notmatch '^[a-fA-F0-9]{64}$' -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expectedHash) { throw '更新包校验失败。' }
+    $expectedBinaryHash = (Get-Content -LiteralPath (Join-Path $workRoot 'binary-hash.txt') -Raw).Trim()
+    if ($expectedBinaryHash -notmatch '^[a-fA-F0-9]{64}$') { throw '更新程序摘要无效。' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($archive)
     try {
@@ -83,8 +85,10 @@ try {
         if ($entries.Count -ne 1 -or $entries[0].Length -gt 200MB) { throw '更新包中缺少唯一的汐屿程序。' }
         [IO.Compression.ZipFileExtensions]::ExtractToFile($entries[0], $staged)
     } finally { $zip.Dispose() }
+    if ((Get-FileHash -LiteralPath $staged -Algorithm SHA256).Hash -ne $expectedBinaryHash) { throw '更新程序摘要与签名清单不符。' }
     $actual = [Diagnostics.FileVersionInfo]::GetVersionInfo($staged).FileVersion
-    if ($actual -ne $version -and $actual -ne "$version.0") { throw '安装包版本不匹配。' }
+    $numeric = $version.Split('-')[0]
+    if ($actual -ne "$numeric.0" -and $actual -ne $numeric) { throw '安装包版本不匹配。' }
     Set-Content -LiteralPath (Join-Path $workRoot 'ready') -Value 'ok'
     if ($ParentProcessId -gt 0) {
         $parent = Get-Process -Id $ParentProcessId -ErrorAction SilentlyContinue

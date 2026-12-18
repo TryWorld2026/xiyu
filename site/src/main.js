@@ -1,6 +1,7 @@
 import "./styles.css";
 import "./motion.css";
 import { initMotion } from "./motion.js";
+import { initReleases } from "./releases.js";
 import { IDLE_RUN, IDLE_STEADY } from "./idle-data.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -8,6 +9,7 @@ const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selec
 const pad = (value) => String(value).padStart(2, "0");
 const clockText = (seconds) => `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
 const motion = initMotion();
+initReleases();
 
 /* Header stays quiet until the page has moved. */
 (() => {

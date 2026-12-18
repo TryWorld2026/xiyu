@@ -1,4 +1,4 @@
-﻿param(
+param(
     [switch]$SkipBuild,
     [string]$Executable,
     [string]$NsisCompiler,
@@ -138,9 +138,16 @@ try {
     }
     # 免安装包没有开始菜单：附带一个只调用 xiyu.exe --collect-diagnostics 的 cmd，汐屿打不开时双击收集。
     Copy-Item -LiteralPath (Join-Path $projectRoot 'installer\收集汐屿诊断.cmd') -Destination $stagingDirectory
+    # setup.nsi 仍是实际安装引擎；对外分发的是内嵌该引擎的品牌安装器。
+    # 两者在同一次构建中生成，避免发布脚本意外退回旧向导界面。
     $setup = Join-Path $outputDirectory "Xiyu-Setup-v$version-x64.exe"
-    & $NsisCompiler /V2 /WX "/DAPP_VERSION=$version" "/DAPP_FILE_VERSION=$fileVersion" "/DPROJECT_DIR=$projectRoot" "/DSOURCE_EXE=$($binary.FullName)" "/DOUTPUT_FILE=$setup" (Join-Path $projectRoot 'installer\setup.nsi')
+    $shellOutput = Join-Path $outputDirectory "installer-shell-build"
+    & (Join-Path $projectRoot 'installer\shell\build.ps1') -OutDir $shellOutput -AppExe $binary.FullName -MakeNSIS $NsisCompiler -AppVersion $version -AppFileVersion $fileVersion
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+    $shell = Join-Path $shellOutput 'Xiyu-Setup-lab.exe'
+    if (-not (Test-Path -LiteralPath $shell -PathType Leaf)) { throw 'Installer shell output is missing' }
+    Copy-Item -LiteralPath $shell -Destination $setup
+    Remove-Item -LiteralPath $shellOutput -Recurse -Force
     if ($signer) { Invoke-Signing $signer $setup }
     $archive = Join-Path $outputDirectory "$packageName.zip"
     Compress-Archive -LiteralPath $stagingDirectory -DestinationPath $archive

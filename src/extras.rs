@@ -2506,6 +2506,7 @@ impl App {
         }
         self.updates.poll(ctx);
         self.updates.dialog_ui(ctx);
+        self.brand_update.poll(ctx);
         if !self.settings_open{return;}
         let id=Self::settings_viewport_id();
         let focus_requested=std::mem::take(&mut self.settings_focus_requested);
@@ -3848,7 +3849,10 @@ impl App {
                         settings_card(ui,|ui|{
                             ui.horizontal(|ui|{
                                 ui.label(egui::RichText::new(crate::tr!("版本 {}", "Version {}";env!("CARGO_PKG_VERSION"))).size(13.0));
-                                ui.vertical(|ui|self.updates.ui_brand(ui));
+                                ui.vertical(|ui| {
+                                    let changed = self.brand_update.ui(ui, &mut self.settings.auto_update);
+                                    if changed { self.settings.save(); }
+                                });
                             });
                             ui.label(egui::RichText::new(crate::tr!("汐屿预览版 · 以潮线表达此刻的 Windows 桌面灵动岛。", "Xiyu preview · a Windows desktop island that expresses the moment through a tide line.")).size(12.0).color(settings_color(ctx,Color32::from_gray(180),Color32::from_gray(75))));
                             ui.label(egui::RichText::new(crate::tr!("基于岛仔上游（MIT 许可），保留上游署名与许可文本。", "Based on the upstream Daozai project (MIT). Upstream attribution and license texts are preserved.")).size(12.0).color(settings_color(ctx,Color32::from_gray(180),Color32::from_gray(75))));

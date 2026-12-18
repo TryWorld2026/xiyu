@@ -1172,6 +1172,8 @@ pub struct App {
     pub(crate) time_island: crate::time_island::State,
     pub(crate) weather_source: crate::weather_source_ui::State,
     pub(crate) updates: crate::updates::State,
+    /// 汐屿自有签名更新：检查、下载校验与退出安装。
+    pub(crate) brand_update: crate::brand_update::State,
     /// 首次启动/从上游迁移时显示一次的品牌欢迎卡片；关闭设置后即消失。
     pub(crate) brand_welcome: Option<crate::brand::LaunchBrand>,
     pub(crate) supporters: crate::supporters::State,
@@ -1194,6 +1196,8 @@ impl App {
         let settings = model::Settings::load();
         let mut updates = crate::updates::State::load(model::config_dir().join("update-check.json"));
         updates.set_auto_update(settings.auto_update);
+        let mut brand_update = crate::brand_update::State::load(model::config_dir().join("brand-update.json"));
+        brand_update.set_auto_update(settings.auto_update);
         crate::locale::set(settings.language);
         let clipboard_on = settings.clipboard_history;
         let (bw, bh) = if settings.minimal { (BAR_W_MIN, BAR_H_MIN) } else { (BAR_W, BAR_H) };
@@ -1393,6 +1397,7 @@ impl App {
             weather_source,
             time_island: Default::default(),
             updates,
+            brand_update,
             brand_welcome: None,
             supporters: crate::supporters::State::new(model::config_dir().join("supporters")),
             performance: Default::default(), resident: Default::default(), resident_power:(None,false),
@@ -2109,9 +2114,11 @@ impl App {
     pub fn start_tray(&self,state:crate::tray::State)->Option<crate::tray::Tray>{
         let layout=self.settings_window.clone();
         let update=self.updates.exit_action();
+        let brand_update=self.brand_update.exit_action();
         // 原生文件选择框会占用界面线程，托盘退出时直接保存最近一次观察到的布局。
         crate::tray::Tray::start_with_exit(state,move||{
             layout.lock().unwrap_or_else(|e|e.into_inner()).close();
+            brand_update.apply();
             update.apply();
         })
     }
