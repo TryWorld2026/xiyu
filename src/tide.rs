@@ -128,27 +128,7 @@ fn album_accent(tint: [f32; 3]) -> Color32 {
     Color32::from_rgb(channel(tint[0], 0.80), channel(tint[1], 0.92), channel(tint[2], 0.96))
 }
 
-/// 圆角岛的完整闭合轮廓，从顶边中点顺时针绕过右侧、底边和左侧。
-fn rounded_loop(rect: Rect, radius: f32) -> Vec<Pos2> {
-    let r = radius.max(0.0).min(rect.width().min(rect.height()) * 0.5);
-    let mut points = vec![pos2(rect.center().x, rect.top())];
-    let corners = [
-        (pos2(rect.right() - r, rect.top() + r), -PI * 0.5),
-        (pos2(rect.right() - r, rect.bottom() - r), 0.0),
-        (pos2(rect.left() + r, rect.bottom() - r), PI * 0.5),
-        (pos2(rect.left() + r, rect.top() + r), PI),
-    ];
-    for (center, start) in corners {
-        for i in 0..=8 {
-            let angle = start + PI * 0.5 * i as f32 / 8.0;
-            points.push(pos2(center.x + r * angle.cos(), center.y + r * angle.sin()));
-        }
-    }
-    points.push(pos2(rect.center().x, rect.top()));
-    points
-}
-
-/// 按弧长取样的一次性轮廓；只描述屏幕上的几何，不持有任务或播放状态。
+/// 按弧长取样的一次性状态线；只描述屏幕上的几何，不持有任务或播放状态。
 struct Ribbon {
     points: Vec<Pos2>,
     lengths: Vec<f32>,
@@ -247,62 +227,6 @@ fn draw_stroke(painter: &egui::Painter, ribbon: &Ribbon, from: f32, to: f32, col
     painter.add(egui::Shape::mesh(mesh));
 }
 
-/// 沿弧长渐变；宽的淡晕垫在细芯下面，末端不出现一块硬光斑。
-#[allow(clippy::too_many_arguments)]
-fn draw_range(painter: &egui::Painter, ribbon: &Ribbon, from: f32, to: f32, color: Color32, opacity: f32, width: f32, fade: Fade) {
-    if !(to > from) || opacity <= 0.002 || width <= 0.0 { return; }
-    draw_stroke(painter, ribbon, from, to, color, opacity * 0.22, width * 3.8, fade);
-    draw_stroke(painter, ribbon, from, to, color, opacity, width, fade);
-}
-
-fn head_light(painter: &egui::Painter, point: Pos2, color: Color32, opacity: f32, radius: f32) {
-    if opacity <= 0.002 { return; }
-    painter.circle_filled(point, radius * 3.2, rgba(color, opacity * 0.18));
-    painter.circle_filled(point, radius, rgba(color, opacity * 0.96));
-    painter.circle_filled(point, radius * 0.44, rgba(Color32::WHITE, opacity * 0.72));
-}
-
-/// 非确定进度：只让光点沿已知轮廓走，不换算成百分比。
-/// 附着式从一端淡入、从另一端离开；圆角闭合岛环绕。停用动画时停在同一段固定光弧。
-fn draw_running_light(painter: &egui::Painter, ribbon: &Ribbon, time: f32, speed: f32, tail: f32, color: Color32, opacity: f32, motion: bool) {
-    if opacity <= 0.002 { return; }
-    if !motion {
-        let from = 0.5 - tail * 0.5;
-        draw_range(painter, ribbon, from, from + tail, color, opacity * 0.94, 1.7, Fade::SoftEnds);
-        return;
-    }
-    let (head, start) = if ribbon.closed {
-        let head = (time * speed).rem_euclid(1.0);
-        (head, head - tail)
-    } else {
-        let phase = (time * speed).rem_euclid(1.0 + tail);
-        (phase.min(1.0), (phase - tail).max(0.0))
-    };
-    if head <= start + 0.0001 { return; }
-    draw_range(painter, ribbon, start, head, color, opacity * 0.98, 1.65, Fade::Rising);
-    head_light(painter, ribbon.at(head), color, opacity, 1.5);
-}
-
-/// 固定在底边中央的一段光，无呼吸、无移动。返回段中心，供不可见百分比的静态灯标使用。
-fn fixed_segment(painter: &egui::Painter, ribbon: &Ribbon, length: f32, color: Color32, opacity: f32, width: f32) -> Pos2 {
-    let center = 0.5;
-    let from = (center - length * 0.5).max(0.0);
-    let to = (center + length * 0.5).min(1.0);
-    draw_range(painter, ribbon, from, to, color, opacity, width, Fade::SoftEnds);
-    ribbon.at(center)
-}
-
-/// 真进度才画「走过的弧长」。弧长就是比例的线性映射，不另行美化或舍入成整数。
-fn progress_arc(painter: &egui::Painter, ribbon: &Ribbon, ratio: f64, color: Color32, opacity: f32, width: f32) {
-    if !ratio.is_finite() { return; }
-    let ratio = ratio.clamp(0.0, 1.0) as f32;
-    draw_range(painter, ribbon, 0.0, 1.0, color, opacity * 0.14, width * 0.72, Fade::Flat);
-    if ratio > 0.0001 {
-        draw_range(painter, ribbon, 0.0, ratio, color, opacity * 0.96, width, Fade::Rising);
-        head_light(painter, ribbon.at(ratio), color, opacity * 0.88, width * 0.92);
-    }
-}
-
 // 岛内下沿的细线只画实芯与羽化，不再沿岛体外缘描边；状态色都是浅底上的最终色。
 #[allow(clippy::too_many_arguments)]
 fn warm_range(painter: &egui::Painter, ribbon: &Ribbon, from: f32, to: f32, color: Color32, opacity: f32, width: f32, fade: Fade) {
@@ -343,14 +267,15 @@ fn warm_progress(painter: &egui::Painter, ribbon: &Ribbon, ratio: f64, color: Co
     }
 }
 
-/// 奶油岛内的状态提示：只在内侧下沿画一条短细线。
-/// 空闲时完全不画；岛体最外圈没有边框，进度和运行状态也不再绕着轮廓走。
-pub(crate) fn paint_warm_indicator(
+/// 岛内的状态提示：只在内侧下沿画一条短细线，空闲时完全不画。
+/// `light_palette` 为奶油选暖色；旧汐光用冷色与专辑色，保留各自的辨识度。
+fn paint_inset_indicator(
     painter: &egui::Painter,
     rect: Rect,
     time: f32,
     motion: bool,
     look: &Appearance,
+    light_palette: bool,
 ) {
     let Some(signal) = look.signal.as_ref() else { return; };
     let alpha = look.opacity.clamp(0.0, 1.0);
@@ -360,34 +285,53 @@ pub(crate) fn paint_warm_indicator(
     let y = rect.bottom() - (2.25_f32.min(rect.height() * 0.075));
     let points = vec![pos2(rect.left() + inset, y), pos2(rect.right() - inset, y)];
     let Some(ribbon) = Ribbon::new(points, &crate::shape::EdgeMap::TOP, false) else { return; };
+    let width = if light_palette { 1.32 } else { 1.55 };
     match signal {
         Signal::Focus { rest, remaining, total, .. } => {
-            let accent = if *rest { W_REST } else { W_ACCENT };
-            warm_progress(painter, &ribbon, *remaining / total, accent, alpha * 0.9, 1.32);
+            let accent = if light_palette { if *rest { W_REST } else { W_ACCENT } } else if *rest { WARM } else { ICE };
+            warm_progress(painter, &ribbon, *remaining / total, accent, alpha * 0.9, width);
         }
         Signal::Media { elapsed, duration, .. } => match (*elapsed, *duration) {
             (Some(elapsed), Some(duration)) if elapsed.is_finite() && duration.is_finite() && duration > 0.0 => {
-                warm_progress(painter, &ribbon, elapsed / duration, W_ACCENT, alpha * 0.9, 1.32);
+                let accent = if light_palette { W_ACCENT } else { album_accent(look.tint) };
+                warm_progress(painter, &ribbon, elapsed / duration, accent, alpha * 0.9, width);
             }
-            // 没有可信时长就不伪造进度，只留一小段低对比暖线表示音乐仍在。
-            _ => warm_range(painter, &ribbon, 0.24, 0.76, W_ACCENT, alpha * 0.32, 1.25, Fade::SoftEnds),
+            // 没有可信时长就不伪造进度，只留一小段低对比的细线表示音乐仍在。
+            _ => {
+                let accent = if light_palette { W_ACCENT } else { album_accent(look.tint) };
+                warm_range(painter, &ribbon, 0.24, 0.76, accent, alpha * 0.32, width * 0.95, Fade::SoftEnds);
+            }
         },
         Signal::Agent { waiting, submitting, failed, running, .. } => {
+            let failed_color = if light_palette { W_DANGER } else { ROSE };
+            let submitting_color = if light_palette { W_OCHRE } else { AMBER };
+            let running_color = if light_palette { W_ACCENT } else { ICE };
+            let waiting_color = if light_palette { W_ACCENT_DEEP } else { WARM };
             if *failed {
-                warm_range(painter, &ribbon, 0.38, 0.62, W_DANGER, alpha * 0.9, 1.32, Fade::SoftEnds);
-                warm_tip(painter, ribbon.at(0.5), W_DANGER, alpha * 0.78, 1.2);
+                warm_range(painter, &ribbon, 0.38, 0.62, failed_color, alpha * 0.9, width, Fade::SoftEnds);
+                warm_tip(painter, ribbon.at(0.5), failed_color, alpha * 0.78, 1.2);
             } else if *submitting {
-                warm_running(painter, &ribbon, time, 0.82, 0.16, W_OCHRE, alpha * 0.88, motion);
+                warm_running(painter, &ribbon, time, 0.82, 0.16, submitting_color, alpha * 0.88, motion);
             } else if *running {
-                warm_running(painter, &ribbon, time, 0.24, 0.24, W_ACCENT, alpha * 0.9, motion);
+                warm_running(painter, &ribbon, time, 0.24, 0.24, running_color, alpha * 0.9, motion);
             } else if *waiting > 0 {
                 let length = if *waiting > 1 { 0.32 } else { 0.24 };
                 let from = 0.5 - length * 0.5;
-                warm_range(painter, &ribbon, from, from + length, W_ACCENT_DEEP, alpha * 0.9, 1.32, Fade::SoftEnds);
-                warm_tip(painter, ribbon.at(0.5), W_ACCENT_DEEP, alpha * 0.82, 1.25);
+                warm_range(painter, &ribbon, from, from + length, waiting_color, alpha * 0.9, width, Fade::SoftEnds);
+                warm_tip(painter, ribbon.at(0.5), waiting_color, alpha * 0.82, 1.25);
             }
         }
     }
+}
+
+/// 奶油岛的暖色内侧状态线；空闲时没有线，最外圈也没有边框。
+pub(crate) fn paint_warm_indicator(painter: &egui::Painter, rect: Rect, time: f32, motion: bool, look: &Appearance) {
+    paint_inset_indicator(painter, rect, time, motion, look, true);
+}
+
+/// 旧汐光的冷色内侧状态线；仍用专辑色与状态色，但不再绕着岛体描边。
+pub(crate) fn paint_tide_indicator(painter: &egui::Painter, rect: Rect, time: f32, motion: bool, look: &Appearance) {
+    paint_inset_indicator(painter, rect, time, motion, look, false);
 }
 
 /// 画出完整的汐光岛体并返回它的绘制槽位（由 `App::paint_body` 用作主体）。
@@ -398,8 +342,6 @@ pub(crate) fn paint_body(
     notch: Option<(Dock, f32, f32)>,
     feather: f32,
     time: f32,
-    motion: bool,
-    look: &Appearance,
 ) -> egui::layers::ShapeIdx {
     let radius = radius.min(rect.width().min(rect.height()) * 0.5);
     let (dock, flare, flare_h) = notch.unwrap_or((Dock::Top, 0.0, 0.5));
@@ -421,71 +363,7 @@ pub(crate) fn paint_body(
         }
     }
     let fill = painter.add(egui::Shape::mesh(mesh));
-
-    // 一道很轻的边，像玻璃杯沿接住窗口的光；不压过内部内容。
-    let edge = rect.shrink(0.5);
-    if edge.width() > 2.0 && edge.height() > 2.0 {
-        let rim = Color32::from_rgba_unmultiplied(153, 215, 232, 44);
-        if notch.is_none() {
-            painter.rect_stroke(edge, (radius - 0.5).max(0.0), Stroke::new(1.0, rim), egui::StrokeKind::Inside);
-        } else if dock == Dock::Top {
-            painter.add(egui::Shape::line(crate::shape::outline(edge, flare, flare_h, (radius - 0.5).max(0.0)), Stroke::new(1.0, rim)));
-        } else {
-            painter.add(egui::Shape::line(crate::shape::outline_docked(edge, dock, flare, flare_h, (radius - 0.5).max(0.0)), Stroke::new(1.0, rim)));
-        }
-        let inset = 1.1_f32.min(edge.width() * 0.25).min(edge.height() * 0.25);
-        let line_rect = frame.shrink(inset);
-        let line_radius = (radius - inset).max(0.0);
-        let points = if notch.is_none() {
-            rounded_loop(line_rect, line_radius)
-        } else {
-            crate::shape::outline(line_rect, flare, flare_h, line_radius)
-        };
-        if let Some(ribbon) = Ribbon::new(points, &map, notch.is_none()) {
-            paint_contour(painter, &ribbon, time, motion, look);
-        }
-    }
     fill
-}
-
-/// 潮线是状态，不是随机流光：空闲只留静态暗线；真进度决定弧长；
-/// 等用户的事固定在中段，只有确实在运行/提交的任务才使用不定光点。
-fn paint_contour(painter: &egui::Painter, ribbon: &Ribbon, time: f32, motion: bool, look: &Appearance) {
-    draw_range(painter, ribbon, 0.0, 1.0, SOFT, 0.15, 0.95, Fade::Flat);
-    let Some(signal) = look.signal.as_ref() else { return; };
-    let alpha = look.opacity.clamp(0.0, 1.0);
-    if alpha <= 0.002 { return; }
-    match signal {
-        Signal::Focus { rest, remaining, total, .. } => {
-            let accent = if *rest { WARM } else { ICE };
-            progress_arc(painter, ribbon, *remaining / total, accent, alpha, 1.7);
-        }
-        Signal::Media { elapsed, duration, .. } => {
-            let accent = album_accent(look.tint);
-            match (*elapsed, *duration) {
-                (Some(elapsed), Some(duration)) if elapsed.is_finite() && duration.is_finite() && duration > 0.0 => {
-                    progress_arc(painter, ribbon, elapsed / duration, accent, alpha, 1.75);
-                }
-                // 没有可信时长就不画进度；整圈低亮只说明「有封面主色正在播放」。
-                _ => draw_range(painter, ribbon, 0.0, 1.0, accent, alpha * 0.42, 1.3, Fade::Flat),
-            }
-        }
-        Signal::Agent { waiting, submitting, failed, running, .. } => {
-            if *failed {
-                let center = fixed_segment(painter, ribbon, 0.24, ROSE, alpha * 0.94, 1.7);
-                head_light(painter, center, ROSE, alpha * 0.70, 1.25);
-            } else if *submitting {
-                draw_running_light(painter, ribbon, time, 0.82, 0.16, AMBER, alpha * 0.94, motion);
-            } else if *running {
-                draw_running_light(painter, ribbon, time, 0.24, 0.24, ICE, alpha * 0.96, motion);
-            } else if *waiting > 0 {
-                let length = if *waiting > 1 { 0.32 } else { 0.24 };
-                let center = fixed_segment(painter, ribbon, length, WARM, alpha * 0.96, 1.75);
-                // 固定的暖色灯标；不要随时间改变亮度或位置。
-                head_light(painter, center, WARM, alpha * 0.82, 1.3);
-            }
-        }
-    }
 }
 
 fn clock(seconds: f64) -> String {

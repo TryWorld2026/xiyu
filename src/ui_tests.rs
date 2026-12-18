@@ -1768,6 +1768,74 @@ fn glass_pill_rim_stays_on_outline_while_collapsing() {
     }
 }
 
+/// 只在“描边”里找与整个岛体同量级的形状。内部徽标、进度条和文字不在此列。
+fn painted_stroke_bounds(shape:&egui::Shape,out:&mut Vec<Rect>) {
+    match shape {
+        egui::Shape::Rect(r) if !r.stroke.is_empty()=>out.push(r.rect),
+        egui::Shape::Path(p) if !p.stroke.is_empty()&&!p.points.is_empty()=>{
+            let mut bounds=Rect::from_min_max(p.points[0],p.points[0]);
+            for &point in &p.points[1..] {bounds.extend_with(point);}
+            out.push(bounds);
+        }
+        egui::Shape::Vec(shapes)=>for shape in shapes {painted_stroke_bounds(shape,out);},
+        _=>{}
+    }
+}
+
+fn outer_strokes(h:&H,body:Rect)->Vec<Rect> {
+    let mut strokes=Vec::new();
+    for clipped in &h.shapes {painted_stroke_bounds(&clipped.shape,&mut strokes);}
+    strokes.into_iter().filter(|bounds|{
+        bounds.intersects(body)
+            && bounds.width()>=body.width()*0.76
+            && bounds.height()>=body.height()*0.58
+    }).collect()
+}
+
+#[test]
+fn every_skin_and_dock_uses_surface_edges_without_painted_outlines() {
+    use crate::model::{Dock,IslandShape,Skin};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    for skin in Skin::ALL {for shape in IslandShape::ALL {for dock in Dock::ALL {
+        let mut h=H::new();
+        h.app.settings.skin=skin;
+        h.app.settings.island_shape=shape;
+        h.app.settings.dock=dock;
+        h.app.settings.pet=false;
+        for _ in 0..28 {h.frame(vec![egui::Event::PointerGone]);}
+        let body=h.region;
+        assert!(body.width()>20.0&&body.height()>20.0,"{skin:?}/{shape:?}/{dock:?}：岛体应完整渲染，得到 {body:?}");
+        assert!(outer_strokes(&h,body).is_empty(),"{skin:?}/{shape:?}/{dock:?} 的静止外观画出外轮廓：{:?} (岛体 {body:?})",outer_strokes(&h,body));
+        // 状态色只在内侧下沿；有媒体状态时也不能退回整圈描边。
+        h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+        for _ in 0..24 {h.frame(vec![egui::Event::PointerGone]);}
+        let body=h.region;
+        assert!(outer_strokes(&h,body).is_empty(),"{skin:?}/{shape:?}/{dock:?} 的播放状态画出外轮廓：{:?} (岛体 {body:?})",outer_strokes(&h,body));
+    }}}
+}
+
+#[test]
+fn dragging_to_center_shows_axis_but_never_paints_a_locked_outline() {
+    use crate::model::{Dock,IslandShape,Skin};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    for skin in Skin::ALL {for shape in IslandShape::ALL {for dock in Dock::ALL {
+        let mut h=H::new();
+        h.app.settings.skin=skin;
+        h.app.settings.island_shape=shape;
+        h.app.settings.dock=dock;
+        h.app.settings.pet=false;
+        for _ in 0..16 {h.frame(vec![egui::Event::PointerGone]);}
+        let body=h.region;
+        // 锁定后不再存在沿轮廓扫开的光带；中轴细线仍可保留。
+        h.app.center_guide=1.0;
+        h.app.center_lock_a=1.0;
+        h.app.center_locked=true;
+        h.frame(vec![egui::Event::PointerGone]);
+        assert!(h.app.center_guide>0.05,"{skin:?}/{shape:?}/{dock:?}：应覆盖居中标线可见的阶段");
+        assert!(outer_strokes(&h,body).is_empty(),"{skin:?}/{shape:?}/{dock:?} 的居中锁定状态画出外轮廓：{:?} (岛体 {body:?})",outer_strokes(&h,body));
+    }}}
+}
+
 #[test]
 fn oled_shift_waits_for_the_panel_to_finish_closing() {
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
@@ -6933,7 +7001,7 @@ fn lyric_caps_lock_notice_keeps_one_glass_outline(){
             assert_eq!(contours.len(),1,"{skin:?} {shape:?} 倍率 {ppp} 第 {frame} 帧：提示与原岛应共用外轮廓，避免拼接处出现内圈");
             if shape==crate::model::IslandShape::Pill{
                 let rims=output.shapes.iter().filter(|s|matches!(&s.shape,egui::Shape::Rect(r) if r.stroke.width>0.0&&r.rect.width()>50.0&&r.rect.height()>=20.0)).count();
-                assert_eq!(rims,1,"胶囊连接处不能重复绘制玻璃描边");
+                assert_eq!(rims,0,"胶囊只保留表面与内容，不再绘制玻璃外描边");
             }
             raster.update_textures(&output.textures_delta);let primitives=h.ctx.tessellate(output.shapes,ppp);
             if ppp==1.5{if let Some(name)=match frame{45=>Some("before"),90=>Some("on"),135=>Some("off"),359=>Some("after"),_=>None}{if let Some(dest)=std::env::var_os("DAOZAI_CAPS_LOCK_PREVIEW_DIR"){
@@ -9439,8 +9507,8 @@ fn brand_welcome_card_is_shown_once_and_keeps_upstream_attribution(){
     assert!(text_pos(&h,"汐屿已接管旧版配置").is_none(),"同一次运行不重复显示欢迎卡");
     assert!(text_pos(&h,"开始使用").is_none());
     assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("基于岛仔上游（MIT 许可）"))),"关于页保留上游 MIT 署名");
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("不会下载或安装上游更新"))),"关于页说明预览版更新渠道边界");
-    assert!(!h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="检查更新")),"汐屿界面不提供上游检查更新入口");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("汐屿 GitHub 正式发布页")&&t.galley.text().contains("Ed25519"))),"关于页说明自有更新源与签名校验");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="检查更新")),"关于页提供汐屿自己的检查更新按钮");
 }
 
 #[test]
