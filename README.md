@@ -1,102 +1,149 @@
-<p align="center"><img src="assets/xiyu-icon.png" width="112" alt="汐屿图标：深蓝底上的一道青白潮带与暖色光点"></p>
+<p align="center"><img src="assets/xiyu-icon.png" width="108" alt="汐屿图标：深蓝底上的一道青白潮带与暖色光点"></p>
+<h1 align="center">汐屿 <sub>Xiyu</sub></h1>
+<p align="center"><strong>给屏幕，留一点空白。</strong><br>一枚安静、克制的 Windows 桌面灵动岛。<br>专注时陪你计时，听歌时沿边画进度；其余时间退到屏幕顶端，把桌面还给你。</p>
 
-# 汐屿 · Xiyu
+<p align="center">
+<a href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/Xiyu-Setup-v1.0.0-preview.3-x64.exe"><img src="https://img.shields.io/badge/下载-安装程序-2c56f6?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 安装程序"></a>
+<a href="https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/Xiyu-v1.0.0-preview.3-windows-x64.zip"><img src="https://img.shields.io/badge/下载-免安装版-ff745b?style=for-the-badge" alt="下载免安装版"></a>
+<a href="https://xiyu.tryworld.com.cn/"><img src="https://img.shields.io/badge/访问-官方网站-ffe188?style=for-the-badge&labelColor=101b45" alt="访问汐屿官方网站"></a>
+</p>
 
-**此刻有潮汐。** 一款以原创「潮线 / 此刻层」为体验核心的 Windows 桌面灵动岛。
+<p align="center">
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/版本-1.0.0--preview.3-未签名预览-c99262" alt="版本 1.0.0-preview.3，未签名预览"></a>
+<a href="docs/product-blueprint.md"><img src="https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-8c9b95" alt="平台 Windows 10/11 x64"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/许可-MIT-ffc18b" alt="MIT 许可"></a>
+</p>
 
-[![版本](https://img.shields.io/badge/版本-1.0.0--preview.3-未签名预览-c99262)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-8c9b95)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
+![汐屿官网桌面端：钴蓝背景上是奶油色动态岛演绎，配有黄色大标题和下载入口](docs/images/readme/xiyu-site.jpg)
 
-> **v1.0.0-preview.3 未签名预览已发布。** 从这一版起，新安装默认是暖象牙白奶油底、深棕字与克制的暖色潮线；旧汐光留下兼容，设置里的新安装默认只读浅色界面。[本版本发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3)提供安装器、免安装归档与校验值；它没有受信任商业签名，不是正式稳定版。汐屿基于岛仔 Daozai v0.6.77（MIT）演化，保留上游版权、许可与第三方声明。
+<p align="center"><sub>新版官网 <a href="https://xiyu.tryworld.com.cn/">xiyu.tryworld.com.cn</a> · 浏览器里的真实页面，不是概念稿</sub></p>
 
-公开源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。当前版本为 [v1.0.0-preview.3](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3)，可从该页的 [SHA256SUMS.txt](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/SHA256SUMS.txt) 核对安装器与归档；校验值只用于发现传输损坏，不是代码签名或发布者身份认证。上一版 [v1.0.0-preview.2](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2) 仍保留，那一版的新安装默认是旧汐光；更早的 [v0.9.1](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)、[v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0) 作为历史预览保留。
+<p align="center"><img src="docs/images/readme/xiyu-site-motion.gif" width="800" alt="汐屿官网动效实录：首屏渐入，随后依次切换专注、音乐播放、等待确认、静息并回到专注，小岛随状态变色与改变形状"></p>
 
-## 这一刻，不再堆满控件
+<p align="center"><sub>生产页面的动效实录 · 800×500 · 四种状态由真实交互切换</sub></p>
 
-从 preview.3 起，收起后的汐屿是一张贴着屏幕顶部的暖象牙白纸面：深棕字，底缘一条细线。常态只有低对比茶色边，状态到来时才局部上色；没有冷青霓虹、宽光晕或常亮装饰灯。
+> **正在使用预览版，不是正式稳定版。** `v1.0.0-preview.3` 的主程序、安装器与适配器均未做受信任的商业代码签名，Windows SmartScreen 可能提示“未知发布者”。预览版不联网自动升级；[发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3)提供下载与说明。
 
-| 此刻 | 你会看到 | 点击潮线 |
-| --- | --- | --- |
-| 静息 | 暖纸深棕钟点与极淡的茶色细边 | 悬停照常展开 |
-| 专注 | 陶土橙弧线沿外轮廓表达真实剩余；休息时转为橄榄绿 | 打开专注页 |
-| 音乐 | 陶土橙沿外轮廓表达真实播放比例，真实封面保留原色；没有可信进度时不画假进度 | 打开音乐页 |
-| Agent 等待确认 | 轮廓中央固定陶土色短段；提交中为少量赭色流动段，失败为低饱和红段 | 打开对应的原生任务页 |
-| Agent 正在运行 | 陶土橙短段沿轮廓巡游，不伪造百分比 | 有对应原生页时可点击进入 |
+## 一枚岛，四种恰到好处的在场
 
-一次只突出一个主角，优先级为 **等待你决定的 Agent ＞ 专注 ＞ 媒体**。待确认卡只显示真实来源；运行中的 Codex 只显示通用状态，不把任务正文带到收起层。收起态不提供“直接批准”按钮，所有操作仍回到原生页面完成。
+从 preview.3 起，新安装默认是**暖象牙奶油底、深棕字和克制的陶土橙潮线**。收起后，它只是贴着屏幕顶端的一条短岛；状态到来时，才局部上色。一次只突出一个主角：**等待你决定的 Agent ＞ 专注 ＞ 媒体**。
 
-卡片内部不再重复第二条进度线。潮线是唯一的状态笔触，标题深棕，副文茶棕，专注刻度与等待确认的细菱形改中性茶色；媒体没有真实封面时的占位音符仍是陶土橙，Agent 的暂停符、运行点、提醒徽点与专注休息态保留各自的语义色。这套体验现在长在奶油上；原来的深色外观保留为「旧汐光（实验）」，不是新安装默认，也不在推广材料里主推。已有的 `skin=tide` 设置仍可读并继续使用原来的此刻层。
+| 此刻 | 岛屿会做什么 |
+| --- | --- |
+| **静息** | 只留低对比茶色边、时间日期与天气。不闪、不催、不占视线。 |
+| **专注** | 陶土橙实弧沿外轮廓走，显示真实剩余；可选 1、25、45 分钟，暂停后继续，休息时转为橄榄绿。 |
+| **听歌** | 真实封面保留原色，播放进度贴着小岛外缘走。没有可信的时长或进度时，不画假百分比。 |
+| **Agent 等待确认** | 只有真的需要你决定，中央才亮起菱形并标出真实来源。它不替你做主：收起层不提供“直接批准”，操作回到原生页面。运行中只显示通用状态，不把任务正文带出来。 |
 
-## v1.0.0-preview.3：奶油接管此刻层（未签名预览）
+它不想把所有功能同时摊在桌面上。展开时，悬停或点击小岛进入对应页面；移开后收起。原来的深色外观保留为「旧汐光（实验）」作兼容，不是新安装默认。
 
-这一版已作为 [GitHub 预发布](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3) 提供未签名安装器与免安装归档。以下是本版实际构建、运行与回归的记录；受信任的商业代码签名、高 DPI／多屏与全场景认证仍不在本版范围内。
+## 现在就可以试
 
-- **默认与兼容**：新安装为 `skin=cream`，奶油成为皮肤列表第一项，旧汐光退到末尾并改名「旧汐光（实验）」；显式保存的 `skin=tide` 仍走原来的深色此刻层。设置页独立于岛体皮肤，新安装默认 `settings_theme=light`，避免暖纸岛旁边弹出默认深色设置；显式保存的跟随系统、深色或浅色偏好保持，可继续手动选择。玻璃透镜连续启动失败时回退奶油，首次欢迎卡与设置说明同步改为奶油主视觉。
-- **克制地表达此刻**：暖象牙白纸面、深棕字与陶土／赭／橄榄／低饱和红状态色；潮线是实芯细笔触，不使用旧汐光的宽光晕。初版软件光栅暴露卡片内第二条进度线和状态色图标抢戏后，移除了内层进度条，让真实进度只走外轮廓；专注刻度改中性茶线，等待确认菱形改细茶色描边，媒体占位音符与关键状态标记仍保留语义色，静息基线更淡。`DAOZAI_TIDE_PREVIEW_DIR` 导出的四场景图仅是软件光栅辅助检查，不是桌面证据。
-- **最终工作树验证**：全量 `lib` 回归以单线程运行，避免多个 Win32 测试同时创建合成窗口相互干扰：**1,792 通过、0 失败、154 忽略**（400.03 秒）。旧配色断言改为核对奶油配色映射后的实际颜色，主题测试确认新默认 `skin=cream`、`settings_theme=light`，并保留显式跟随系统／深色／浅色的读写覆盖。定向 `tide_moment` 为 7 通过、1 项渲染预览忽略；更广的 `skin` 过滤为 24 通过、0 失败、3 忽略。本机默认并行跑全量时曾观察到窗口测试互扰，因此不把那次失败算作产品通过或功能缺陷。
-- **最终未签名产物**：release 重建退出 0（10 分 44 秒），`scripts/package.ps1 -SkipBuild -Unsigned` 官方打包退出 0。主程序 `xiyu.exe` **30,663,680 字节**，SHA-256 `b47d6cd189210dc91fdbfa53a92ec171ed7b797af93cb0e9248c69703ade28e0`；适配器 **806,912 字节**，SHA-256 `423341a6c7efba08bec886b3b2c6e7e2b7566d33f0971b5ba83ee3f06e45c031`。两者 `FileVersion`／`ProductVersion` 均为 `1.0.0-preview.3`，运行库检查通过、`NotSigned`。安装器 `Xiyu-Setup-v1.0.0-preview.3-x64.exe` **12,616,244 字节**，SHA-256 `123ce5abef59436b13eedfb799ff388dc74a350a56dfd8874cf0f04b24aa4f63`；免安装归档 `Xiyu-v1.0.0-preview.3-windows-x64.zip` **16,381,349 字节**，SHA-256 `458d8f9caa9098d6d202d967f010d07926022c67260f82be1b545821c774e880`。`SHA256SUMS.txt`（208 字节，SHA-256 `1e23aee5ce7f546d74228d3ae2a5af31c4b6584b004e1f3eb7f056a5ea3b7fd4`）两条摘要与发布附件一致；最终归档解出的五个成员中，两个可执行文件的摘要与上列构建产物一致。
-- **隔离实跑与真实交互**：以最终免安装程序、全新隔离数据首启，标记为 `1.0.0-preview.3 / fresh`，在 `settings.txt` 尚不存在时自身窗口已是奶油短岛；随后隔离设置保存 `skin=cream`、`settings_theme=light`，再次启动保持奶油，设置窗实际为浅色界面。用真实指针悬停展开、从音乐页点到专注页并点击开始，倒计时由 24:59 递减，移出后成为带陶土橙剩余弧的奶油长岛。证据由 `PrintWindow` 只抓取应用自身窗口，不采集桌面下方的其他窗口；保存在忽略目录 `outputs/tide-v100-final-lab/`（例如 `fresh-cream.png`、`settings-default-light.png`、`interactive-focus-running-expanded.png`、`interactive-focus-running-collapsed.png`），不在仓库跟踪范围内。本轮没有把真实音乐播放、Agent 运行或通知当作已端到端验收；它们的状态与绘制由组件测试覆盖。
-- **升级、卸载与数据**：在这台机器用公开的 preview.2 安装器先安装到独立测试目录，再用最终 preview.3 安装器覆盖升级。实际程序摘要更新为最终 `b47d6cd1…`，版本登记与卸载项更新为 preview.3；仅含 `skin=cream` 的旧设置、用户文件及饮水数据在升级前后摘要相同，旧设置缺少主题键时默认浅色生效。随后静默卸载，程序、卸载登记与测试创建的快捷方式移除，保留的数据文件摘要不变。所有测试实例最终已卸载，不把隔离安装测试说成用户日常安装目录的实机迁移认证。
-- **最终奶油程序的有限静息采样**：最终免安装二进制在全新隔离数据中静置，每 5 秒记录一次；180 个样本覆盖 897.931 秒（约 15 分钟），全部进程响应。排除启动后最初 30 秒，174 个样本的平均 CPU 为单逻辑核的 **2.965%**（按进程 CPU 时间增量／墙钟增量），工作集均值 129.71 MiB、范围 126.07–141.87 MiB，私有内存均值 63.99 MiB、范围 62.23–65.74 MiB，句柄均值 571.3、线程均值 29.7。应用资源日志 32 条均无 abnormal、超时、拒绝数据或控制丢弃。前段（30–326 秒）与后段（602–898 秒）相比，CPU 均值 3.03%→3.279%，私有内存均值 63.25→64.75 MiB，工作集后段上抬并达到 141.87 MiB 高位；这段窗口不足以判定内存稳定或无泄漏，不做长时认证。样本留在本地忽略目录 `outputs/tide-v100-final-idle.csv`。
-- **边界**：浅色设置页仍是通用浅色界面，不是整套暖纸重绘；天气、专注等原生页保留原有功能图标色，本轮迁移的是默认外观与此刻层。没有受信任商业签名，也没有多活动屏、高 DPI、独占全屏游戏、锁屏或休眠唤醒的现场验收；已有旧汐光长时数据不冒充奶油结果。
+**Windows 10 / 11 x64**，免费开源（MIT）。
 
-## v1.0.0-preview.2：分发硬化（未签名）
+| 下载 | 适合 | 大小 | 当前 SHA-256 |
+| --- | --- | --- | --- |
+| **[安装程序](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/Xiyu-Setup-v1.0.0-preview.3-x64.exe)** | 想要桌面／开始菜单入口与卸载项 | 12,933,120 字节（约 12.9 MB） | `5ab2074d72f9d20545707db334b9d28b03cbb9a54f2b805bd9d4caddd41854fe` |
+| **[免安装版](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/Xiyu-v1.0.0-preview.3-windows-x64.zip)** | 解压后直接运行 `xiyu.exe`，不写安装登记 | 16,381,349 字节（约 16.4 MB） | `458d8f9caa9098d6d202d967f010d07926022c67260f82be1b545821c774e880` |
 
-- **安装前先说清楚**：运行中的汐屿或旧版岛仔会在安装选项或卸载确认之前被识别，可先退出再重试，取消不会替换或删除现有文件；完成页说明这是未签名内测预览、不会自动更新。真实 NSIS 回归 14 项通过。
-- **诊断包少收敏感明细**：默认「收集诊断」不再收 `lyrics.log`、`lyrics.previous.log`、`music-gaps.log`、`music-gaps.previous.log`；其余白名单日志仍可能带本机路径、窗口内容或媒体状态，分享前请先检查。Rust 诊断测试 3 项与最终主程序的集成回归均通过。
-- **版本与产物不再混淆**：Cargo、主程序与适配器版本为 `1.0.0-preview.2`，安装器显示同一后缀且内部数值版本为 `1.0.0.0`；新安装器与归档文件名带预览后缀。主程序 SHA-256 `06b67a19e373bff32ae3e1e4e0439e5db085a2f255ebea876d244555fbfbe71a`，最终归档隔离首启写出的品牌标记为 `version=1.0.0-preview.2`。完整校验和、验证范围与限制见[本版独立说明](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2)。
+两者都在 [GitHub 预发布](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3)；完整摘要也见 [SHA256SUMS.txt](https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)。校验值用于发现下载损坏，不是代码签名，也不能证明发布者身份。
 
-## v0.9.1：把真实桌面结果说清楚
+```powershell
+# 下载后自行复算
+Get-FileHash .\Xiyu-Setup-v1.0.0-preview.3-x64.exe -Algorithm SHA256
+```
 
-- **几何与全屏实测**：当前交互桌面的真实 Win32 窗口通过 10/10 几何用例（四向停靠、notch/pill、偏移、放大与极简）及 2/2 桌面全屏覆盖用例（开启避让时窗口区域由复杂区域变为空区域，再恢复；关闭时保持区域）。不把单个 1920×1080、96 DPI 会话外推为多屏认证。
-- **九皮肤各有一次 26 秒快照**：六款静态／釉面皮肤约 2.22%–3.25% 单核算力；星雨 7.09%、深海 8.59%、玻璃透镜 9.26%。玻璃透镜该次工作集 185.4 MiB、私有 211.1 MiB，高于其他皮肤的约 100–107 MiB；短测不能判定泄漏，也不建议把它当作轻量默认。默认仍为汐光。
-- **修复可复现的工具链问题**：校正休眠更新脚本的 Xiyu 命名，更新 helper 隔离回归 10 项、原生安装器回归 11 项通过；`package.ps1` 默认要求签名，只允许显式 `-Unsigned` 构建未签名预览。未复现的主程序旧失败没有写成“已根治”。
+<p align="center"><img src="docs/images/readme/xiyu-installer-welcome.png" width="760" alt="汐屿 preview.3 安装器欢迎页：钴蓝背景、奶油色卡片与珊瑚橙主按钮"></p>
 
-## v0.9.0：日用稳定版
+<p align="center"><sub>新版安装器欢迎页。钴蓝、奶油、珊瑚橙属于同一个产品；创建目录、安装进度与卸载仍由内嵌的原 NSIS 引擎完成。</sub></p>
 
-- **全量测试回到全绿**：默认特性 `cargo test --lib` 为 1792 passed / 0 failed / 154 ignored（614.57 秒），修正的是三条失效的语义色测试期望，不改产品行为。
-- **真实进程的有限静息观察**：隔离数据目录的真实 Windows 进程，在指针未进入岛的 90 秒窗口均值 3.7% 单核算力、私有约 53–55 MiB 稳定。采样约 660 秒时因桌面设置切换正常重启而结束，不是 15 分钟无干扰功耗认证。
-- **不能外推**：这只是日用稳定性的质量收口；没有正式签名安装器，也未声称多屏／高 DPI／全屏与全场景功耗已验收。详见 CHANGELOG 与蓝图 §12。
+### 第一次见面，很简单
 
-## v0.8.0：从内到外叫汐屿
+1. **安装版**：运行 `Xiyu-Setup-v1.0.0-preview.3-x64.exe`。预览包未签名，请只从[本仓库发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3)获取并核对摘要。新版欢迎页可折叠安装位置；它覆盖了旧版安装器的界面，安装引擎、程序和免安装归档没有因此更换版本。已有安装可用同一预览版覆盖升级。
+2. **免安装版**：解压整个归档，保留目录结构，双击 `xiyu.exe`。静态 C runtime，不需要另装 Visual C++ 运行库。
+3. 应用默认使用 `%APPDATA%\Daozai`，保留它是为了兼容旧数据。想隔离试用，可先为进程设置 `DAOZAI_DATA_DIR` 指向另一目录。
+4. 安装版从设置或 Windows 应用列表卸载；卸载会移除程序、快捷方式与启动登记，保留你的数据。新安装默认不启用吉祥物与额度环，已有选择不会被强制改回默认；天气、专注等原生功能页仍保留原有功能图标色。
 
-- **自有图标与程序名**：新的深蓝潮带图标用于可执行文件、窗口、托盘、设置页与首次欢迎卡；主程序为 `xiyu.exe`，版本资源为 `0.8.0`。
-- **统一的运行界面**：窗口标题、托盘菜单与提示、设置 / 关于页、通知、错误报告和诊断入口中的产品名统一为「汐屿」。运行界面不再显示上游作者收款入口，但保留 MIT 署名与上游许可文本。
-- **首次见面与旧配置接管**：旧版 `%APPDATA%\Daozai` 用户无需重装配置；升级前先把原设置备份到数据目录的 `brand-migration`，已有皮肤、页面、凭据引用与数据保留。新安装显示一次欢迎卡，开始使用后本次运行不再打扰；备份写入失败时不改写原设置，下次启动重试。
-- **安全边界**：保留 `DAOZAI_DATA_DIR`、旧数据目录、内部适配器名称和登录启动值以兼容已有安装。汐屿关闭上游更新通道，不会把上游更新装进自有品牌。
-- **配套脚本**：安装、卸载、更新与打包脚本同步改用汐屿名称；安装器识别旧版岛仔的互斥量与自启动项，避免两个进程争用同一启动值。
+<p align="center"><img src="docs/images/readme/xiyu-app-focus.png" width="454" alt="真实程序捕获：专注运行时，奶油色展开岛上显示24:59、陶土橙圆环和原生控制按钮"></p>
 
-## 免安装运行
+<p align="center"><sub>真实程序窗口捕获：专注计时进行中。它是桌面应用，不是上面官网里的网页交互演绎。</sub></p>
 
-Windows 10 / 11 x64。发布归档中的程序为静态 CRT 构建，不要求另装 Visual C++ 运行库。
+## 官网、安装器与产品，现在用同一种语言
 
-1. 解压整个免安装归档，保留目录结构。
-2. 双击 `xiyu.exe`。默认使用 `%APPDATA%\Daozai`；若只想隔离试用，可先为本进程设置 `DAOZAI_DATA_DIR` 指定另一数据目录。升级前会把旧设置备份到该目录的 `brand-migration`。
-3. 若希望由安装器登记桌面／开始菜单快捷方式、自启动与卸载，请下载同一版本的 `Xiyu-Setup`。预览安装器只从本机选择的文件安装，不联网自动升级。
+产品能力没有停在旧版说明里。这一轮发布收口做了三件用户看得见的事：
 
-从 preview.3 起，新安装默认从 **奶油** 开始，只读界面默认浅色；旧设置中显式选择的汐光、其他皮肤和设置主题不会被强制改回默认。悬停顶部小岛展开；点击收起的潮线进入当前主角的原生页面；移出后收起。新安装默认不开吉祥物与额度环，已有配置保持。可在设置中更换皮肤、页面与组件。
+- **官网重做上线。** [xiyu.tryworld.com.cn](https://xiyu.tryworld.com.cn/) 以“给屏幕，留一点空白”为核心，用钴蓝、奶油、黄油黄与珊瑚橙的编辑式版面讲清楚四种在场。字体、样式与脚本均自托管；源码不包含站内分析 SDK 或 Cookie，线上托管方 Cloudflare 会注入平台自己的 Web Analytics 探针。画面里的四个状态是可操作的网页演绎，真正截图另外标明。滚动编排、岛屿形变与状态动效都尊重 `prefers-reduced-motion`。
+- **安装器换了门面。** 新安装器用同一套钴蓝与奶油色，把“欢迎 → 安装进度 → 完成”组织成一个安静的单窗口，支持键盘操作并尊重 Windows 的减少动画设置。已完成真实安装、卸载、旧版覆盖升级与数据保留验证。
+- **仓库首页说人话。** 现在这个 README 先告诉你产品是什么、能看到什么、从哪里开始；历史构建记录留在 [CHANGELOG](CHANGELOG.md) 和[产品蓝图](docs/product-blueprint.md)，不删旧事实，也不让旧哈希冒充当前附件。
 
-> v1.0.0-preview.3 的 setup、主程序与适配器均未做受信任商业代码签名，Windows SmartScreen 可能提示未知发布者。归档中的诊断工具 `daozai-codex-adapter.exe` 是保留旧内部名称的兼容组件，不是第二个产品入口。免安装归档没有启动脚本；如需自定义数据目录，可用资源管理器或终端设置环境变量后启动 `xiyu.exe`。
+## 从源码开始
 
-## 从源码构建
+### 产品本体（Rust）
 
-需要 Rust 工具链（stable，MSVC x64）、Windows SDK 的 `rc.exe` 与 WebView2 运行环境。
+需要 Rust stable（MSVC x64）、Windows SDK 的 `rc.exe` 与 WebView2 运行时。
 
 ```powershell
 cargo build --locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter
 ```
 
-产物位于 Cargo 的 `release` 目录。若只需要核心界面，可仅启用 `--features sdk-js`。图标可从 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
+产物在 `target\release`。只需核心界面可仅启用 `--features sdk-js`。品牌图标由 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
 
-NSIS 3.13 与签名路径见 [发布签名说明](docs/release-signing.md)。`scripts/package.ps1` 默认要求受信任证书，并按 `xiyu.exe` → 适配器 → setup 的顺序签名和校验；`-Unsigned` 只用于生成明确标注的本地或预发布预览。发布脚本同时执行静态运行时检查、PE 版本核对、两编码私钥路径扫描与 SHA-256 生成。`scripts/get-nsis.ps1` 只下载固定校验和的工具，不参与应用内更新。
+正式打包默认要求受信任证书并依次签名，流程见[发布签名说明](docs/release-signing.md)。`scripts/package.ps1 -Unsigned` 只用于生成明确标注的未签名预览；`scripts/get-nsis.ps1` 只下载经过固定校验的工具。本仓库没有证书、私钥或签名构建物。
 
-## 已验证与仍未完成
+### 官网（Vite，原生 HTML / CSS / JavaScript）
 
-本预览已有自动化证据：此刻层仲裁、真实媒体 / 专注 / Codex 状态接入、点击到原生页、配色线程隔离、玻璃透镜启动护栏、首次迁移与品牌文案单测；最终工作树全量 `lib` 为 1,792 通过／0 失败／154 忽略。v0.9.1 保留真实 Win32 窗口的几何、普通桌面全屏覆盖与九皮肤资源快照；preview.2 增加安装器运行中冲突回归、诊断包隐私回归与最终归档隔离首启。preview.3 的实际窗口与交互证据只证明记录到的奶油默认、浅色设置、专注计时与安装升级卸载场景；其它场景仍由组件测试与既有历史证据支持。详细数字、边界与校验和见蓝图 §17、[变更记录](CHANGELOG.md)与发布页，不把离线软件光栅预览当作实机截图。
+需要 Node.js 与 npm。站点源码在 [`site/`](site/README.md)，运行时不依赖前端框架、追踪脚本或第三方 CDN。
 
-仍未完成：多来源长时间循环的完整仲裁矩阵；多活动显示、高 DPI、独占全屏游戏、锁屏与休眠唤醒的现场验收；全皮肤长时资源与整机功耗认证；受信任的商业代码签名与公开时间戳。沿用的部分上游详细文档、示例图片和兼容标识仍可能保留旧名，不应把它们当作汐屿自有品牌素材。
+```powershell
+cd site
+npm ci
+npm run dev          # 本地开发，默认 127.0.0.1:5173
+npm run build        # 输出 site/dist
+npm run preview      # 预览构建，127.0.0.1:4174
+```
+
+页面字体是自托管的子集，许可文本随 `site/public/fonts/` 保留。`site/src/idle-data.js` 是从最终产品静息实测导出的 173 个稳态区间，图表不对数据平滑或补点；页面中的数字重点、动效与内容不替代原始验证记录。
+
+### 安装器界面（WPF，保留已验证的 NSIS 引擎）
+
+[`installer/shell/`](installer/shell/README.md) 只负责外观、安装位置选择与调用内嵌引擎。它需要 Windows .NET Framework 4.x（自带 `csc.exe` 与 WPF）。
+
+```powershell
+# 只验证界面：可复用已构建的引擎，无需产品二进制
+.\installer\shell\build.ps1 -EnginePath <已有 installer-engine.exe>
+
+# 完整新构建：setup.nsi 需要内嵌一个已构建产品；NSIS 3.13 路径也可由 MAKENSIS 提供
+.\installer\shell\build.ps1 -AppExe .\target\release\xiyu.exe -MakeNSIS <makensis.exe>
+```
+
+默认输出到被忽略的 `target\installer-shell\Xiyu-Setup-lab.exe`。未指定编译器时，脚本从 `MAKENSIS` 环境变量、`PATH` 或标准安装目录查找 NSIS；只有缺少可用引擎时，完整新构建才需要 `-AppExe` 与编译器。界面支持 `--still` 用于静态截图，普通启动保留轻量动效；最终附件仍在 `v1.0.0-preview.3` 标签名下，未另外发布新的版本号。
+
+## 已验证的部分，与还没有越过的边界
+
+| 范围 | 实际证据 |
+| --- | --- |
+| **产品回归** | 最终工作树单线程全量 `lib` 回归：**1,792 通过、0 失败、154 忽略**。并行运行曾因合成窗口测试互扰；结论只采用隔离后的复跑。 |
+| **真实桌面** | 最终免安装程序的奶油默认、浅色设置、悬停展开、进入专注页、真实倒计时 24:59 → 24:56 → 24:54 与收起后的陶土橙剩余弧；`PrintWindow` 只抓应用自身窗口。 |
+| **安装与数据** | 早期 NSIS 安装器完成隔离安装、覆盖升级、卸载与数据保留；原版 preview.2 → preview.3 升级已验证。新 WPF 界面另行做了真实安装、卸载与替换前版时的数据保留测试。 |
+| **新版安装器界面** | 912×640 单窗口在 150% DPI 真实桌面上验证：键盘进入与激活、“更改…”位置选择、实时进度、安装完成后的文件/快捷方式/卸载项、卸载与用户数据保留、还原旧预览包。 |
+| **有限资源观察** | 最终 preview.3 二进制在一台机器、全新隔离数据静置约 15 分钟、180 个样本全部响应；排除前 30 秒后 173 个稳态区间平均 **2.965% 单逻辑核**。这是短时单机观察，不是所有机器的性能承诺，也不是内存无泄漏认证。 |
+| **官网** | 真实 Edge 桌面、平板、手机与 320 px 小屏实跑；四态键盘操作、实时时钟、专注与演示播放、动效减少模式、无脚本内容可见性、对比度与公网资源校验。 |
+
+仍缺的：受信任的商业代码签名与公开时间戳；多活动显示器、高 DPI、独占全屏游戏、锁屏与休眠唤醒的全面现场矩阵；真实音乐、Agent 与通知的全链路实机矩阵；全皮肤长时资源与整机功耗认证。组件测试和软件光栅预览各有适用范围，不把前者说成所有场景已现场验收，也不把后者当桌面截图。完整数字、证书边界及历史记录见[产品蓝图](docs/product-blueprint.md)、[更新记录](CHANGELOG.md) 与各预览版发布说明。
+
+## 仓库地图
+
+| 路径 | 内容 |
+| --- | --- |
+| `src/` | Rust 产品核心、此刻层、原生功能页与适配器 |
+| `site/` | 新版官网源码、静态资源与字体，自托管构建 |
+| `installer/` | NSIS 安装脚本与 `shell/` WPF 界面壳 |
+| `scripts/` | 构建、打包、校验、生成品牌资产与诊断工具 |
+| `docs/` | 产品蓝图、安装／使用／隐私说明、发布签名及历史记录 |
+| `tests/` | 安装器、诊断包与真实进程回归脚本 |
+
+开发前读 [CONTRIBUTING](CONTRIBUTING.md)；安全报告渠道见 [SECURITY](SECURITY.md)；日常使用、隐私与诊断包边界见[使用说明](docs/USAGE.md) 和 [PRIVACY](docs/PRIVACY.md)。
 
 ## 上游、许可与致谢
 
-- 上游：[岛仔 Daozai](https://github.com/Renly1994/xiaotang-daozai)，Copyright © 2026 小唐的Token and Daozai contributors，MIT License。
-- 汐屿保留上游 `LICENSE` 与 `THIRD_PARTY_NOTICES.txt`，并在此基础上增加自有品牌资产与实现。第三方图标、服务标识及依赖仍归各自权利人所有。
-- 产品取舍与已完成边界见[产品蓝图](docs/product-blueprint.md)，变更见 [CHANGELOG](CHANGELOG.md)。参与开发、报告问题或报告安全问题请先读 [CONTRIBUTING](CONTRIBUTING.md) 与 [SECURITY](SECURITY.md)。
+汐屿基于 [岛仔 Daozai](https://github.com/Renly1994/xiaotang-daozai) v0.6.77（Copyright © 2026 小唐的Token and Daozai contributors，MIT）演化，保留上游 `LICENSE`、`THIRD_PARTY_NOTICES.txt`、MIT 署名及 `DAOZAI_*` 等兼容接口。上游详细文档或示例中仍可能保留旧品牌名，那些不是汐屿自有素材。新增网站、安装器与品牌资产采用同一 MIT 许可；第三方图标、字体、服务标识及依赖归各自权利人所有。
