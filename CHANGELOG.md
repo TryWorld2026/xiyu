@@ -1,5 +1,20 @@
 # 更新记录
 
+## v1.0.0-preview.2 · 分发硬化（未签名，2026-12-18）
+
+软件版本为 `1.0.0-preview.2`，发布标签同名。它取代 `v1.0.0-preview.1`，仍是一份**未签名安装工程预览**，不是带受信任商业签名的正式投放版。主程序、适配器与安装器的 Authenticode 状态均为 `NotSigned`。
+
+- **版本身份与产物命名**：`Cargo.toml`、`Cargo.lock`、主程序及适配器 PE 的 FileVersion／ProductVersion 统一为 `1.0.0-preview.2`。NSIS 的数值资源版本 `VIProductVersion` 使用独立的四位整数 `1.0.0.0`，界面、卸载登记与文件名字符串保留预览后缀。`scripts/package.ps1` 校验预览版本并传给安装器，生成 `Xiyu-Setup-v1.0.0-preview.2-x64.exe`、`Xiyu-v1.0.0-preview.2-windows-x64.zip`，不再与上一预览同名。
+- **安装器运行中实例处理**：安装器在显示选项前检查当前及旧版单实例互斥量；卸载器在显示卸载确认前做同样检查。检测到汐屿或旧岛仔运行时提示从通知区域退出后「重试」，或「取消」结束本次操作；取消不改写程序、登记或快捷方式，重试会重新检查。完成页与安装页明确标注未签名内测预览、不会自动更新。真实 NSIS 原生静默／交互回归 14 项通过（`outputs/tide-v100-native-installer-preview2.log`），包括取消不写入、退出后重试、带空格安装目录、覆盖升级、旧单实例拒绝覆盖、自启动切换及卸载保留数据。
+- **诊断包隐私边界**：默认「收集诊断」白名单移除 `lyrics.log`、`lyrics.previous.log`、`music-gaps.log`、`music-gaps.previous.log`，这些本地原始日志可能包含歌名、歌手或本机媒体标识，留供用户自行排查；原始日志不会被自动删除或上传。其余允许项继续收集并按已知用户目录脱敏，仍可能包含本机路径、窗口内容、其他媒体识别明细、事件元数据或运行状态，因此文档不承诺“诊断包绝不含歌名”。诊断完成提示文案、`docs/PRIVACY.md` 与 `docs/USAGE.md` 同步校正；默认诊断包不包含聊天正文、输入内容、凭据文件或未列入白名单的日志。Rust 诊断测试 3 项通过（`outputs/tide-v100-diagnostics-unit.log`）；用打包后的真实主程序执行 `tests/diagnostics_archive.ps1` 通过（`outputs/tide-v100-diagnostics-integration-p2.log`），确认四类明细日志与私有哨兵不入包、资源 JSON 中本机用户目录被替换、当前及轮转慢帧日志仍正常随包。
+- **用户说明校正**：README 顶部改按预览版本与下载入口组织，立即运行说明改用真实免安装归档内的 `xiyu.exe`，删除依赖并不存在于 v1 归档的 `launch-preview.cmd` 的旧步骤；明确默认数据目录、隔离试用方法、安装器手动升级、取消不替换及归档中的内部命名适配器。USAGE 补充运行前提示与共享文件夹安装位置说明，PRIVACY 校正品牌、诊断白名单、更新通道与感谢墙行为；历史 v0.8.0／v0.9.0／v0.9.1 记录保留。
+- **清洁构建与官方打包**：静态 CRT、Rust 与 MSVC 路径裁剪的 `--locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter` 构建退出 0（26 分 36 秒，`outputs/tide-v100-preview2-release.log`）。主程序 `xiyu.exe` **30,648,832 字节**，SHA-256 `06b67a19e373bff32ae3e1e4e0439e5db085a2f255ebea876d244555fbfbe71a`；适配器 **806,912 字节**，SHA-256 `650771bad8747dd120a46f6476f7f7f102e1e0153f9222916e96859c11f10c66`。两者经 `check-runtime.ps1` 通过且不含外部 C/C++ 运行库依赖。官方 `package.ps1 -SkipBuild -Unsigned` 退出 0（`outputs/tide-v100-preview2-package-unsigned.log`）：
+  - `Xiyu-Setup-v1.0.0-preview.2-x64.exe`：**12,612,353 字节**，SHA-256 `13ea0de886dbdb7b4dfcd58cc014f3d9488f9aa14ee535781d40af3f9fcf71d9`，PE FileVersion `1.0.0-preview.2`、描述「汐屿安装程序」，`NotSigned`。
+  - `Xiyu-v1.0.0-preview.2-windows-x64.zip`：**16,361,654 字节**，SHA-256 `f12adc621760f73390efdde97d2b9abf030c245cef35ee6e1763f03551beb68c`；归档五个成员为主程序、适配器、`LICENSE`、`THIRD_PARTY_NOTICES.txt` 与 `收集汐屿诊断.cmd`，不含旧启动脚本。
+  - `SHA256SUMS.txt` 的两条摘要与官方产物逐一复算一致；从官方归档目录解压出的主程序与适配器签名状态均 `NotSigned`。
+- **最终包隔离冒烟**：直接启动官方归档暂存目录内的最终 `xiyu.exe`，`DAOZAI_DATA_DIR` 指向全新的隔离数据目录；7 秒后 PID 5992 存活且 Responding，主窗口标题「汐屿」，工作集约 132.2 MiB、29 线程；首次品牌标记记录 `version=1.0.0-preview.2`、`origin=fresh`。仅结束此次冒烟进程。
+- **仍未完成**：没有受信任的商业代码签名证书、公开可信时间戳或 SmartScreen 信誉；没有多活动显示／高 DPI／独占全屏游戏／睡眠唤醒／全皮肤长时认证。preview.2 是分发、隐私与版本身份的修正预览，应用内上游更新仍关闭，不称作已签名正式 v1.0。
+
 ## v1.0.0 · 安装工程预览（未签名，2026-12-18）
 
 软件版本为 `1.0.0`，发布标签为 `v1.0.0-preview.1`。这是一份可运行、可安装、可卸载的**未签名发布候选**，不是带受信任商业签名的正式投放版。安装器、主程序和适配器都没有 Authenticode 签名；未把任何自签名证书或测试签名当作正式签名。

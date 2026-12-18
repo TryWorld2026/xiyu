@@ -68,10 +68,8 @@ mod archive {
         "wechat-tray.log",
         "calendar.log",
         "calendar.previous.log",
-        "lyrics.log",
-        "lyrics.previous.log",
-        "music-gaps.log",
-        "music-gaps.previous.log",
+        // 歌词匹配与媒体缺口日志会记录歌名、歌手、窗口内容或本机媒体标识。
+        // 它们只供用户在本机排查，不进入默认诊断包；新增日志前先检查隐私边界。
         "frames.log",
         "frames.previous.log",
         "auto-restart.log",
@@ -296,7 +294,7 @@ mod archive {
 
     fn reveal(path: &Path) {
         let message = format!(
-            "诊断包已保存到：\n{}\n\n诊断包包含汐屿日志和系统状态。音乐日志可能包含歌名和歌手，请自行决定是否分享。\n\n点击确定后查看诊断包。",
+            "诊断包已保存到：\n{}\n\n诊断包包含运行状态与系统信息，已跳过可能包含歌名、歌手或媒体识别明细的日志，也不收集聊天正文、输入内容或凭据。原始运行日志仍留在本机；分享前请自行检查内容。\n\n点击确定后查看诊断包。",
             path.display()
         );
         let message_wide = wide(OsStr::new(&message));
@@ -343,7 +341,18 @@ mod archive {
             fs::write(diag.join("frames.log"), raw_path).unwrap();
             fs::write(diag.join("frames.previous.log"), "previous").unwrap();
             fs::write(diag.join("updates.log"), "更新准备失败").unwrap();
-            fs::write(diag.join("music-gaps.log"), "missing album").unwrap();
+            for name in [
+                "lyrics.log",
+                "lyrics.previous.log",
+                "music-gaps.log",
+                "music-gaps.previous.log",
+            ] {
+                fs::write(
+                    diag.join(name),
+                    "PRIVATE-TITLE-SENTINEL / PRIVATE-ARTIST-SENTINEL",
+                )
+                .unwrap();
+            }
             fs::write(diag.join("credentials.json"), "synthetic-oauth-token").unwrap();
             fs::write(root.join("settings.txt"), "dock=left\nlyrics_enabled=1\nnotifications=some-secret\nemail=private@example.test\nvisible_pages=111111111011\npage_order=10,0,1,2,3,4,5,6,7,8,9,11\npage_order=12\nvisible_pages=1111111111111").unwrap();
 
@@ -375,7 +384,8 @@ mod archive {
                 assert_eq!(text("frames.log"), r"%USERPROFILE%\Player\player.exe");
                 assert_eq!(text("frames.previous.log"), "previous");
                 assert_eq!(text("updates.log"), "更新准备失败");
-                assert_eq!(text("music-gaps.log"), "missing album");
+                assert!(!text("environment.json").contains("PRIVATE-TITLE-SENTINEL"));
+                assert!(!text("environment.json").contains("PRIVATE-ARTIST-SENTINEL"));
                 let environment: Value = serde_json::from_str(&text("environment.json")).unwrap();
                 assert_eq!(environment["Path"], r"%USERPROFILE%\Player\player.exe");
                 assert_eq!(environment["MediaQuery"], "无法读取系统媒体会话");
@@ -392,12 +402,27 @@ mod archive {
                         "page_order=10,0,1,2,3,4,5,6,7,8,9,11"
                     ])
                 );
-                assert!(environment["MissingLogs"]
-                    .as_array()
-                    .unwrap()
-                    .contains(&json!("lyrics.log")));
-                assert!(zip.by_name("credentials.json").is_err());
-                assert!(zip.by_name("settings.txt").is_err());
+                let missing = environment["MissingLogs"].as_array().unwrap();
+                assert!(missing.contains(&json!("last-error.log")));
+                for name in [
+                    "lyrics.log",
+                    "lyrics.previous.log",
+                    "music-gaps.log",
+                    "music-gaps.previous.log",
+                ] {
+                    assert!(!missing.contains(&json!(name)));
+                }
+                drop(text);
+                for name in [
+                    "lyrics.log",
+                    "lyrics.previous.log",
+                    "music-gaps.log",
+                    "music-gaps.previous.log",
+                    "credentials.json",
+                    "settings.txt",
+                ] {
+                    assert!(zip.by_name(name).is_err(), "默认诊断包不应包含 {name}");
+                }
             }
             fs::remove_dir_all(root).unwrap();
         }

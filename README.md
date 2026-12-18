@@ -4,11 +4,11 @@
 
 **此刻有潮汐。** 一款以原创「汐光 / 潮线 / 此刻层」为体验核心的 Windows 桌面灵动岛。
 
-[![版本](https://img.shields.io/badge/版本-1.0.0-58d5df)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-1f6f8b)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
+[![版本](https://img.shields.io/badge/版本-1.0.0--preview.2-58d5df)](CHANGELOG.md) [![平台](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-1f6f8b)](docs/product-blueprint.md) [![许可](https://img.shields.io/badge/许可-MIT-ffc18b)](LICENSE)
 
-> **v1.0.0 安装工程预览（未签名发布候选）。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版交付 NSIS 安装、升级与卸载工程；没有受信任商业签名，不把它称作已签名正式版。
+> **v1.0.0-preview.2 未签名安装工程预览。** 汐屿基于岛仔 Daozai v0.6.77（MIT）演化。上游版权、许可与第三方声明全部保留；汐屿不是上游官方发布，也不代表上游作者为汐屿背书。本版交付 NSIS 安装、升级与卸载工程；没有受信任商业签名，不把它称作已签名正式版。
 
-私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。安装器、归档、SHA-256 与边界见 [v1.0.0 安装预览](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.1)；此前未签名预览见 [v0.9.1](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)、[v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
+私有源码仓库：[TryWorld2026/xiyu](https://github.com/TryWorld2026/xiyu)。安装器、归档、SHA-256 与边界见 [v1.0.0-preview.2 安装预览](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2)；此前未签名预览见 [v0.9.1](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.1)、[v0.9.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.9.0) 与 [v0.8.0](https://github.com/TryWorld2026/xiyu/releases/tag/v0.8.0)。
 
 ## 这一刻，不再堆满控件
 
@@ -25,6 +25,12 @@
 一次只突出一个主角，优先级为 **等待你决定的 Agent ＞ 专注 ＞ 媒体**。待确认卡只显示真实来源；运行中的 Codex 只显示通用状态，不把任务正文带到收起层。收起态不提供“直接批准”按钮，所有操作仍回到原生页面完成。
 
 汐光不是另一张换色皮：冷暖釉面、轮廓潮线、动态语义配色与「此刻」纯 Rust 仲裁都属于汐屿自己的实现。其余原有皮肤与功能保留。
+
+## v1.0.0-preview.2：分发硬化（未签名）
+
+- **安装前先说清楚**：运行中的汐屿或旧版岛仔会在安装选项或卸载确认之前被识别，可先退出再重试，取消不会替换或删除现有文件；完成页说明这是未签名内测预览、不会自动更新。真实 NSIS 回归 14 项通过。
+- **诊断包少收敏感明细**：默认「收集诊断」不再收 `lyrics.log`、`lyrics.previous.log`、`music-gaps.log`、`music-gaps.previous.log`；其余白名单日志仍可能带本机路径、窗口内容或媒体状态，分享前请先检查。Rust 诊断测试 3 项与最终主程序的集成回归均通过。
+- **版本与产物不再混淆**：Cargo、主程序与适配器版本为 `1.0.0-preview.2`，安装器显示同一后缀且内部数值版本为 `1.0.0.0`；新安装器与归档文件名带预览后缀。主程序 SHA-256 `06b67a19e373bff32ae3e1e4e0439e5db085a2f255ebea876d244555fbfbe71a`，最终归档隔离首启写出的品牌标记为 `version=1.0.0-preview.2`。完整校验和、验证范围与限制见[本版独立说明](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.2)。
 
 ## v0.9.1：把真实桌面结果说清楚
 
@@ -46,17 +52,17 @@
 - **安全边界**：保留 `DAOZAI_DATA_DIR`、旧数据目录、内部适配器名称和登录启动值以兼容已有安装。汐屿关闭上游更新通道，不会把上游更新装进自有品牌。
 - **配套脚本**：安装、卸载、更新与打包脚本同步改用汐屿名称；安装器识别旧版岛仔的互斥量与自启动项，避免两个进程争用同一启动值。
 
-## 立即运行
+## 免安装运行
 
 Windows 10 / 11 x64。发布归档中的程序为静态 CRT 构建，不要求另装 Visual C++ 运行库。
 
-1. 解压整个归档，保留目录结构。
-2. 双击 `launch-preview.cmd`。它在 `data` 子目录创建隔离的预览数据，不触碰你现有的岛仔配置。
-3. 若要让汐屿接管已有配置，直接运行 `xiyu.exe` 即可。也可以手动设置 `DAOZAI_DATA_DIR` 指定数据目录。
+1. 解压整个免安装归档，保留目录结构。
+2. 双击 `xiyu.exe`。默认使用 `%APPDATA%\Daozai`；若只想隔离试用，可先为本进程设置 `DAOZAI_DATA_DIR` 指定另一数据目录。升级前会把旧设置备份到该目录的 `brand-migration`。
+3. 若希望由安装器登记桌面／开始菜单快捷方式、自启动与卸载，请下载同一版本的 `Xiyu-Setup`。预览安装器只从本机选择的文件安装，不联网自动升级。
 
 默认从 **汐光** 开始：悬停顶部小岛展开；点击收起的潮线进入当前主角的原生页面；移出后收起。新安装默认不开吉祥物与额度环，已有配置不会被强制改回默认。可在设置中更换皮肤、页面与组件。
 
-> v1.0.0 预览的 setup、主程序与适配器均未做商业代码签名，Windows SmartScreen 可能提示未知发布者。归档中的诊断工具 `daozai-codex-adapter.exe` 是保留旧内部名称的兼容组件，不是第二个产品入口。
+> v1.0.0-preview.2 的 setup、主程序与适配器均未做商业代码签名，Windows SmartScreen 可能提示未知发布者。归档中的诊断工具 `daozai-codex-adapter.exe` 是保留旧内部名称的兼容组件，不是第二个产品入口。免安装归档没有启动脚本；如需自定义数据目录，可用资源管理器或终端设置环境变量后启动 `xiyu.exe`。
 
 ## 从源码构建
 
@@ -72,7 +78,7 @@ NSIS 3.13 与签名路径见 [发布签名说明](docs/release-signing.md)。`sc
 
 ## 已验证与仍未完成
 
-本预览已有自动化证据：此刻层仲裁、真实媒体 / 专注 / Codex 状态接入、点击到原生页、汐光配色线程隔离、玻璃透镜启动护栏、首次迁移与品牌文案单测。v0.9.1 另保留真实 Win32 窗口的几何、普通桌面全屏覆盖与九皮肤资源快照。详细数字、边界与校验和记录在蓝图 §11–§13 与交付说明中，不把离线软件光栅预览当作实机截图。
+本预览已有自动化证据：此刻层仲裁、真实媒体 / 专注 / Codex 状态接入、点击到原生页、汐光配色线程隔离、玻璃透镜启动护栏、首次迁移与品牌文案单测。v0.9.1 另保留真实 Win32 窗口的几何、普通桌面全屏覆盖与九皮肤资源快照；preview.2 增加安装器运行中冲突回归、诊断包隐私回归与最终归档隔离首启。详细数字、边界与校验和记录在蓝图 §11–§14 与交付说明中，不把离线软件光栅预览当作实机截图。
 
 仍未完成：多来源长时间循环的完整仲裁矩阵；多活动显示、高 DPI、独占全屏游戏、锁屏与休眠唤醒的现场验收；全皮肤长时资源与整机功耗认证；受信任的商业代码签名与公开时间戳。沿用的部分上游详细文档、示例图片和兼容标识仍可能保留旧名，不应把它们当作汐屿自有品牌素材。
 

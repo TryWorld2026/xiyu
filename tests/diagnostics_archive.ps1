@@ -16,6 +16,9 @@ try {
     [IO.File]::WriteAllText((Join-Path $logs 'resources.log'), $json)
     [IO.File]::WriteAllText((Join-Path $logs 'frames.log'), 'frame-current')
     [IO.File]::WriteAllText((Join-Path $logs 'frames.previous.log'), 'frame-previous')
+    foreach ($name in @('lyrics.log','lyrics.previous.log','music-gaps.log','music-gaps.previous.log')) {
+        [IO.File]::WriteAllText((Join-Path $logs $name), 'PRIVATE-TITLE-SENTINEL / PRIVATE-ARTIST-SENTINEL')
+    }
     [IO.File]::WriteAllText((Join-Path $logs 'unlisted.log'), 'not-for-diagnostics')
     $env:DAOZAI_DATA_DIR = Split-Path $logs
     $process = Start-Process -FilePath $Executable -ArgumentList @('--collect-diagnostics', '--diagnostics-output-dir', ('"' + $packages + '"')) -WindowStyle Hidden -PassThru
@@ -36,11 +39,14 @@ try {
             if (!$zip.GetEntry($name)) { throw "诊断包缺少 $name" }
         }
         if ($zip.GetEntry('unlisted.log')) { throw '诊断包包含未列入白名单的日志' }
+        foreach ($name in @('lyrics.log','lyrics.previous.log','music-gaps.log','music-gaps.previous.log')) {
+            if ($zip.GetEntry($name)) { throw "诊断包包含可能带有媒体内容的日志：$name" }
+        }
         $reader = [IO.StreamReader]::new($zip.GetEntry('environment.json').Open())
         try { $info = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
         if (!$info.CollectedAt -or !$info.System.Build) { throw '诊断包缺少采集时间或系统版本' }
     } finally { $zip.Dispose() }
-    Write-Output '通过：诊断归档、转义路径脱敏、当前与轮转慢帧日志'
+    Write-Output '通过：诊断归档、转义路径脱敏、当前与轮转慢帧日志、歌名与歌手明细日志不入包'
 } finally {
     $env:DAOZAI_DATA_DIR = $previousDataDir
     foreach ($dir in @($packages,$logs)) {

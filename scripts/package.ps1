@@ -49,6 +49,10 @@ function Invoke-Signing($Signer, [string]$File) {
 Push-Location $projectRoot
 try {
     $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "([^"]+)"').Groups[1].Value
+    if (-not $version) { throw 'Cargo.toml has no package version.' }
+    $numericMatch = [regex]::Match($version, '^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$')
+    if (-not $numericMatch.Success) { throw "Unsupported package version: $version" }
+    $fileVersion = "{0}.{1}.{2}.0" -f $numericMatch.Groups[1].Value, $numericMatch.Groups[2].Value, $numericMatch.Groups[3].Value
     $signer = $null
     if (-not $Unsigned) {
         if (-not $CertificateThumbprint -and $env:XIYU_SIGN_CERT_THUMBPRINT) { $CertificateThumbprint = $env:XIYU_SIGN_CERT_THUMBPRINT }
@@ -103,7 +107,7 @@ try {
     $adapter = Get-Item -LiteralPath (Join-Path $targetDirectory 'x86_64-pc-windows-msvc\release\daozai-codex-adapter.exe')
     foreach ($program in @($binary, $adapter)) {
         & (Join-Path $PSScriptRoot 'check-runtime.ps1') -Executable $program.FullName
-        if ($program.VersionInfo.FileVersion -ne $version -and $program.VersionInfo.FileVersion -ne "$version.0") { throw "$($program.Name) 的版本不匹配" }
+        if ($program.VersionInfo.FileVersion -ne $version) { throw "$($program.Name) 的版本不匹配（资源为 $($program.VersionInfo.FileVersion)，期望 $version）" }
         $bytes = [IO.File]::ReadAllBytes($program.FullName)
         foreach ($encoding in @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode)) {
             $content = $encoding.GetString($bytes).Replace('/', '\')
@@ -135,7 +139,7 @@ try {
     # 免安装包没有开始菜单：附带一个只调用 xiyu.exe --collect-diagnostics 的 cmd，汐屿打不开时双击收集。
     Copy-Item -LiteralPath (Join-Path $projectRoot 'installer\收集汐屿诊断.cmd') -Destination $stagingDirectory
     $setup = Join-Path $outputDirectory "Xiyu-Setup-v$version-x64.exe"
-    & $NsisCompiler /V2 /WX "/DAPP_VERSION=$version" "/DPROJECT_DIR=$projectRoot" "/DSOURCE_EXE=$($binary.FullName)" "/DOUTPUT_FILE=$setup" (Join-Path $projectRoot 'installer\setup.nsi')
+    & $NsisCompiler /V2 /WX "/DAPP_VERSION=$version" "/DAPP_FILE_VERSION=$fileVersion" "/DPROJECT_DIR=$projectRoot" "/DSOURCE_EXE=$($binary.FullName)" "/DOUTPUT_FILE=$setup" (Join-Path $projectRoot 'installer\setup.nsi')
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
     if ($signer) { Invoke-Signing $signer $setup }
     $archive = Join-Path $outputDirectory "$packageName.zip"

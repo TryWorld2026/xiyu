@@ -12,6 +12,11 @@ Unicode true
 !ifndef APP_NAME
   !define APP_NAME "汐屿"
 !endif
+; Windows numeric file versions have four integers. SemVer preview labels
+; stay in APP_VERSION for display and uninstall registration.
+!ifndef APP_FILE_VERSION
+  !define APP_FILE_VERSION "1.0.0.0"
+!endif
 ; Autostart keeps the upstream value name so an existing login entry is
 ; adopted (and its path updated) instead of creating a second startup item.
 !ifndef AUTOSTART_VALUE
@@ -28,7 +33,7 @@ InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID lzma
-VIProductVersion "${APP_VERSION}.0"
+VIProductVersion "${APP_FILE_VERSION}"
 VIAddVersionKey /LANG=2052 "ProductName" "${APP_NAME}"
 VIAddVersionKey /LANG=2052 "FileDescription" "${APP_NAME}安装程序"
 VIAddVersionKey /LANG=2052 "FileVersion" "${APP_VERSION}"
@@ -45,7 +50,7 @@ Var AutoStartChoice
 Page custom InstallPage InstallPageLeave
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "汐屿已安装"
-!define MUI_FINISHPAGE_TEXT "音乐、提醒和日常小事，现在都在桌面上的小岛里。"
+!define MUI_FINISHPAGE_TEXT "音乐、提醒和日常小事，都在桌面上的小岛里。$\r$\n$\r$\n这是一份未签名内测预览，不会自动更新。退出后可从系统托盘重新打开汐屿；升级请手动运行新版安装器，设置与记录会保留。"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\xiyu.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "打开汐屿"
 !insertmacro MUI_PAGE_FINISH
@@ -69,6 +74,8 @@ Function .onInit
   ${EndIf}
   SetShellVarContext current
   SetRegView 64
+  ; 在展示选项前先确认没有正在运行的实例，用户不必填完页面才发现无法替换文件。
+  Call CheckClosed
   StrCpy $DesktopChoice 1
   StrCpy $AutoStartChoice 0
   ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
@@ -109,7 +116,7 @@ Function InstallPage
   Pop $0
   CreateFont $1 "Microsoft YaHei UI" 18 700
   SendMessage $0 ${WM_SETFONT} $1 0
-  ${NSD_CreateLabel} 112u 14u 188u 14u "v${APP_VERSION} · 升级保留设置和记录"
+  ${NSD_CreateLabel} 112u 14u 188u 14u "v${APP_VERSION} · 未签名内测预览"
   Pop $0
   ${NSD_CreateLabel} 58u 34u 240u 20u "让重要的信息，轻轻出现在屏幕顶部。"
   Pop $0
@@ -246,14 +253,14 @@ Function ${Prefix}CheckClosed
   System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\${APP_ID}.SingleInstance") p .r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
-    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "请先从系统托盘退出正在运行的${APP_NAME}或旧版岛仔，然后点击重试。" /SD IDCANCEL IDRETRY retry
+    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "${APP_NAME}或旧版岛仔正在运行，暂时无法继续。$\r$\n$\r$\n请在桌面右下角的通知区域找到它的图标，右键选择“退出”，再点击“重试”。$\r$\n$\r$\n点击“取消”将结束本次操作，不会替换或删除现有文件。" /SD IDCANCEL IDRETRY retry
     SetErrorLevel 2
     Abort
   ${EndIf}
   System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\${LEGACY_MUTEX_NAME}") p .r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
-    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "请先从系统托盘退出正在运行的${APP_NAME}或旧版岛仔，然后点击重试。" /SD IDCANCEL IDRETRY retry
+    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "${APP_NAME}或旧版岛仔正在运行，暂时无法继续。$\r$\n$\r$\n请在桌面右下角的通知区域找到它的图标，右键选择“退出”，再点击“重试”。$\r$\n$\r$\n点击“取消”将结束本次操作，不会替换或删除现有文件。" /SD IDCANCEL IDRETRY retry
     SetErrorLevel 2
     Abort
   ${EndIf}
@@ -314,6 +321,8 @@ SectionEnd
 Function un.onInit
   SetShellVarContext current
   SetRegView 64
+  ; 未运行旧实例时静默卸载仍然成功；运行中则在显示卸载确认前给出相同的重试/取消选择。
+  Call un.CheckClosed
 FunctionEnd
 
 Section "Uninstall"

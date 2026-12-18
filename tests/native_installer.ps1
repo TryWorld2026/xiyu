@@ -15,7 +15,65 @@ $fixture = Join-Path $root 'fixture.exe'
 & (Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe') /nologo /target:winexe "/out:$fixture" $source
 if ($LASTEXITCODE -ne 0) { throw '测试程序编译失败' }
 $setup = Join-Path $root 'Daozai-TestInstaller.exe'
-& $NsisCompiler /V2 /WX "/DAPP_ID=$id" "/DAPP_NAME=$name" "/DAUTOSTART_VALUE=$id" "/DLEGACY_MUTEX_NAME=$id.Legacy" /DAPP_VERSION=9.8.7 "/DPROJECT_DIR=$project" "/DSOURCE_EXE=$fixture" "/DOUTPUT_FILE=$setup" (Join-Path $project 'installer\setup.nsi')
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public sealed class XiyuDialog {
+    public IntPtr Handle;
+    public int ProcessId;
+    public string Title = "";
+    public bool HasRetry;
+    public bool HasCancel;
+}
+
+public static class XiyuDialogProbe {
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder name, int count);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDlgItem(IntPtr hDlg, int id);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool PostMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    public static XiyuDialog[] Dialogs() {
+        var result = new List<XiyuDialog>();
+        EnumWindows((hWnd, unused) => {
+            if (!IsWindowVisible(hWnd)) return true;
+            var cls = new StringBuilder(64);
+            if (GetClassName(hWnd, cls, cls.Capacity) == 0 || cls.ToString() != "#32770") return true;
+            uint pid;
+            GetWindowThreadProcessId(hWnd, out pid);
+            var caption = new StringBuilder(512);
+            GetWindowText(hWnd, caption, caption.Capacity);
+            result.Add(new XiyuDialog {
+                Handle = hWnd,
+                ProcessId = (int)pid,
+                Title = caption.ToString(),
+                HasRetry = GetDlgItem(hWnd, 4) != IntPtr.Zero,
+                HasCancel = GetDlgItem(hWnd, 2) != IntPtr.Zero,
+            });
+            return true;
+        }, IntPtr.Zero);
+        return result.ToArray();
+    }
+
+    public static bool ClickCommand(IntPtr hWnd, int command) {
+        return PostMessage(hWnd, 0x0111, new IntPtr(command), IntPtr.Zero);
+    }
+}
+'@
+& $NsisCompiler /V2 /WX "/DAPP_ID=$id" "/DAPP_NAME=$name" "/DAUTOSTART_VALUE=$id" "/DLEGACY_MUTEX_NAME=$id.Legacy" /DAPP_VERSION=9.8.7 /DAPP_FILE_VERSION=9.8.7.0 "/DPROJECT_DIR=$project" "/DSOURCE_EXE=$fixture" "/DOUTPUT_FILE=$setup" (Join-Path $project 'installer\setup.nsi')
 if ($LASTEXITCODE -ne 0) { throw '测试安装器编译失败' }
 New-Item -ItemType Directory -Path $data -Force | Out-Null
 Set-Content -LiteralPath $sentinel -Value 'keep-user-data'
@@ -53,10 +111,77 @@ function Assert-Installed {
     } elseif ($run) { throw '未勾选自启却设置了开机启动' }
     if ((Get-Content -LiteralPath $sentinel -Raw).Trim() -ne 'keep-user-data') { throw '用户数据被修改' }
 }
+function Find-RunningDialog {
+    param([int]$ProcessId = 0, [int]$TimeoutMilliseconds = 12000)
+    $until = [DateTime]::UtcNow.AddMilliseconds($TimeoutMilliseconds)
+    do {
+        $found = @([XiyuDialogProbe]::Dialogs() | Where-Object {
+            $_.HasRetry -and $_.HasCancel -and ($ProcessId -eq 0 -or $_.ProcessId -eq $ProcessId)
+        })
+        if ($found.Count -gt 0) { return $found[0] }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $until)
+    throw '未找到运行中提示的重试/取消对话框'
+}
 try {
+    # 交互入口在展示安装选项前就检查实例；取消不写任何文件，退出应用后“重试”继续进入安装页面。
+    $probeProcess = $null
+    try {
+        $mutex = [Threading.Mutex]::new($false, "Local\$id.SingleInstance")
+        try {
+            $probeProcess = Start-Process -FilePath $setup -PassThru
+            $dialog = Find-RunningDialog -ProcessId $probeProcess.Id
+            if (-not [XiyuDialogProbe]::ClickCommand([IntPtr]$dialog.Handle, 2)) { throw '无法发送取消' }
+            if (-not $probeProcess.WaitForExit(10000) -or $probeProcess.ExitCode -eq 0) { throw '取消安装后未正常退出' }
+            if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath $installed)) { throw '取消安装仍写入了文件' }
+            Write-Output '通过：运行中交互安装提前提示，取消不写入'
+        } finally { $mutex.Dispose() }
+        $mutex = [Threading.Mutex]::new($false, "Local\$id.SingleInstance")
+        try {
+            $probeProcess = Start-Process -FilePath $setup -PassThru
+            $dialog = Find-RunningDialog -ProcessId $probeProcess.Id
+            # 模拟用户从托盘退出应用，再点提示框的“重试”。
+            $mutex.Dispose()
+            $mutex = $null
+            if (-not [XiyuDialogProbe]::ClickCommand([IntPtr]$dialog.Handle, 4)) { throw '无法发送重试' }
+            $deadline = [DateTime]::UtcNow.AddSeconds(12)
+            $continued = $false
+            while ([DateTime]::UtcNow -lt $deadline -and -not $probeProcess.HasExited) {
+                $pages = @([XiyuDialogProbe]::Dialogs() | Where-Object { $_.ProcessId -eq $probeProcess.Id -and -not $_.HasRetry })
+                if ($pages.Count -gt 0) { $continued = $true; break }
+                Start-Sleep -Milliseconds 100
+            }
+            if (-not $continued) { throw '退出应用后点击重试未进入安装向导' }
+            Stop-Process -Id $probeProcess.Id -Force
+            $null = $probeProcess.WaitForExit(10000)
+            if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath $installed)) { throw '重试后未确认安装便写入了文件' }
+            Write-Output '通过：退出运行实例后重试可继续，确认前不替换文件'
+        } finally {
+            if ($mutex) { $mutex.Dispose() }
+        }
+    } finally {
+        if ($probeProcess -and -not $probeProcess.HasExited) { Stop-Process -Id $probeProcess.Id -Force }
+    }
     Run-Setup
     Assert-Installed
     Write-Output '通过：首次安装、含空格路径、快捷方式和卸载注册'
+    # 已安装状态下的交互卸载：先看到运行提示，点取消后程序和注册信息都保留。
+    $uninstallPromptProcessId = 0
+    $mutex = [Threading.Mutex]::new($false, "Local\$id.SingleInstance")
+    try {
+        $uninstaller = Start-Process -FilePath (Join-Path $installed 'Uninstall.exe') -PassThru
+        $dialog = Find-RunningDialog
+        $uninstallPromptProcessId = $dialog.ProcessId
+        if (-not [XiyuDialogProbe]::ClickCommand([IntPtr]$dialog.Handle, 2)) { throw '无法取消卸载提示' }
+        Start-Sleep -Milliseconds 700
+        if (-not (Test-Path -LiteralPath $key) -or -not (Test-Path -LiteralPath (Join-Path $installed 'xiyu.exe'))) { throw '取消卸载提示后仍删除了程序' }
+        Write-Output '通过：运行中交互卸载在确认前提示，取消保留程序和记录'
+    } finally {
+        $mutex.Dispose()
+        if ($uninstallPromptProcessId -ne 0) {
+            try { $p = Get-Process -Id $uninstallPromptProcessId -ErrorAction Stop; if (-not $p.HasExited) { Stop-Process -Id $uninstallPromptProcessId -Force } } catch {}
+        }
+    }
     Set-Content -LiteralPath (Join-Path $installed 'xiyu.exe') -Value 'previous-version'
     Set-Content -LiteralPath (Join-Path $installed 'uninstall.ps1') -Value 'previous-uninstaller'
     Set-ItemProperty -LiteralPath $key -Name UninstallString -Value 'powershell.exe legacy-uninstall.ps1'
