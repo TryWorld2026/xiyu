@@ -3,8 +3,21 @@
 
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
+
+/// 前端源码目录逐项登记给 Cargo；node_modules 与 dist 是产物，不监听。
+fn watch_web(path: &Path) {
+    let Ok(meta) = fs::metadata(path) else { return };
+    println!("cargo:rerun-if-changed={}", path.display());
+    if meta.is_dir() {
+        if let Ok(entries) = fs::read_dir(path) {
+            for entry in entries.flatten() {
+                watch_web(&entry.path());
+            }
+        }
+    }
+}
 
 fn find_rc() -> Option<PathBuf> {
     let roots = [
@@ -41,6 +54,36 @@ fn main() {
         return;
     }
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    if env::var_os("CARGO_FEATURE_SETTINGS_WEB").is_some() {
+        // 玻璃设置页：先构建 settings-web，再把单文件 HTML 交给 Rust include_str!。
+        let web = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("settings-web");
+        watch_web(&web.join("src"));
+        watch_web(&web.join("scripts"));
+        watch_web(&web.join("public"));
+        for file in ["package.json", "pnpm-lock.yaml", "vite.config.ts", "index.html", "tsconfig.json"] {
+            watch_web(&web.join(file));
+        }
+        println!("cargo:rerun-if-env-changed=DAOZAI_PNPM");
+        let pnpm = env::var_os("DAOZAI_PNPM").map(PathBuf::from).unwrap_or_else(|| {
+            PathBuf::from(if cfg!(windows) { "pnpm.cmd" } else { "pnpm" })
+        });
+        if !web.join("node_modules/vite/package.json").exists() {
+            let status = Command::new(&pnpm)
+                .args(["install", "--frozen-lockfile"])
+                .current_dir(&web)
+                .status()
+                .unwrap_or_else(|error| panic!("无法启动 pnpm 安装设置页依赖：{error}"));
+            assert!(status.success(), "设置页依赖安装失败");
+        }
+        let status = Command::new(&pnpm)
+            .args(["run", "build"])
+            .current_dir(&web)
+            .status()
+            .unwrap_or_else(|error| panic!("无法启动设置页前端构建：{error}"));
+        assert!(status.success(), "设置页前端构建失败");
+        fs::copy(web.join("dist/settings.html"), out_dir.join("settings_web.html"))
+            .expect("无法读取设置页内联 HTML");
+    }
     if env::var_os("CARGO_FEATURE_SDK_JS").is_some() {
         println!("cargo:rerun-if-changed=vendor/xiaotang-xmas");
         let status = Command::new("powershell.exe")
