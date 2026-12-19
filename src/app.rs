@@ -3387,6 +3387,7 @@ impl App {
         if let Some(r)=outside_badge{
             let appear=self.messenger_appear();
             painter.rect_filled(r,r.width()/2.0,paint::alpha(self.island_overlay_fill(),appear));
+            if glass_skin {painter.rect_stroke(r,r.width()/2.0,egui::Stroke::new(1.0_f32,paint::alpha(self.glass_rim(),appear)),egui::StrokeKind::Inside);}
         }
         if !self.glassy() && self.effective_skin()==model::Skin::Fluid {
             self.fluid_origin=body.min;
@@ -3436,7 +3437,7 @@ impl App {
                     || matches!(skin,model::Skin::GlassLens|model::Skin::Fluid),
             });
         }
-        // 拿起只通过投影、轻微形变和落位准线反馈；不再给岛体套一圈临时外框。
+        if lifted > 0.01 {self.paint_lift_halo(&painter, body, flare, flare_h, radius, lifted.min(1.0));}
         let arrival=1.0-smoothstep(0.0,0.12,(self.t-self.crossed_at) as f32);
         if self.seam_guide>0.01 || arrival>0.0 {
             let (center,along)=match dock {
@@ -3449,7 +3450,7 @@ impl App {
             let length=lerp(6.0,20.0,strength)*(1.0-0.45*arrival);
             painter.line_segment([center-along*length,center+along*length],egui::Stroke::new(2.5,Color32::from_white_alpha((210.0*strength) as u8)));
         }
-        let center_guide=self.paint_center_guide(&painter, body, panel, env.screen);
+        let center_guide=self.paint_center_rim(&painter, body, panel, flare, flare_h, radius, env.screen);
         #[cfg(all(windows, feature = "sdk-js"))]
         if !env.fullscreen_hidden && !env.screen_locked && self.plugins.christmas_effects().1 {
             let outline = (!pill && !minimal_pill).then(|| shape::outline_docked(body, dock, flare, flare_h, radius));
@@ -3535,6 +3536,9 @@ impl App {
             let from=crate::skin_paint::shape_count(&ctx,layer);
             shape::shadow(&painter,rect,0.0,0.0,radius,0.5*shadow_k);
             painter.rect_filled(rect,radius,self.island_overlay_fill());
+            if glass_skin {
+                painter.rect_stroke(rect,radius,egui::Stroke::new(1.0_f32,self.glass_rim()),egui::StrokeKind::Inside);
+            }
             keep_colors.push((from,crate::skin_paint::shape_count(&ctx,layer)));
             self.draw_notice(&Card::new(ui,rect.min,rect.intersect(ui.max_rect())),rect,&self.hud_notice.clone().unwrap(),&mut cmds);
             if ctx.input(|i|i.pointer.any_pressed()&&i.pointer.interact_pos().is_some_and(|p|!rect.contains(p)&&!notice_rect.is_some_and(|r|r.contains(p)))){self.notice_details=false;}
@@ -4191,18 +4195,38 @@ impl App {
         }
     }
 
-    /// 绘制岛体（或通知胶囊）的本体：经典皮肤为纯黑；毛玻璃为着色底 + 顶部柔光。
-    /// 所有外观都由表面本身收边，不再沿最外缘叠加描边或亮线。
+    /// 毛玻璃边缘高光：浅色玻璃更亮，像苹果的玻璃边缘。
+    fn glass_rim(&self)->Color32 {
+        let strength=if self.effective_skin()==model::Skin::GlassLight {0.55} else {glass::rim_alpha()*0.7};
+        Color32::from_white_alpha((255.0*strength).round() as u8)
+    }
+
+    /// 完全静止空闲时，皮肤本体不描最外圈；展开、切换过渡、拖动与实时状态仍保留原有的轮廓反馈。
+    /// 通知胶囊和设置页的独立预览不属于皮肤静止态，继续使用各自原有的绘制。
+    fn outline_feedback_allowed(&self)->bool {
+        let look=self.tide.appearance();
+        let live=look.signal.is_some() && look.opacity>0.002;
+        let playing=self.media.is_music() && self.media.playing;
+        // 打盹或睡着的小吉祥物属于静止画面；只有醒着、正在互动时才需要轮廓反馈。
+        let pet=self.pet_enabled() && self.pet_a>0.01
+            && (self.pet.reaction.is_some() || !matches!(self.pet.state,crate::pet::PetState::Dozing|crate::pet::PetState::Sleeping));
+        self.open || self.progress()>0.001 || live || playing || self.pomo.running || self.notice.is_some()
+            || self.hud_alpha>0.003 || pet
+            || self.dragging_position() || self.drag_lift.pos.abs()>0.01
+            || self.center_guide>0.004 || self.center_lock_a>0.01 || self.seam_guide>0.01
+    }
+
+    /// 绘制岛体（或通知胶囊）的本体：经典皮肤为纯黑；毛玻璃为着色底 + 顶部柔光；
+    /// 外圈只在原有交互或实时状态中作为反馈出现，静止空闲时不画。
     fn paint_body(&self,painter:&egui::Painter,rect:Rect,flare:f32,flare_h:f32,radius:f32,feather:f32) -> egui::layers::ShapeIdx {
         let skin=self.effective_skin();
+        let outline_feedback=self.outline_feedback_allowed();
         if !self.glassy() && skin==model::Skin::Tide {
             let pill=self.settings.island_shape==model::IslandShape::Pill;
             let notch=if pill {None}else{Some((self.dock(),flare,flare_h))};
             let moving=bar::animations_enabled() && self.tide_hero().is_some();
-            let time=if moving {self.t as f32} else {0.0};
-            let fill=crate::tide::paint_body(painter,rect,radius,notch,feather,time);
-            crate::tide::paint_tide_indicator(painter,rect,time,moving,&self.tide.appearance());
-            return fill;
+            let look=self.tide.appearance();
+            return crate::tide::paint_body(painter,rect,radius,notch,feather,if moving {self.t as f32} else {0.0},moving,&look,outline_feedback);
         }
         if skin==model::Skin::Fluid {
             let pill=self.settings.island_shape==model::IslandShape::Pill;
@@ -4236,6 +4260,9 @@ impl App {
         if self.settings.island_shape==model::IslandShape::Pill {
             let radius=radius.min(rect.height().min(rect.width())*0.5);
             let fill = painter.rect_filled(rect,radius,self.glass_fill());
+            if skin.is_glass() && outline_feedback && rect.height()>=10.0 {
+                painter.rect_stroke(rect,radius,egui::Stroke::new(1.0_f32,self.glass_rim()),egui::StrokeKind::Inside);
+            }
             paint_indicator(painter);
             return fill;
         }
@@ -4247,6 +4274,12 @@ impl App {
                 let sheen=Color32::from_white_alpha(15);
                 shape::fill_gradient_docked(painter,rect,dock,flare,flare_h,radius,sheen,Color32::TRANSPARENT,(rect.width()*0.6).min(64.0),feather);
             }
+            if outline_feedback && rect.height()>=20.0 && rect.width()>=10.0 {
+                let edge=if dock==model::Dock::Bottom {Rect::from_min_max(rect.min+Vec2::splat(0.5),rect.max-Vec2::new(0.5,0.0))}
+                    else if dock==model::Dock::Left {Rect::from_min_max(rect.min+Vec2::new(0.0,0.5),rect.max-Vec2::new(0.5,0.5))}
+                    else {Rect::from_min_max(rect.min+Vec2::new(0.5,0.5),rect.max-Vec2::new(0.0,0.5))};
+                painter.add(egui::Shape::line(shape::outline_docked(edge,dock,flare,flare_h,(radius-0.5).max(0.0)),egui::Stroke::new(1.0_f32,self.glass_rim())));
+            }
             return fill;
         }
         let fill = shape::fill(painter,rect,flare,flare_h,radius,self.glass_fill(),feather);
@@ -4256,7 +4289,30 @@ impl App {
             let sheen=Color32::from_white_alpha(15);
             shape::fill_gradient(painter,rect,flare,flare_h,radius,sheen,Color32::TRANSPARENT,(rect.height()*0.6).min(64.0),feather);
         }
+        if outline_feedback && rect.height()>=10.0 && rect.width()>=20.0 {
+            let edge=Rect::from_min_max(rect.min+Vec2::new(0.5,0.0),rect.max-Vec2::new(0.5,0.5));
+            painter.add(egui::Shape::line(shape::outline(edge,flare,flare_h,(radius-0.5).max(0.0)),egui::Stroke::new(1.0_f32,self.glass_rim())));
+        }
         fill
+    }
+
+    /// 拿起时沿岛体轮廓的一圈柔光：外圈宽而淡，内圈细而亮。
+    fn paint_lift_halo(&self,painter:&egui::Painter,rect:Rect,flare:f32,flare_h:f32,radius:f32,amount:f32) {
+        if rect.width()<10.0 || rect.height()<10.0 {return;}
+        let pill=self.settings.island_shape==model::IslandShape::Pill;
+        let dock=self.dock();
+        for (grow,width,alpha) in [(2.0f32,4.0f32,22.0f32),(0.5,1.2,90.0)] {
+            let stroke=egui::Stroke::new(width,Color32::from_white_alpha((alpha*amount) as u8));
+            let edge=rect.expand(grow);
+            if pill {
+                let r=radius.min(rect.height().min(rect.width())*0.5)+grow;
+                painter.rect_stroke(edge,r,stroke,egui::StrokeKind::Middle);
+            } else if dock!=model::Dock::Top {
+                painter.add(egui::Shape::line(shape::outline_docked(edge,dock,flare,flare_h,radius+grow),stroke));
+            } else {
+                painter.add(egui::Shape::line(shape::outline(edge,flare,flare_h,radius+grow),stroke));
+            }
+        }
     }
 
     fn update_position_drag(&mut self,ctx:&egui::Context,env:&Env,dt:f32) {
@@ -4380,23 +4436,42 @@ impl App {
         if !dragging && self.center_guide<0.002 {self.center_locked=false;}
     }
 
-    /// 拖动接近或停靠居中时，只让桌面上的中轴准线渐显并转为绿色。
-    /// 岛体不因拿起、靠近或锁定而出现任何外轮廓；返回准线需要留在窗口区域内的范围。
-    fn paint_center_guide(&self,painter:&egui::Painter,body:Rect,panel:Rect,screen:Option<Rect>)->Option<Rect> {
+    /// 拖动接近居中时由岛体轮廓和一根中轴细线提示，不用文字：
+    /// 越靠近居中，轮廓浮出越清晰的淡白描边，屏幕中轴细线与岛体中心刻度逐渐重合；
+    /// 吸住瞬间描边和细线一起转为绿色、一道亮光从中心沿轮廓向两端扫开，停在中间期间绿边缓慢呼吸。
+    /// 返回需要留在窗口区域内的范围。
+    fn paint_center_rim(&self,painter:&egui::Painter,body:Rect,panel:Rect,flare:f32,flare_h:f32,radius:f32,screen:Option<Rect>)->Option<Rect> {
+        let sweep=((self.t-self.center_lock_at)/CENTER_SWEEP) as f32;
+        let sweeping=(0.0..1.0).contains(&sweep);
         let vis=self.center_guide;
-        if vis<0.004 || body.width()<10.0 || body.height()<10.0 {return None;}
+        if (vis<0.004 && !sweeping) || body.width()<10.0 || body.height()<10.0 {return None;}
         let dock=self.dock();
         let side=dock.is_side();
         let along=if side {Vec2::Y}else{Vec2::X};
+        let pill=self.settings.island_shape==model::IslandShape::Pill;
+        let outline=|grow:f32| if pill {round_rect_points(body.expand(grow),radius+grow)}
+            else if dock!=model::Dock::Top {shape::outline_docked(body.expand(grow),dock,flare,flare_h,radius+grow)}
+            else {shape::outline(body.expand(grow),flare,flare_h,radius+grow)};
+        // 颜色即状态：接近时中性白，吸住后过渡为绿色。
         let tint=|mix:f32,alpha:f32| {
             let c=|w:f32,a:f32|(lerp(w,a,mix)) as u8;
             Color32::from_rgba_unmultiplied(c(255.0,CENTER_TINT.0),c(255.0,CENTER_TINT.1),c(255.0,CENTER_TINT.2),(alpha.clamp(0.0,1.0)*255.0) as u8)
         };
         let lock=self.center_lock_a;
-        let mut bounds=body;
-        // 细线画在桌面上，底色未知：彩芯加淡黑衬底，深浅壁纸都看得清；吸住后由白转绿。
-        if let Some(screen)=screen {
+        let points=outline(0.5);
+        if vis>0.004 {
+            // 停在中间时绿边以 1.6 秒为周期缓慢呼吸，持续表明「就在中间」。
+            let breathe=0.5+0.5*((self.t*std::f64::consts::TAU/1.6).sin() as f32);
+            let strength=vis*lerp(0.32,lerp(0.78,1.0,breathe),lock);
+            if lock>0.01 {painter.add(egui::Shape::line(outline(2.0),egui::Stroke::new(5.0,tint(1.0,0.22*strength*lock))));}
+            painter.add(egui::Shape::line(points.clone(),egui::Stroke::new(lerp(1.0,1.6,lock),tint(lock,0.95*strength))));
+        }
+        let mut bounds=body.expand(8.0);
+        // 中轴细线：屏幕中轴一条向外渐隐的细线，岛体中心一截短刻度，两者重合即居中；吸住后细线同样转绿。
+        // 细线画在桌面上，底色未知：彩芯加淡黑描边，深浅壁纸都看得清。
+        if let Some(screen)=screen.filter(|_|vis>0.004) {
             let travel=if side {screen.height()/2.0-crate::side_dock::SIDE_HALF_EXTENT}else{screen.width()/2.0-crate::display_layout::horizontal_half_extent(self.horizontal_width)}.max(0.0);
+            // 屏幕中轴相对岛体中心的位置（与窗口跟随同源，不会差一帧）。
             let off=self.placement_offset()*travel;
             let (out,edge)=match dock {
                 model::Dock::Bottom=>(-Vec2::Y,panel.center_top()),
@@ -4415,12 +4490,29 @@ impl App {
                     if fade<0.004 {continue;}
                     let (p,q)=(from+out*len*a,from+out*len*b);
                     painter.line_segment([p,q],egui::Stroke::new(width+2.0,Color32::from_black_alpha((40.0*fade) as u8)));
+                    if mix>0.01 {painter.line_segment([p,q],egui::Stroke::new(width+3.0,tint(1.0,0.10*fade*mix)));}
                     painter.line_segment([p,q],egui::Stroke::new(width,tint(mix,0.80*fade)));
                 }
             };
+            // 细线只做辅助：比描边更短更淡，吸住后也只转成偏浅的绿。
             line(axis,length,vis*lerp(0.40,0.70,lock),lerp(1.0,1.3,lock),lock*0.7);
             if off.abs()>0.5 {line(start,8.0,vis*0.65*(1.0-lock),1.0,0.0);}
             bounds=bounds.union(Rect::from_two_pos(start,axis+out*length).expand(6.0));
+        }
+        // 扫光：吸住瞬间从岛体中心沿轮廓向两端对称扫开，扫到两端时淡尽。
+        if sweeping {
+            let half=if side {body.height()}else{body.width()}*0.5;
+            let front=anim::ease_out_cubic(sweep)*(half+12.0);
+            let fade=(1.0-sweep).powf(1.2);
+            let mid=body.center();
+            for pair in points.windows(2) {
+                let m=pair[0]+(pair[1]-pair[0])*0.5;
+                let d=(m-mid).dot(along).abs();
+                let g=(-((d-front)/18.0).powi(2)).exp()*fade;
+                if g<0.01 {continue;}
+                painter.line_segment([pair[0],pair[1]],egui::Stroke::new(6.0,tint(1.0,0.30*g)));
+                painter.line_segment([pair[0],pair[1]],egui::Stroke::new(1.8,tint(0.45,0.95*g)));
+            }
         }
         Some(bounds)
     }

@@ -16,13 +16,13 @@ Cloudflare Worker（筛选已发布版本，只代理原始签名清单）
 
 ## 发布一个新版本
 
-1. 将 `Cargo.toml`、`Cargo.lock`、`app.rc` 和安装器壳的显示版本改为同一个新版本号，例如 `1.0.0-preview.8`。预发布标签必须含连字符；正式版使用 `X.Y.Z`。
-2. 在 `CHANGELOG.md` 顶部增加 `## v1.0.0-preview.8 …` 一节。该节会成为 GitHub Release 和应用内展示的更新说明。
+1. 将 `Cargo.toml`、`Cargo.lock`、`app.rc` 和安装器壳的显示版本改为同一个新版本号，例如 `1.0.0-preview.9`。预发布标签必须含连字符；正式版使用 `X.Y.Z`。
+2. 在 `CHANGELOG.md` 顶部增加 `## v1.0.0-preview.9 …` 一节。该节会成为 GitHub Release 和应用内显示的更新说明。
 3. 在默认分支推送与版本完全一致的标签：
 
    ```powershell
-   git tag v1.0.0-preview.8
-   git push origin v1.0.0-preview.8
+   git tag v1.0.0-preview.9
+   git push origin v1.0.0-preview.9
    ```
 
 `Release` 工作流先核对标签与 `Cargo.toml`，再构建 `xiyu.exe`、适配器、内嵌 NSIS 引擎的钴蓝品牌安装器和便携 ZIP。它把私钥只注入清单签名步骤，以仓库 Secret `XIYU_UPDATE_SIGNING_KEY` 提供（Ed25519 PKCS#8 DER 的 Base64）。私钥不在仓库、网站代码或站点服务器中。
