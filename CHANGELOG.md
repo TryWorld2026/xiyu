@@ -13,8 +13,16 @@
 
 - 在该工作分支的隔离验收中，从生产 WPF 源码仅替换隔离标识重建安装壳，实际通过取消、选择自包含路径安装、开始菜单/桌面快捷方式、开机启动登记、卸载清理及用户文件保留；最终主程序的隔离安装文件摘要与归档一致。规范哈希产物另做启动冒烟。未把隔离重编壳称为签名成品的实机安装。
 - 公开 preview.3 可执行程序在全新隔离目录经实际界面生成设置、天气缓存与用户文件，再由归档内 preview.4 程序读取；在玻璃控件把皮肤改为奶油、岛形改为刘海，重新启动后设置仍在，其他用户文件与市场缓存摘要保持。这里是分支阶段的 preview.3 数据往返结果，不冒充正式安装的 preview.9 自动更新实测。
-- 最终安装版逐一切换 17 页，未发现 `undefined`、`[object Object]`、占位或旧版入口；主题切换保存、插件列表安装确认后取消、键盘聚焦激活已核验。隐藏设置后 WebView2 仍保留预热进程；短时观察未发现工作集失控，约半 GB 级驻留列为后续性能优化，不宣称长期无泄漏。
-- 合并最新主线后，`cargo check --locked --features settings-web,sdk-js,sdk-material --bin xiyu` 通过。未用真实付费账号、真实邮件发送、第三方插件执行或无线硬件做发布前实测；商业 Authenticode 签名仍待证书。具体公开附件大小、摘要与 Actions 运行结果在发布完成后补记。
+- 分支候选的隔离安装版逐一切换 17 页，未发现 `undefined`、`[object Object]`、占位或旧版入口；主题切换保存、插件列表安装确认后取消、键盘聚焦激活已核验。隐藏设置后 WebView2 仍保留预热进程；短时观察未发现工作集失控，约半 GB 级驻留列为后续性能优化，不宣称长期无泄漏。
+- 合并最新主线后，`cargo check --locked --features settings-web,sdk-js,sdk-material --bin xiyu` 通过，定向 `brand_update` 6 项与站点发布目录 5 项测试通过。未用真实付费账号、真实邮件发送、第三方插件执行或无线硬件做发布前实测；商业 Authenticode 签名仍待证书。
+
+### 发布核对
+
+- GitHub Actions run `50494620472` 从发布提交 `358f21bdccecb82c7013bac32ed1469ad82a9462` 完成 Windows release 构建、Ed25519 清单签名、草稿附件校验并公开为预发布；公开时间为 `2026-12-19T14:02:54Z`，未移动 preview.9 或任何旧标签。
+- `Xiyu-Setup-v1.0.0-preview.10-x64.exe`：54,770,176 字节，SHA-256 `10b8e6f604d70dcb55cbd97f28a70df31e8e728c0c52fb9db818b16cbbcebb07`；PE FileVersion `1.0.0.0`、ProductVersion `1.0.0-preview.10`，未做商业 Authenticode 签名。
+- `Xiyu-v1.0.0-preview.10-windows-x64.zip`：59,735,618 字节，SHA-256 `ae30666858ba4caa85176ee87edd9cae39b39faef80005fc93c165fac7037085`；解压后 `xiyu.exe` 为 79,477,248 字节，SHA-256 `37d94d70921df746164477be1b3add91c157f202185eb4d3e3fa268c266b425e`，PE FileVersion 与 ProductVersion 均为 `1.0.0-preview.10`，与签名清单的 `binary_sha256` 一致。
+- `update.json`：4,935 字节，SHA-256 `2d53e052d3843ea3c9f23a9b5cfd4dd3e327c78d713c8df87bd92a5058e774c9`；用站点自带 Ed25519 验签与可信结构检查通过。公网 `/api/releases/latest?channel=preview` 返回同一信封，真实无头 Edge 加载官网后从内置静态回退刷新为 `data-release="remote"`，显示 `v1.0.0-preview.10`、`preview.10`、54.8 MB 安装器与 59.7 MB 免安装包及对应下载链接。四个公开附件摘要与 Release 元数据、`SHA256SUMS.txt` 复算一致。
+- 这里没有把前一条分支候选的安装、数据往返与界面证据改写成对公开最终成品的逐一复测，也没有声称完成 preview.9 自动发现、下载并替换到 preview.10 的端到端实机更新。公开清单签名验证不等同于商业 Authenticode 或 SmartScreen 信誉。
 
 ## v1.0.0-preview.9 · 只留该改的地方（未签名预览，2026-12-19）
 
