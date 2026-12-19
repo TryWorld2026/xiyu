@@ -1,9 +1,9 @@
-param(
+﻿param(
     [string]$OutDir = (Join-Path $PSScriptRoot "..\..\target\installer-shell"),
     [string]$EnginePath = "",
     [string]$AppExe = "",
     [string]$MakeNSIS = "",
-    [string]$AppVersion = "1.0.0-preview.3",
+    [string]$AppVersion = "1.0.0-preview.4",
     [string]$AppFileVersion = "1.0.0.0"
 )
 $ErrorActionPreference = "Stop"
