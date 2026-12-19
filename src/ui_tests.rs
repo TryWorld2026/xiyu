@@ -1768,6 +1768,120 @@ fn glass_pill_rim_stays_on_outline_while_collapsing() {
     }
 }
 
+fn painted_strokes(shape:&egui::Shape,out:&mut Vec<(Rect,f32,u8)>) {
+    match shape {
+        egui::Shape::Rect(r) if !r.stroke.is_empty()=>out.push((r.rect,r.stroke.width,r.stroke.color.a())),
+        egui::Shape::Path(p) if !p.stroke.is_empty()&&!p.points.is_empty()=>{
+            let mut bounds=Rect::from_min_max(p.points[0],p.points[0]);
+            for &point in &p.points[1..] {bounds.extend_with(point);}
+            let alpha=match p.stroke.color {egui::epaint::ColorMode::Solid(color)=>color.a(),_=>255};
+            out.push((bounds,p.stroke.width,alpha));
+        }
+        egui::Shape::Vec(shapes)=>for shape in shapes {painted_strokes(shape,out);},
+        _=>{}
+    }
+}
+
+fn outer_strokes(h:&H,body:Rect)->Vec<Rect> {
+    let mut strokes=Vec::new();
+    for clipped in &h.shapes {painted_strokes(&clipped.shape,&mut strokes);}
+    strokes.into_iter().map(|(bounds,_,_)|bounds).filter(|bounds|{
+        bounds.intersects(body)
+            && bounds.width()>=body.width()*0.70
+            && bounds.height()>=body.height()*0.54
+    }).collect()
+}
+
+#[test]
+fn resting_islands_have_clean_edges_but_live_skins_keep_original_outline_feedback() {
+    use crate::model::{Dock,IslandShape,Skin};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    for skin in Skin::ALL {for shape in IslandShape::ALL {for dock in Dock::ALL {
+        let mut h=H::new();
+        h.app.settings.skin=skin;
+        h.app.settings.island_shape=shape;
+        h.app.settings.dock=dock;
+        // 用真实的睡眠小吉祥物检查静止画面，而不是把用户可能开启的组件从场景里拿掉。
+        h.app.settings.pet=true;
+        h.app.opts.pet_idle=45.0;
+        h.app.pet.last_idle=0.0;
+        h.system_idle=Some(60.0);
+        for _ in 0..28 {h.frame(vec![egui::Event::PointerGone]);}
+        let body=h.region;
+        assert!(body.width()>20.0&&body.height()>20.0,"{skin:?}/{shape:?}/{dock:?}：岛体应完整渲染，得到 {body:?}");
+        assert!(outer_strokes(&h,h.hit).is_empty(),"{skin:?}/{shape:?}/{dock:?} 的静止空闲外观仍有外描边：{:?}；region={body:?} hit={:?} pet={:?} reaction={}",outer_strokes(&h,h.hit),h.hit,h.app.pet.state,h.app.pet.reaction.is_some());
+        // 运行态保留 preview.7 的原样反馈：毛玻璃仍描边，旧汐光仍沿外轮廓走状态线；其余皮肤保持原有内部指示。
+        h.app.settings.pet=false;
+        h.media=crate::smtc::NowPlaying{source:"cloudmusic.exe".into(),title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+        for _ in 0..48 {h.frame(vec![egui::Event::PointerGone]);}
+        let active=outer_strokes(&h,h.hit);
+        let expected=matches!(skin,Skin::GlassLight|Skin::GlassDark|Skin::Tide);
+        let mut strokes=Vec::new();
+        for clipped in &h.shapes {painted_strokes(&clipped.shape,&mut strokes);}
+        assert_eq!(!active.is_empty(),expected,"{skin:?}/{shape:?}/{dock:?} 的运行态轮廓反馈未按原样保留：{active:?}；playing={} title={:?} region={:?} hit={:?} strokes={strokes:?}",h.media.playing,h.media.title,h.region,h.hit);
+    }}}
+}
+
+#[test]
+fn dragging_to_center_restores_the_original_outline_and_lock_feedback() {
+    use crate::model::{Dock,IslandShape,Skin};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    for skin in Skin::ALL {for shape in IslandShape::ALL {for dock in Dock::ALL {
+        let mut h=H::new();
+        h.app.settings.skin=skin;
+        h.app.settings.island_shape=shape;
+        h.app.settings.dock=dock;
+        h.app.settings.pet=false;
+        for _ in 0..16 {h.frame(vec![egui::Event::PointerGone]);}
+        let body=h.region;
+        h.app.center_guide=1.0;
+        h.app.center_lock_a=1.0;
+        h.app.center_locked=true;
+        h.frame(vec![egui::Event::PointerGone]);
+        assert!(h.app.center_guide>0.05,"{skin:?}/{shape:?}/{dock:?}：应覆盖居中标线可见的阶段");
+        let mut strokes=Vec::new();
+        for clipped in &h.shapes {painted_strokes(&clipped.shape,&mut strokes);}
+        assert!(strokes.iter().any(|&(_,width,alpha)|(width-5.0).abs()<0.01&&alpha>0),"{skin:?}/{shape:?}/{dock:?} 的居中锁定描边被误删；guide={} lock={} region={:?} strokes={strokes:?}",h.app.center_guide,h.app.center_lock_a,h.region);
+        assert!(body.width()>20.0&&body.height()>20.0);
+    }}}
+}
+
+#[test]
+fn lifting_a_skin_during_drag_restores_its_halo_on_both_shapes() {
+    use crate::model::{IslandShape,Skin};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let bounds=crate::display_layout::Bounds{left:0,top:0,right:1920,bottom:1080};
+    for skin in Skin::ALL {for shape in IslandShape::ALL {
+        let mut h=H::new();h.app.settings.skin=skin;h.app.settings.island_shape=shape;
+        let start=island_drag_header(&mut h,bounds,1.0);
+        island_drag_frame(&mut h,bounds,1.0,Some(start),Some(true));
+        for _ in 0..20 {island_drag_frame(&mut h,bounds,1.0,Some(start),None);}
+        assert!(h.app.dragging_position() && !h.app.open,"{skin:?}/{shape:?} 应处于拿起拖动状态");
+        let mut strokes=Vec::new();
+        for clipped in &h.shapes {painted_strokes(&clipped.shape,&mut strokes);}
+        assert!(strokes.iter().any(|&(_,width,alpha)|(width-4.0).abs()<0.01 && alpha>0 && alpha<40),
+            "{skin:?}/{shape:?} 拿起时的双层柔光外晕未恢复");
+    }}
+}
+
+#[test]
+fn settings_resident_preview_restores_original_glass_rim_on_both_shapes() {
+    use crate::model::{IslandShape,Skin};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    for skin in [Skin::GlassLight,Skin::GlassDark] {for shape in IslandShape::ALL {
+        let mut h=H::new();h.app.settings.skin=skin;h.app.settings.island_shape=shape;
+        let mut shapes=Vec::new();
+        for frame in 0..3 {
+            let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(600.0,150.0))),time:Some(frame as f64),..Default::default()};
+            shapes=h.ctx.run(raw,|ctx|{egui::CentralPanel::default().show(ctx,|ui|{h.app.resident_order_settings(ui);});}).shapes;
+        }
+        let mut strokes=Vec::new();
+        for clipped in &shapes {painted_strokes(&clipped.shape,&mut strokes);}
+        assert!(strokes.iter().any(|&(bounds,width,alpha)|bounds.width()>100.0&&bounds.height()>=28.0&&bounds.height()<=34.0&&(width-1.0).abs()<0.01&&alpha==60),
+            "{skin:?}/{shape:?} 的设置页常驻预览线框未恢复：{strokes:?}");
+    }}
+}
+
 #[test]
 fn oled_shift_waits_for_the_panel_to_finish_closing() {
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
@@ -10402,17 +10516,20 @@ fn skin_gallery(){
         }}
     };
     let filter = std::env::var("DAOZAI_SKINS").ok();
+    // 审查静止外观时关掉示例媒体，保留同一套导出入口与背景。
+    let idle = std::env::var_os("DAOZAI_SKIN_PREVIEW_IDLE").is_some();
     let skins = crate::model::Skin::ALL.into_iter()
         .filter(|skin| filter.as_ref().is_none_or(|keys| keys.split(',').any(|key| key == skin.key())));
     for (skin,shape) in skins.flat_map(|s|crate::model::IslandShape::ALL.map(|p|(s,p))) {
         for open in [false,true] {
-            let mut h=H::new();h.app.settings.skin=skin;h.app.settings.island_shape=shape;h.app.settings.pet=true;h.app.opts.pet_idle=0.0;
-            h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:true,..Default::default()};
+            let mut h=H::new();h.app.settings.skin=skin;h.app.settings.island_shape=shape;h.app.settings.pet=true;
+            if idle {h.app.opts.pet_idle=45.0;h.app.pet.last_idle=0.0;} else {h.app.opts.pet_idle=0.0;}
+            h.media=crate::smtc::NowPlaying{title:"Paper Boats".into(),artist:"The Lanterns".into(),position:64.0,duration:201.0,playing:!idle,..Default::default()};
             let mut raster=crate::preview_raster::Raster::new(w,hgt);
             for frame in 0..120 {
                 let t=frame as f64/60.0;
                 let cursor=open.then_some(Pos2::new(WIN_W/2.0,14.0));
-                let env=Env{t,clock:"11:13:00".into(),today:"2026-10-26".into(),date:"10月26日 周一".into(),media:h.media.clone(),cursor,backdrop:Some([0.85,0.62,0.6]),glass_blur:true,..Default::default()};
+                let env=Env{t,clock:"11:13:00".into(),today:"2026-10-26".into(),date:"10月26日 周一".into(),media:h.media.clone(),cursor,backdrop:Some([0.85,0.62,0.6]),glass_blur:true,idle_seconds:idle.then_some(60.0),..Default::default()};
                 let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(crate::app::CANVAS_W,WIN_H))),time:Some(t),
                     viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(2.0),..Default::default()})).collect(),..Default::default()};
                 let mut glass=None;

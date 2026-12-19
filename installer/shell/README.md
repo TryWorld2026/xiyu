@@ -1,6 +1,6 @@
 # 汐屿安装器界面壳
 
-`shell/` 是 preview.4 候选的 WPF 单窗口安装体验，采用钴蓝背景、奶油纸面与珊瑚橙主按钮。它不重写安装引擎：窗口负责进度展示、键盘、安装位置选择、完成与错误提示，实际文件写入、快捷方式、卸载登记与升级逻辑仍由内嵌的已验证 NSIS 引擎执行。
+`shell/` 是 WPF 单窗口安装体验，采用钴蓝背景、奶油纸面与珊瑚橙主按钮。它不重写安装引擎：窗口负责进度展示、键盘、安装位置选择、完成与错误提示，实际文件写入、快捷方式、卸载登记与升级逻辑仍由内嵌的已验证 NSIS 引擎执行。当前版本为 `1.0.0-preview.10`，安装器与主程序仍是未签名预览，更新清单由发布工作流独立签名。
 
 ## 环境
 
@@ -25,11 +25,11 @@
 | `-EnginePath` | 复用已有 NSIS 引擎并复制到输出目录；若目标已是同一文件则跳过复制 |
 | `-AppExe` | 构建新引擎时要内嵌的已构建 `xiyu.exe`；与 `-MakeNSIS` 一起使用 |
 | `-MakeNSIS` | `makensis.exe` 路径；未给时依次读 `MAKENSIS` 环境变量、`PATH` |
-| `-AppVersion` / `-AppFileVersion` | 传给 `installer/setup.nsi` 的版本，默认 `1.0.0-preview.4` / `1.0.0.0` |
+| `-AppVersion` / `-AppFileVersion` | 传给 `installer/setup.nsi` 的版本，默认 `1.0.0-preview.10` / `1.0.0.0` |
 
 若输出目录没有引擎且未指定 `-EnginePath`，`-AppExe` 为必填；脚本不会默默使用某台机器上的绝对路径。NSIS 工具链可用仓库 `scripts/get-nsis.ps1` 获取（固定版本与校验）。`tools/subset-font.py` 记录界面字体的子集来源；编译直接使用 `assets/xiyu-display.ttf`，其许可文本随源码保留。
 
-脚本输出是 lab 构建名，不自动覆盖 GitHub 附件、不调用正式签名、不改写标签。preview.4 会将通过真实界面与安装／卸载验证后的产物整理为发布候选；正式附件名称、校验值与验证边界以 `CHANGELOG.md` 和发布记录为准。
+脚本输出是 lab 构建名，不自动覆盖 GitHub 附件、不调用正式签名、不改写标签。正式发布由 `scripts/package.ps1` 与版本标签工作流调用并整理命名；附件名称、校验值与验证边界以 `CHANGELOG.md` 和发布记录为准。
 
 ## 运行与验证
 

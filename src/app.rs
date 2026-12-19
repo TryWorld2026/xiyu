@@ -1177,6 +1177,8 @@ pub struct App {
     pub(crate) time_island: crate::time_island::State,
     pub(crate) weather_source: crate::weather_source_ui::State,
     pub(crate) updates: crate::updates::State,
+    /// 汐屿自有签名更新：检查、下载校验与退出安装。
+    pub(crate) brand_update: crate::brand_update::State,
     /// 首次启动/从上游迁移时显示一次的品牌欢迎卡片；关闭设置后即消失。
     pub(crate) brand_welcome: Option<crate::brand::LaunchBrand>,
     pub(crate) supporters: crate::supporters::State,
@@ -1186,6 +1188,19 @@ pub struct App {
 }
 
 impl App {
+    /// Carry retired preview settings into the signed updater once. Kept on
+    /// App because the binary entry point cannot access the updater's state.
+    pub fn adopt_legacy_auto_update(&mut self, persist_choice: bool) -> bool {
+        let adopted = self.brand_update.adopt_legacy_auto_default(&mut self.settings.auto_update);
+        if adopted {
+            self.brand_update.set_auto_update(true);
+            if persist_choice {
+                self.brand_update.remember_choice();
+            }
+        }
+        adopted
+    }
+
     pub fn new(ctx: &egui::Context, opts: Options) -> Self {
         theme::load_fonts(ctx);
         egui_extras::install_image_loaders(ctx);
@@ -1199,6 +1214,8 @@ impl App {
         let settings = model::Settings::load();
         let mut updates = crate::updates::State::load(model::config_dir().join("update-check.json"));
         updates.set_auto_update(settings.auto_update);
+        let mut brand_update = crate::brand_update::State::load(model::config_dir().join("brand-update.json"));
+        brand_update.set_auto_update(settings.auto_update);
         crate::locale::set(settings.language);
         let clipboard_on = settings.clipboard_history;
         let (bw, bh) = if settings.minimal { (BAR_W_MIN, BAR_H_MIN) } else { (BAR_W, BAR_H) };
@@ -1398,6 +1415,7 @@ impl App {
             weather_source,
             time_island: Default::default(),
             updates,
+            brand_update,
             brand_welcome: None,
             supporters: crate::supporters::State::new(model::config_dir().join("supporters")),
             performance: Default::default(), resident: Default::default(), resident_power:(None,false),
@@ -2114,9 +2132,11 @@ impl App {
     pub fn start_tray(&self,state:crate::tray::State)->Option<crate::tray::Tray>{
         let layout=self.settings_window.clone();
         let update=self.updates.exit_action();
+        let brand_update=self.brand_update.exit_action();
         // 原生文件选择框会占用界面线程，托盘退出时直接保存最近一次观察到的布局。
         crate::tray::Tray::start_with_exit(state,move||{
             layout.lock().unwrap_or_else(|e|e.into_inner()).close();
+            brand_update.apply();
             update.apply();
         })
     }
@@ -4273,15 +4293,32 @@ impl App {
         Color32::from_white_alpha((255.0*strength).round() as u8)
     }
 
-    /// 绘制岛体（或通知胶囊）的本体：经典皮肤为纯黑；毛玻璃为着色底 + 顶部柔光 + 边缘高光。
+    /// 完全静止空闲时，皮肤本体不描最外圈；展开、切换过渡、拖动与实时状态仍保留原有的轮廓反馈。
+    /// 通知胶囊和设置页的独立预览不属于皮肤静止态，继续使用各自原有的绘制。
+    fn outline_feedback_allowed(&self)->bool {
+        let look=self.tide.appearance();
+        let live=look.signal.is_some() && look.opacity>0.002;
+        let playing=self.media.is_music() && self.media.playing;
+        // 打盹或睡着的小吉祥物属于静止画面；只有醒着、正在互动时才需要轮廓反馈。
+        let pet=self.pet_enabled() && self.pet_a>0.01
+            && (self.pet.reaction.is_some() || !matches!(self.pet.state,crate::pet::PetState::Dozing|crate::pet::PetState::Sleeping));
+        self.open || self.progress()>0.001 || live || playing || self.pomo.running || self.notice.is_some()
+            || self.hud_alpha>0.003 || pet
+            || self.dragging_position() || self.drag_lift.pos.abs()>0.01
+            || self.center_guide>0.004 || self.center_lock_a>0.01 || self.seam_guide>0.01
+    }
+
+    /// 绘制岛体（或通知胶囊）的本体：经典皮肤为纯黑；毛玻璃为着色底 + 顶部柔光；
+    /// 外圈只在原有交互或实时状态中作为反馈出现，静止空闲时不画。
     fn paint_body(&self,painter:&egui::Painter,rect:Rect,flare:f32,flare_h:f32,radius:f32,feather:f32) -> egui::layers::ShapeIdx {
         let skin=self.effective_skin();
+        let outline_feedback=self.outline_feedback_allowed();
         if !self.glassy() && skin==model::Skin::Tide {
             let pill=self.settings.island_shape==model::IslandShape::Pill;
             let notch=if pill {None}else{Some((self.dock(),flare,flare_h))};
             let moving=bar::animations_enabled() && self.tide_hero().is_some();
             let look=self.tide.appearance();
-            return crate::tide::paint_body(painter,rect,radius,notch,feather,if moving {self.t as f32} else {0.0},moving,&look);
+            return crate::tide::paint_body(painter,rect,radius,notch,feather,if moving {self.t as f32} else {0.0},moving,&look,outline_feedback);
         }
         if skin==model::Skin::Fluid {
             let pill=self.settings.island_shape==model::IslandShape::Pill;
@@ -4303,36 +4340,33 @@ impl App {
             }
             return painter.add(egui::Shape::mesh(mesh));
         }
-        // 奶油：纸面由常规皮肤底层负责，其上只留一条暖色潮线；不画发光层。
-        // 潮线在内容换色标记之前绘制，颜色已经是浅底可读的最终值。
-        let warm_moment=!self.glassy() && skin==model::Skin::Cream;
-        let moment_rect_radius=radius;
-        let moment_contour=|painter:&egui::Painter| {
-            if warm_moment {
-                let pill=self.settings.island_shape==model::IslandShape::Pill;
-                let notch=if pill {None}else{Some((self.dock(),flare,flare_h))};
+        // 奶油：纸面就是一块干净的暖色表面，不再沿岛体最外缘描边。
+        // 专注、媒体与待办的状态只在内侧下沿留一条细线，文字和图标保持可读。
+        let warm_indicator=!self.glassy() && skin==model::Skin::Cream;
+        let paint_indicator=|painter:&egui::Painter| {
+            if warm_indicator {
                 let moving=bar::animations_enabled() && self.tide_hero().is_some();
-                crate::tide::paint_warm_contour(painter,rect,moment_rect_radius,notch,if moving {self.t as f32} else {0.0},moving,&self.tide.appearance());
+                crate::tide::paint_warm_indicator(painter,rect,if moving {self.t as f32} else {0.0},moving,&self.tide.appearance());
             }
         };
         if self.settings.island_shape==model::IslandShape::Pill {
             let radius=radius.min(rect.height().min(rect.width())*0.5);
             let fill = painter.rect_filled(rect,radius,self.glass_fill());
-            if skin.is_glass() && rect.height()>=10.0 {
+            if skin.is_glass() && outline_feedback && rect.height()>=10.0 {
                 painter.rect_stroke(rect,radius,egui::Stroke::new(1.0_f32,self.glass_rim()),egui::StrokeKind::Inside);
             }
-            moment_contour(painter);
+            paint_indicator(painter);
             return fill;
         }
         let dock=self.dock();
         if dock!=model::Dock::Top {
             let fill = shape::fill_docked(painter,rect,dock,flare,flare_h,radius,self.glass_fill(),feather);
-            if !skin.is_glass() {moment_contour(painter);return fill;}
+            if !skin.is_glass() {paint_indicator(painter);return fill;}
             if skin==model::Skin::GlassLight {
                 let sheen=Color32::from_white_alpha(15);
                 shape::fill_gradient_docked(painter,rect,dock,flare,flare_h,radius,sheen,Color32::TRANSPARENT,(rect.width()*0.6).min(64.0),feather);
             }
-            if rect.height()>=20.0 && rect.width()>=10.0 {
+            if outline_feedback && rect.height()>=20.0 && rect.width()>=10.0 {
                 let edge=if dock==model::Dock::Bottom {Rect::from_min_max(rect.min+Vec2::splat(0.5),rect.max-Vec2::new(0.5,0.0))}
                     else if dock==model::Dock::Left {Rect::from_min_max(rect.min+Vec2::new(0.0,0.5),rect.max-Vec2::new(0.5,0.5))}
                     else {Rect::from_min_max(rect.min+Vec2::new(0.5,0.5),rect.max-Vec2::new(0.0,0.5))};
@@ -4341,13 +4375,13 @@ impl App {
             return fill;
         }
         let fill = shape::fill(painter,rect,flare,flare_h,radius,self.glass_fill(),feather);
-        if !skin.is_glass() {moment_contour(painter);return fill;}
+        if !skin.is_glass() {paint_indicator(painter);return fill;}
         // 玻璃厚度带来的上亮下暗：顶部白光在前 60% 高度（最多 64 点）内淡出；浅色玻璃更亮。
         if skin==model::Skin::GlassLight {
             let sheen=Color32::from_white_alpha(15);
             shape::fill_gradient(painter,rect,flare,flare_h,radius,sheen,Color32::TRANSPARENT,(rect.height()*0.6).min(64.0),feather);
         }
-        if rect.height()>=10.0 && rect.width()>=20.0 {
+        if outline_feedback && rect.height()>=10.0 && rect.width()>=20.0 {
             let edge=Rect::from_min_max(rect.min+Vec2::new(0.5,0.0),rect.max-Vec2::new(0.5,0.5));
             painter.add(egui::Shape::line(shape::outline(edge,flare,flare_h,(radius-0.5).max(0.0)),egui::Stroke::new(1.0_f32,self.glass_rim())));
         }
