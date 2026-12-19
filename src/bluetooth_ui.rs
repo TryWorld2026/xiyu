@@ -273,7 +273,7 @@ fn unavailable_note(device:&Device)->&'static str {
 }
 
 /// 只识别到接收器不代表读到了外设电量；蓝牙设备原有的手动固定规则不变。
-fn wireless_resident_eligible(device:&Device)->bool {
+pub(crate) fn wireless_resident_eligible(device:&Device)->bool {
     if let Some(level)=device.xbox_battery {return device.connected&&level!=XboxBattery::Unknown;}
     device.kind!=DeviceKind::Receiver24G
         || (device.connected&&device.battery.is_some()&&!stale(device))

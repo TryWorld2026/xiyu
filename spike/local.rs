@@ -1,4 +1,6 @@
 //! 本地开发包的安装、状态及卡片执行。每次操作原子保存一个插件的快照。
+#[path = "../src/plugin_glass_page.rs"]
+mod plugin_glass_page;
 #[path = "plugin_interactions.rs"]
 mod interactions;
 #[cfg(windows)]
@@ -332,6 +334,51 @@ struct Record {
     status_page_settings_hidden: bool,
     #[serde(default, skip_serializing_if = "NoticeHistory::is_empty")]
     notice_history: NoticeHistory,
+}
+
+/// 无线设备玻璃页需要的兼容包展示信息；不携带脚本源码或插件存储。
+#[cfg(windows)]
+pub(crate) enum WirelessGlassReceivers {
+    Available(Vec<((u16, u16), String)>),
+    Unreadable,
+}
+
+#[cfg(windows)]
+pub(crate) struct WirelessGlassInfo {
+    pub(crate) name: String,
+    pub(crate) version: String,
+    pub(crate) enabled: bool,
+    pub(crate) has_settings_info: bool,
+    pub(crate) receivers: WirelessGlassReceivers,
+}
+
+#[cfg(windows)]
+impl LocalPlugins {
+    /// 只读投影旧无线设置中「设备兼容」卡片的数据；与旧页相同，
+    /// 仅显示来自市场且带有已安装包的兼容记录。
+    pub(crate) fn wireless_glass_info(&self) -> Option<WirelessGlassInfo> {
+        let record = self
+            .records
+            .get(WIRELESS_PLUGIN_ID)
+            .filter(|record| record.from_market)?;
+        let package = record.package.as_ref()?;
+        let receivers = match package.wireless_table() {
+            Ok(table) => WirelessGlassReceivers::Available(
+                table
+                    .receivers()
+                    .map(|((vid, pid), name)| ((vid, pid), name.to_string()))
+                    .collect(),
+            ),
+            Err(_) => WirelessGlassReceivers::Unreadable,
+        };
+        Some(WirelessGlassInfo {
+            name: package.manifest.name.clone(),
+            version: package.manifest.version.clone(),
+            enabled: record.enabled,
+            has_settings_info: package.manifest.settings_info.is_some(),
+            receivers,
+        })
+    }
 }
 
 fn is_false(value: &bool) -> bool {
@@ -1635,6 +1682,7 @@ pub struct LocalPlugins {
     card_index: usize,
     #[cfg(feature = "sdk-material")]
     selected_material: Option<String>,
+    glass: plugin_glass_page::State,
 }
 impl LocalPlugins {
     pub fn open(dir: PathBuf) -> Self {
@@ -1695,6 +1743,7 @@ impl LocalPlugins {
             focus: None,
             drafts: BTreeMap::new(),
             card_index: 0,
+            glass: plugin_glass_page::State::default(),
         };
         let read = (|| -> Result<()> {
             fs::create_dir_all(&s.dir)?;
@@ -2078,6 +2127,121 @@ impl LocalPlugins {
         self.forget_view(id);
         Ok(())
     }
+
+    /// 玻璃设置页只读取已安装插件的展示信息，不把脚本源码、存储或权限细节交给前端。
+    pub(crate) fn web_catalog(&self) -> Vec<(String, String, String, String, bool)> {
+        self.records.iter().filter_map(|(id, record)| {
+            let package = record.package.as_ref()?;
+            let manifest = &package.manifest;
+            Some((id.clone(), manifest.name.clone(), manifest.author.clone(), manifest.version.clone(), record.enabled))
+        }).collect()
+    }
+
+    /// 启用走原有校验、持久化与观察者通知；失败文案原样交还设置页。
+    pub(crate) fn web_enable(&mut self, id: &str, on: bool) -> Result<()> { self.enable(id, on) }
+
+    /// 玻璃设置页的插件详情：只暴露展示信息、声明式字段和宿主已批准的值。
+    pub(crate) fn web_detail(&self, id: &str) -> Result<Value> {
+        let record = self.installed(id)?;
+        let manifest = &record.package.as_ref().unwrap().manifest;
+        let fields: Vec<Value> = manifest.settings.iter().map(|field| {
+            let mut value = serde_json::to_value(field).unwrap_or(Value::Null);
+            if let Some(object) = value.as_object_mut() {
+                let current = record.values.get(&field.key).unwrap_or(&field.default);
+                object.insert("value".into(), Value::String(current.clone()));
+            }
+            value
+        }).collect();
+        #[cfg(windows)]
+        let (revoked, update, review_pending) = (
+            record.market_revoked,
+            self.market_update(id).map(|(_, version)| version),
+            self.market_file_update.as_ref().is_some_and(|pending| pending.id == id),
+        );
+        #[cfg(not(windows))]
+        let (revoked, update, review_pending) = (false, None::<String>, false);
+        Ok(json!({
+            "id": id, "name": manifest.name, "author": manifest.author, "version": manifest.version,
+            "enabled": record.enabled, "owner": manifest.owner, "runtime": manifest.runtime,
+            "api": manifest.api, "from_market": record.from_market, "revoked": revoked,
+            "update": update, "review_pending": review_pending,
+            "error": self.errors.get(id), "fields": fields,
+            "has_data": !record.storage.is_null(),
+        }))
+    }
+
+    /// 修改一个声明式字段，再由原有 save 校验整份值并完成持久化与运行时通知。
+    pub(crate) fn web_save_field(&mut self, id: &str, key: &str, value: &Value) -> Result<()> {
+        let record = self.installed(id)?;
+        let manifest = &record.package.as_ref().unwrap().manifest;
+        let field = manifest.settings.iter().find(|field| field.key == key)
+            .ok_or_else(|| fail("这个插件没有该设置项"))?;
+        let text = match field.kind.as_str() {
+            "switch" => value.as_bool().map(|on| if on { String::from("true") } else { String::from("false") })
+                .ok_or_else(|| fail("这个字段需要一个开关值"))?,
+            "number" => {
+                let number = value.as_f64().ok_or_else(|| fail("这个字段需要一个数字"))?;
+                if !number.is_finite() { return Err(fail("请输入有效数字")); }
+                let min = f64::from(field.min.unwrap_or(f32::MIN));
+                let max = f64::from(field.max.unwrap_or(f32::MAX));
+                if number < min || number > max { return Err(fail("数值超出允许范围")); }
+                if let Some(precision) = field.precision {
+                    format!("{:.*}", precision as usize, number)
+                } else if field.step.is_some_and(|step| step >= 1.0) {
+                    format!("{}", number.round())
+                } else {
+                    let formatted = format!("{:.3}", number);
+                    let trimmed = formatted.trim_end_matches('0').trim_end_matches('.');
+                    String::from(trimmed)
+                }
+            }
+            _ => value.as_str().map(str::to_owned)
+                .ok_or_else(|| fail("这个字段需要文本值"))?,
+        };
+        if !valid_field(field, &text) {
+            return Err(fail(match field.kind.as_str() {
+                "number" => "请检查数值范围、步进和小数位数",
+                "date" => "日期格式应为 年-月-日，例如 2026-12-19",
+                "time" => "时间格式应为 时:分，例如 09:30",
+                "choice" => "请选择列出的选项",
+                "weekdays" => "星期应为 1 到 7 的不重复数字，用逗号分隔",
+                _ => "请检查设置内容是否符合插件要求",
+            }));
+        }
+        if record.values.get(key).is_some_and(|current| current == &text) {
+            return Ok(());
+        }
+        let mut values = record.values.clone();
+        values.insert(String::from(key), text);
+        self.save(id, values)?;
+        self.drafts.remove(id);
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    pub(crate) fn web_poll_market(&mut self) { self.poll_market(); }
+    #[cfg(not(windows))]
+    pub(crate) fn web_poll_market(&mut self) {}
+
+    #[cfg(windows)]
+    pub(crate) fn web_market_active(&self) -> bool { self.market_job.is_some() }
+    #[cfg(not(windows))]
+    pub(crate) fn web_market_active(&self) -> bool { false }
+
+    #[cfg(windows)]
+    pub(crate) fn web_update(&mut self, id: &str) -> Result<String> {
+        let (official, version) = self.market_update(id).ok_or_else(|| fail("当前没有可用的插件更新"))?;
+        self.market_action(official, id)?;
+        Ok(version)
+    }
+    #[cfg(not(windows))]
+    pub(crate) fn web_update(&mut self, _id: &str) -> Result<String> { Err(fail("当前平台不支持插件市场更新")) }
+
+    pub(crate) fn web_uninstall(&mut self, id: &str, keep: bool) -> Result<()> {
+        self.uninstall(id, keep)
+    }
+
+    pub(crate) fn web_market_notice(&self) -> &str { &self.notice }
 
     pub(crate) fn set_status_page_enabled(&mut self, id: &str, on: bool) -> Result<()> {
         self.set_status_page_display(id, on, false)

@@ -43,7 +43,7 @@ struct PreparedMarketRecord {
 }
 
 pub(super) struct PendingFileUpdate {
-    id: String,
+    pub(super) id: String,
     record: Record,
     sha256: String,
 }

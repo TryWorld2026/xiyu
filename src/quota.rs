@@ -243,6 +243,119 @@ impl Config {
         }
         Ok(added)
     }
+    fn credential_slot(provider:Provider,credential:&Credential)->String{
+        let subject=credential.identity.as_deref().map(str::to_owned).unwrap_or_else(||format!("token:{}",credential.token));
+        let digest=ring::digest::digest(&ring::digest::SHA256,format!("local-import:{}:{}",provider.name(),subject).as_bytes());
+        digest.as_ref().iter().map(|byte|format!("{byte:02x}")).collect()
+    }
+
+    fn replace_import_source(&mut self,index:usize,provider:Provider,source:PathBuf)->Result<(),String>{
+        if self.accounts[index].source==source{return Err("所选登录文件与原账号当前来源相同，无需重连。".into());}
+        self.accounts[index].source=source;
+        Ok(())
+    }
+
+    /// 玻璃设置里针对已有账号的登录文件重连：先核验新来源属于同一账号，再仅更新该账号的来源。
+    /// 失败时不修改任何账号；不会调用会新增账号的 `add` / `import_*`。
+    pub(crate) fn reconnect_import(&mut self,provider:Provider,target_id:&str,path:&Path)->Result<(),String>{
+        if !matches!(provider,Provider::Codex|Provider::Kimi|Provider::Claude|Provider::GrokBot){
+            return Err("当前服务不使用登录文件重连。".into());
+        }
+        let index=self.accounts.iter().position(|account|account.id==target_id)
+            .ok_or("原账号已不存在，请刷新列表后重试。")?;
+        if self.accounts[index].provider!=provider{return Err("重连时不能更改服务类型。".into());}
+        let old=self.accounts[index].clone();
+        match provider{
+            Provider::GrokBot=>{
+                if old.source.as_os_str().is_empty()&&old.slot.is_some(){
+                    return Err("原账号使用浏览器授权，不能用登录文件重连；请新增账号或继续使用浏览器登录。".into());
+                }
+                let target_slot=old.slot.as_deref().ok_or("原账号尚无已核验的 Grok 身份，无法确认所选文件属于同一账号；请新增账号。")?;
+                let profiles=grok::profiles(path)?;
+                if !profiles.iter().any(|profile|profile.slot==target_slot){
+                    return Err("所选登录文件不包含原账号身份，未更改配置。".into());
+                }
+                if self.accounts.iter().enumerate().any(|(i,account)|i!=index&&account.provider==Provider::GrokBot&&account.slot.as_deref()==Some(target_slot)){
+                    return Err("这个 Grok 账号已经存在于其他条目，未更改配置。".into());
+                }
+                let canonical=fs::canonicalize(path).map_err(|_|"无法读取所选登录文件".to_string())?;
+                self.replace_import_source(index,provider,canonical)?;
+            }
+            Provider::Claude=>{
+                let target_slot=old.slot.as_deref().ok_or("原账号尚未绑定 Claude 本地身份，无法确认所选记录属于同一账号；请新增账号。")?;
+                let profiles=claude::profiles(path)?;
+                if !profiles.iter().any(|profile|profile.slot==target_slot){
+                    return Err("所选本地记录属于另一个 Claude 账号，未更改配置。".into());
+                }
+                if self.accounts.iter().enumerate().any(|(i,account)|i!=index&&account.provider==Provider::Claude&&account.slot.as_deref()==Some(target_slot)){
+                    return Err("这个 Claude 账号已经存在于其他条目，未更改配置。".into());
+                }
+                let local=claude::local_source(path);
+                let source=fs::canonicalize(&local).unwrap_or_else(|_|local.parent().and_then(|parent|fs::canonicalize(parent).ok()).and_then(|parent|local.file_name().map(|name|parent.join(name))).unwrap_or_else(||local.clone()));
+                self.replace_import_source(index,provider,source)?;
+            }
+            Provider::Codex|Provider::Kimi=>{
+                let existing=credentials(provider,&old.source).map_err(|_|"无法读取原账号的登录凭据，无法确认新旧文件属于同一账号；请恢复原登录文件或新增账号。".to_string())?;
+                let fresh=credentials(provider,path)?;
+                if !same_login(&existing,&fresh){
+                    return Err("所选登录文件属于另一个账号，与原账号身份不一致，未更改配置。".into());
+                }
+                let slot=Self::credential_slot(provider,&fresh);
+                if self.accounts.iter().enumerate().any(|(i,account)|i!=index&&account.provider==provider&&(account.slot.as_deref()==Some(slot.as_str())||account_credentials(account).ok().is_some_and(|credential|same_login(&credential,&fresh)))){
+                    return Err("这个账号已经添加到其他条目，未更改配置。".into());
+                }
+                let source=fs::canonicalize(path).map_err(|_|"无法读取所选登录文件".to_string())?;
+                if old.source==source{return Err("所选登录文件与原账号当前来源相同，无需重连。".into());}
+                let account=&mut self.accounts[index];
+                account.source=source;
+                account.slot=Some(slot);
+            }
+            _=>unreachable!(),
+        }
+        Ok(())
+    }
+
+    /// Claude 的本机来源开通/读取也遵循原账号身份校验，只更新指定账号，不批量导入其他账号。
+    pub(crate) fn reconnect_claude_local(&mut self,target_id:&str,kind:&str)->Result<(),String>{
+        let index=self.accounts.iter().position(|account|account.id==target_id)
+            .ok_or("原账号已不存在，请刷新列表后重试。")?;
+        if self.accounts[index].provider!=Provider::Claude{return Err("重连时不能更改服务类型。".into());}
+        let old=self.accounts[index].clone();
+        let old_slot=old.slot.as_deref().ok_or("原账号尚未绑定 Claude 本地身份，无法确认本机记录属于同一账号；请新增账号。")?;
+        if self.accounts.iter().enumerate().any(|(i,account)|i!=index&&account.provider==Provider::Claude&&account.slot.as_deref()==Some(old_slot)){
+            return Err("这个 Claude 账号已经存在于其他条目，未更改配置。".into());
+        }
+        match kind{
+            "desktop"=>{
+                let roaming=std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default();
+                let local=std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_default();
+                let mut same_source=false;
+                for path in claude::paths(&roaming,&local){
+                    let Ok(profiles)=claude::profiles(&path) else{continue;};
+                    if !profiles.iter().any(|profile|profile.slot==old_slot){continue;}
+                    let source=fs::canonicalize(&path).unwrap_or_else(|_|path.clone());
+                    if source==old.source{same_source=true;continue;}
+                    self.accounts[index].source=source;
+                    return Ok(());
+                }
+                if same_source{return Err("当前 Claude 桌面版记录已是原账号来源，无需重连。".into());}
+                Err("未找到与原账号身份匹配且当前可读取的 Claude 桌面版记录；请确认该账号已在桌面版打开用量页面。".into())
+            }
+            "code"=>{
+                let path=claude::code_path();
+                let profiles=claude::profiles(&path)?;
+                if !profiles.iter().any(|profile|profile.slot==old_slot){
+                    return Err("当前 Claude Code 登录的不是原账号，未启用采集或更改配置。".into());
+                }
+                claude::install_code_collector(&path)?;
+                let source=fs::canonicalize(&path).unwrap_or_else(|_|path.clone());
+                self.accounts[index].source=source;
+                Ok(())
+            }
+            _=>Err("不支持的 Claude 本机来源类型。".into()),
+        }
+    }
+
     pub(crate) fn connect_claude_code(&mut self,alias:&str)->Result<usize,String>{
         let path=claude::code_path();claude::install_code_collector(&path)?;self.import_claude(&path,alias)
     }
@@ -915,4 +1028,176 @@ fn fetch_subscription_at(agent:&ureq::Agent,account:&Account,url:&str)->Result<S
     }
 
     #[test] fn multi_account_config_keeps_sources_and_selection_separate(){let mut c=Config::default();for n in 1..=2{c.accounts.push(Account{id:n.to_string(),provider:Provider::Codex,alias:format!("账号 {n}"),source:PathBuf::from(format!("profile-{n}/auth.json")),slot:None,enabled:true,pinned:true});}c.selected="2".into();let raw=c.json();assert_eq!(Config::from_json(&raw),c);assert_eq!(c.selected_index(),Some(1));assert_eq!(c.pinned_indices(),vec![0,1]);assert!(!raw.to_string().contains("access_token"));}
+}
+
+#[cfg(test)]
+mod reconnect_import_tests {
+    use super::*;
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+        let path = std::env::temp_dir().join(format!("daozai-import-reconnect-{name}-{}-{stamp}", std::process::id()));
+        fs::create_dir_all(&path).unwrap();
+        path
+    }
+
+    fn jwt(subject: &str) -> String {
+        use base64::Engine;
+        let payload = json!({"sub": subject, "exp": 4102444800u64});
+        let encoded = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload.to_string().as_bytes());
+        format!("header.{encoded}.signature")
+    }
+
+    fn write_login(path: &Path, token: &str, account_id: Option<&str>) {
+        let body = match account_id {
+            Some(id) => json!({"tokens": {"access_token": token, "account_id": id}}),
+            None => json!({"access_token": token}),
+        };
+        fs::write(path, serde_json::to_vec(&body).unwrap()).unwrap();
+    }
+
+    fn account(id: &str, provider: Provider, alias: &str, source: &Path) -> Account {
+        Account { id: id.into(), provider, alias: alias.into(), source: source.to_path_buf(), slot: Some("legacy-slot".into()), enabled: false, pinned: true }
+    }
+
+    #[test]
+    fn imported_codex_reconnect_updates_only_the_original_account() {
+        let dir = temp_dir("codex");
+        let old = dir.join("old.json");
+        let new = dir.join("new.json");
+        let other = dir.join("other.json");
+        write_login(&old, &jwt("user-codex"), Some("acct-codex"));
+        let new_token = jwt("user-codex");
+        write_login(&new, &new_token, Some("acct-codex"));
+        write_login(&other, &jwt("other-user"), Some("acct-other"));
+
+        let mut config = Config::default();
+        config.accounts.push(account("codex-original", Provider::Codex, "我的 Codex", &old));
+        let expected = Config::credential_slot(Provider::Codex, &credentials(Provider::Codex, &new).unwrap());
+        config.reconnect_import(Provider::Codex, "codex-original", &new).unwrap();
+        assert_eq!(config.accounts.len(), 1);
+        let saved = &config.accounts[0];
+        assert_eq!(saved.id, "codex-original");
+        assert_eq!(saved.alias, "我的 Codex");
+        assert!(!saved.enabled && saved.pinned);
+        assert_eq!(saved.source, fs::canonicalize(&new).unwrap());
+        assert_eq!(saved.slot.as_deref(), Some(expected.as_str()));
+
+        let unchanged = config.json();
+        let error = config.reconnect_import(Provider::Codex, "codex-original", &other).unwrap_err();
+        assert!(error.contains("另一个账号"), "{error}");
+        assert_eq!(config.json(), unchanged);
+        let same = fs::canonicalize(&new).unwrap();
+        let error = config.reconnect_import(Provider::Codex, "codex-original", &same).unwrap_err();
+        assert!(error.contains("无需重连"), "{error}");
+        assert_eq!(config.json(), unchanged);
+    }
+
+    #[test]
+    fn imported_kimi_reconnect_matches_jwt_identity_and_refuses_duplicate_owner() {
+        let dir = temp_dir("kimi");
+        let old = dir.join("old.json");
+        let new = dir.join("new.json");
+        let other = dir.join("other.json");
+        write_login(&old, &jwt("kimi-user"), None);
+        let new_token = jwt("kimi-user");
+        write_login(&new, &new_token, None);
+        write_login(&other, &jwt("kimi-user"), None);
+        let mut config = Config::default();
+        config.accounts.push(account("kimi-original", Provider::Kimi, "我的 Kimi", &old));
+        let expected = Config::credential_slot(Provider::Kimi, &credentials(Provider::Kimi, &new).unwrap());
+        config.reconnect_import(Provider::Kimi, "kimi-original", &new).unwrap();
+        assert_eq!(config.accounts.len(), 1);
+        assert_eq!(config.accounts[0].slot.as_deref(), Some(expected.as_str()));
+        assert_eq!(config.accounts[0].source, fs::canonicalize(&new).unwrap());
+
+        let other_slot = Config::credential_slot(Provider::Kimi, &credentials(Provider::Kimi, &other).unwrap());
+        let mut duplicate = Config::default();
+        duplicate.accounts.push(account("kimi-original", Provider::Kimi, "原账号", &old));
+        let mut extra = account("kimi-other", Provider::Kimi, "重复账号", &other);
+        extra.slot = Some(other_slot);
+        duplicate.accounts.push(extra);
+        let unchanged = duplicate.json();
+        let error = duplicate.reconnect_import(Provider::Kimi, "kimi-original", &new).unwrap_err();
+        assert!(error.contains("其他条目"), "{error}");
+        assert_eq!(duplicate.json(), unchanged);
+    }
+
+    #[test]
+    fn oauth_only_grok_cannot_be_replaced_by_a_login_file() {
+        let mut config = Config::default();
+        let mut oauth = account("grok-oauth", Provider::GrokBot, "Grok", Path::new(""));
+        oauth.source = PathBuf::new();
+        oauth.slot = Some("a".repeat(64));
+        config.accounts.push(oauth);
+        let unchanged = config.json();
+        let error = config.reconnect_import(Provider::GrokBot, "grok-oauth", Path::new("missing.json")).unwrap_err();
+        assert!(error.contains("浏览器授权"), "{error}");
+        assert_eq!(config.json(), unchanged);
+    }
+
+    #[test]
+    fn codex_reconnect_refuses_another_entry_with_the_same_slot_even_if_its_source_is_unreadable() {
+        let dir = temp_dir("codex-slot");
+        let old = dir.join("old.json");
+        let new = dir.join("new.json");
+        write_login(&old, &jwt("user-codex"), Some("acct-codex"));
+        write_login(&new, &jwt("user-codex"), Some("acct-codex"));
+        let expected = Config::credential_slot(Provider::Codex, &credentials(Provider::Codex, &new).unwrap());
+        let mut config = Config::default();
+        config.accounts.push(account("codex-original", Provider::Codex, "原账号", &old));
+        let mut other = account("codex-other", Provider::Codex, "另一条目", &dir.join("missing.json"));
+        other.slot = Some(expected);
+        config.accounts.push(other);
+        let unchanged = config.json();
+        let error = config.reconnect_import(Provider::Codex, "codex-original", &new).unwrap_err();
+        assert!(error.contains("其他条目"), "{error}");
+        assert_eq!(config.json(), unchanged);
+    }
+
+    #[test]
+    fn claude_file_reconnect_requires_matching_identity_and_preserves_original_metadata() {
+        let dir = temp_dir("claude-identity");
+        let old_dir = dir.join("old");
+        let new_dir = dir.join("new");
+        let other_dir = dir.join("other");
+        for path in [&old_dir, &new_dir, &other_dir] {
+            fs::create_dir_all(path).unwrap();
+        }
+        let identity = |owner: &str, org: &str| json!({"oauthAccount": {"accountUuid": owner, "organizationUuid": org}}).to_string();
+        fs::write(old_dir.join(".claude.json"), identity("owner-a", "org-a").to_string()).unwrap();
+        fs::write(new_dir.join(".claude.json"), identity("owner-a", "org-a").to_string()).unwrap();
+        fs::write(other_dir.join(".claude.json"), identity("owner-b", "org-a").to_string()).unwrap();
+        let old = old_dir.join("daozai-usage.json");
+        let new = new_dir.join("daozai-usage.json");
+        let other = other_dir.join("daozai-usage.json");
+        // 重连的目标必须是已经存在的本地文件；身份槽位由同目录的 .claude.json 决定。
+        for path in [&old, &new, &other] {
+            fs::write(path, b"{}").unwrap();
+        }
+        let slot = claude::profiles(&new).unwrap()[0].slot.clone();
+        let mut config = Config::default();
+        let mut original = account("claude-original", Provider::Claude, "我的 Claude", &old);
+        original.slot = Some(slot.clone());
+        config.accounts.push(original);
+        config.colors.insert("claude-original".into(), Accent::Gold);
+
+        config.reconnect_import(Provider::Claude, "claude-original", &new).unwrap();
+        assert_eq!(config.accounts.len(), 1);
+        let saved = &config.accounts[0];
+        assert_eq!(saved.id, "claude-original");
+        assert_eq!(saved.alias, "我的 Claude");
+        assert!(!saved.enabled && saved.pinned);
+        assert_eq!(saved.slot.as_deref(), Some(slot.as_str()));
+        assert_eq!(saved.source, fs::canonicalize(&new).unwrap());
+        assert_eq!(config.colors["claude-original"], Accent::Gold);
+
+        let unchanged = config.json();
+        let error = config.reconnect_import(Provider::Claude, "claude-original", &other).unwrap_err();
+        assert!(error.contains("另一个 Claude 账号"), "{error}");
+        assert_eq!(config.json(), unchanged);
+        let error = config.reconnect_import(Provider::Codex, "claude-original", &new).unwrap_err();
+        assert!(error.contains("服务类型"), "{error}");
+        assert_eq!(config.json(), unchanged);
+    }
 }

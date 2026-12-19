@@ -6,7 +6,11 @@ use std::{
     os::windows::process::CommandExt,
     path::PathBuf,
     process::{Child, Command, Stdio},
-    sync::mpsc::{self, Receiver},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        mpsc::{self, Receiver},
+        Mutex,
+    },
     time::{Duration, Instant},
 };
 
@@ -150,6 +154,61 @@ pub struct RendererStatus {
     pub ready: bool,
     pub plow: bool,
     pub playing: bool,
+}
+
+// 设置玻璃页与宿主渲染循环之间的最小桥：只共享已保存的选项、只读状态和待执行动作。
+// 选项始终先成功写盘，再通知渲染循环重新加载；动作只是排队，成功提示不得声称已经执行。
+static EXTERNAL_REVISION: AtomicU64 = AtomicU64::new(0);
+static EXTERNAL_OPTIONS: Mutex<Option<SnowOptions>> = Mutex::new(None);
+static EXTERNAL_STATUS: Mutex<RendererStatus> = Mutex::new(RendererStatus {
+    ready: false,
+    plow: false,
+    playing: false,
+});
+static EXTERNAL_ACTIONS: Mutex<Vec<SnowAction>> = Mutex::new(Vec::new());
+
+pub(crate) fn sync_external_options(options: SnowOptions) {
+    if let Ok(mut cached) = EXTERNAL_OPTIONS.lock() {
+        *cached = Some(options);
+    }
+}
+
+/// 在选项已成功保存后发布，让宿主渲染循环在下一次帧请求时重新加载。
+/// 返回 false 表示缓存或唤醒通道不可用，调用方必须如实报告“已保存但未刷新”。
+pub(crate) fn publish_external_options(options: SnowOptions) -> bool {
+    let cached = EXTERNAL_OPTIONS.lock().map(|mut cached| {
+        *cached = Some(options);
+    }).is_ok();
+    if cached {
+        EXTERNAL_REVISION.fetch_add(1, Ordering::SeqCst);
+    }
+    cached
+}
+
+pub(crate) fn external_revision() -> u64 {
+    EXTERNAL_REVISION.load(Ordering::SeqCst)
+}
+
+pub(crate) fn external_options() -> Option<SnowOptions> {
+    EXTERNAL_OPTIONS.lock().ok().and_then(|cached| *cached)
+}
+
+pub(crate) fn set_external_status(status: RendererStatus) {
+    if let Ok(mut cached) = EXTERNAL_STATUS.lock() {
+        *cached = status;
+    }
+}
+
+pub(crate) fn external_status() -> RendererStatus {
+    EXTERNAL_STATUS.lock().map(|status| *status).unwrap_or_default()
+}
+
+pub(crate) fn queue_external_action(action: SnowAction) -> bool {
+    EXTERNAL_ACTIONS.lock().map(|mut actions| actions.push(action)).is_ok()
+}
+
+pub(crate) fn take_external_actions() -> Vec<SnowAction> {
+    EXTERNAL_ACTIONS.lock().map(|mut actions| std::mem::take(&mut *actions)).unwrap_or_default()
 }
 
 #[derive(Default)]

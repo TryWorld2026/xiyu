@@ -1,7 +1,7 @@
 //! DeepSeek API 余额与系统凭据存储。
 use super::{Account,Snapshot};
 use serde_json::Value;
-use std::{io::Read,sync::mpsc};
+use std::{io::Read,sync::{mpsc,Arc,atomic::{AtomicBool,Ordering}}};
 
 #[derive(Clone,Debug)]
 #[derive(serde::Serialize,serde::Deserialize)]
@@ -53,6 +53,11 @@ pub fn forget(account:&Account){
     if let Some(slot)=&account.slot{if let Ok(entry)=credential(slot){let _=entry.delete_credential();}}
     #[cfg(not(windows))] let _=account;
 }
+pub(crate) fn forget_slot(slot:&str){
+    #[cfg(windows)]
+    if let Ok(entry)=credential(slot){let _=entry.delete_credential();}
+    #[cfg(not(windows))] let _=slot;
+}
 fn response_error(status:u16)->(String,u64){
     match status{
         401=>("本次认证失败（401），请先重试".into(),0),
@@ -74,17 +79,34 @@ pub fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>
     request(agent,&load(slot).map_err(|e|(e,0))?)
 }
 pub struct Connected {pub slot:String,pub label:String,pub snapshot:Snapshot}
-pub struct Connect {rx:mpsc::Receiver<Result<Connected,String>>}
+/// A verified key held only in memory. Persisting it is a separate, cancellable
+/// step performed by the settings host while the owning form is still current.
+pub struct Validated {label:String,snapshot:Snapshot,key:String}
+impl Validated {
+    /// 仅计算将用于保存凭据的槽位，不读取或写入系统凭据。
+    pub fn candidate_slot(&self)->String{
+        ring::digest::digest(&ring::digest::SHA256,self.key.as_bytes())
+            .as_ref().iter().map(|b|format!("{b:02x}")).collect()
+    }
+    pub fn finish(self)->Result<Connected,String>{
+        let slot=self.candidate_slot();
+        save(&slot,&self.key)?;
+        Ok(Connected{slot,label:self.label,snapshot:self.snapshot})
+    }
+}
+pub struct Connect {rx:mpsc::Receiver<Result<Validated,String>>,cancel:Arc<AtomicBool>}
+impl Drop for Connect {fn drop(&mut self){self.cancel.store(true,Ordering::Release);}}
 impl Connect {
     pub fn start(alias:String,key:String)->Self{
-        let(tx,rx)=mpsc::channel();std::thread::spawn(move||{let result=(||{
+        let(tx,rx)=mpsc::channel();let cancel=Arc::new(AtomicBool::new(false));let worker_cancel=cancel.clone();
+        std::thread::spawn(move||{let result=(||{
             let key=key.trim();if key.is_empty()||key.chars().any(char::is_whitespace){return Err("请输入有效的 API Key".into());}
             let snapshot=request(&super::http_agent(),key).map_err(|e|e.0)?;
-            let digest=ring::digest::digest(&ring::digest::SHA256,key.as_bytes());let slot=digest.as_ref().iter().map(|b|format!("{b:02x}")).collect::<String>();
-            save(&slot,key)?;Ok(Connected{slot,label:if alias.trim().is_empty(){"DeepSeek".into()}else{alias.trim().into()},snapshot})
-        })();let _=tx.send(result);});Self{rx}
+            if worker_cancel.load(Ordering::Acquire){return Err("已取消连接".into());}
+            Ok(Validated{label:if alias.trim().is_empty(){"DeepSeek".into()}else{alias.trim().into()},snapshot,key:key.into()})
+        })();let _=tx.send(result);});Self{rx,cancel}
     }
-    pub fn poll(&self)->Option<Result<Connected,String>>{self.rx.try_recv().ok()}
+    pub fn poll(&self)->Option<Result<Validated,String>>{self.rx.try_recv().ok()}
 }
 #[cfg(test)]
 mod tests {

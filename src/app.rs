@@ -807,8 +807,8 @@ pub(crate) struct TaskCalendarState {
 }
 
 pub(crate) struct TaskCalendarFeed {
-    config: calendar::Config,
-    dedicated: bool,
+    pub(crate) config: calendar::Config,
+    pub(crate) dedicated: bool,
     pub batch: Option<calendar::TaskBatch>,
     pub error: String,
 }
@@ -1090,6 +1090,11 @@ pub struct App {
     horizontal_width: f32,
     pub(crate) settings_focus_requested:bool,
     pub(crate) settings_tab:usize,
+    /// 玻璃设置的宿主页面路由；与 settings_tab 分离，后者仍供旧业务入口设置目标。
+    #[cfg(all(windows, feature="settings-web"))]
+    glass_route_page: Option<String>,
+    #[cfg(all(windows, feature="settings-web"))]
+    glass_route_stamp: u64,
     #[cfg(feature="sdk-js")]
     pub(crate) settings_plugin:Option<String>,
     pub(crate) settings_category:usize,
@@ -1355,7 +1360,7 @@ impl App {
             mouse_passthrough_enabled: false,
             #[cfg(windows)]
             island_hotkey_error: false,
-            forced_open_until:0.0, settings_open:false, settings_window:std::sync::Arc::new(std::sync::Mutex::new(crate::settings_window::State::load())), displays:Vec::new(), browser_at_top:false, browser_minimal_active:false, glass_tint:0.0, fluid:Default::default(), fluid_origin:Pos2::ZERO, fluid_art:None, fluid_title:String::new(), screen:None, horizontal_width:WIN_W, settings_focus_requested:false, settings_tab:0, settings_category:0, messenger_statuses:Default::default(), notification_apps:model::NotificationApps::load(), subpage:None, task_dialog:None,
+            forced_open_until:0.0, settings_open:false, settings_window:std::sync::Arc::new(std::sync::Mutex::new(crate::settings_window::State::load())), displays:Vec::new(), browser_at_top:false, browser_minimal_active:false, glass_tint:0.0, fluid:Default::default(), fluid_origin:Pos2::ZERO, fluid_art:None, fluid_title:String::new(), screen:None, horizontal_width:WIN_W, settings_focus_requested:false, settings_tab:0, #[cfg(feature="settings-web")] glass_route_page:None, #[cfg(feature="settings-web")] glass_route_stamp:0, settings_category:0, messenger_statuses:Default::default(), notification_apps:model::NotificationApps::load(), subpage:None, task_dialog:None,
             listener_status: crate::tr!("尚未连接", "Not connected").into(),
             notification_bell_until: 0.0, notification_bell_at: -10.0, notice: None, hud_notice: None, hud_alpha: 0.0, notice_width:Spring::new(0.0,CLOSE.0,CLOSE.1), notice_details:false, pending_messengers:Vec::new(), messenger_scroll:0.0, alerts: Default::default(), history: Default::default(), pending: vec![],
             #[cfg(windows)]
@@ -2120,6 +2125,17 @@ impl App {
         self.mouse_passthrough_enabled.then_some(self.settings.mouse_passthrough_key)
     }
 
+    /// 玻璃设置页写回鼠标穿透开关；实际生效在每帧末尾统一同步给原生层。
+    pub fn set_mouse_passthrough_enabled(&mut self, enabled: bool) {
+        self.mouse_passthrough_enabled = enabled;
+    }
+
+    /// 收起设置窗口后清掉焦点请求，避免下次打开时旧 egui 视口抢焦点。
+    pub fn finish_settings(&mut self) {
+        self.settings_open = false;
+        self.settings_focus_requested = false;
+    }
+
     /// Show the one-time brand note in the About tab. Kept as a method so the
     /// window entry point doesn't need to reach into the settings layout state.
     pub fn show_brand_welcome(&mut self, launch: crate::brand::LaunchBrand) {
@@ -2128,11 +2144,82 @@ impl App {
         self.open_settings();
     }
 
+    /// 是否还有尚未确认的首次启动/迁移说明。
+    pub fn has_brand_welcome(&self) -> bool {
+        self.brand_welcome.is_some()
+    }
+
+    /// 玻璃设置页使用的一次性欢迎文案；与旧设置中的说明保持同一语义。
+    #[cfg(all(windows, feature="settings-web"))]
+    pub fn welcome_banner(&self) -> Option<crate::settings_web::WelcomeSnapshot> {
+        let launch = self.brand_welcome?;
+        let (title, body) = match launch.kind {
+            crate::brand::LaunchKind::Fresh => (
+                crate::tr!("欢迎来到汐屿", "Welcome to Xiyu"),
+                crate::tr!(
+                    "奶油主视觉已就绪：暖白底配克制的暖橙潮线。悬停展开，点击此刻层的潮线进入对应的原生页面；新安装默认不启用吉祥物与额度环，让这里保持清爽。",
+                    "Your Cream island is ready: warm white paper with a restrained amber tide line. Hover to expand, or click the tide line to open its native page. New installs start without the mascot or quota rings, keeping the moment layer clear."
+                ),
+            ),
+            crate::brand::LaunchKind::Migrated => (
+                crate::tr!("汐屿已接管旧版配置", "Xiyu is using your existing setup"),
+                if launch.backup_ready {
+                    crate::tr!(
+                        "已保留旧版皮肤、页面与数据，并停用上游更新通道。迁移前的设置已备份到数据目录的 brand-migration 文件夹。",
+                        "Your previous skin, pages and data are preserved, and the upstream update channel is disabled. The pre-migration settings were backed up in the brand-migration folder inside your data directory."
+                    )
+                } else {
+                    crate::tr!(
+                        "已保留旧版皮肤、页面与数据，并仅在本次运行中停用上游更新通道。迁移前备份尚未成功，未写回原始设置，下次启动会再次尝试。",
+                        "Your previous skin, pages and data are preserved, and the upstream update channel is disabled for this run only. The pre-migration backup is not ready yet; your original settings were not rewritten and the backup will be retried next launch."
+                    )
+                },
+            ),
+            crate::brand::LaunchKind::Returning => return None,
+        };
+        Some(crate::settings_web::WelcomeSnapshot { title: String::from(title), body: String::from(body) })
+    }
+
+    #[cfg(all(windows, feature="settings-web"))]
+    pub fn dismiss_brand_welcome(&mut self) {
+        self.brand_welcome = None;
+    }
+
+    /// 玻璃设置页取走一次「请把设置窗口带到前台」的请求（托盘再次点击、--settings 等）。
+    pub fn take_settings_focus_request(&mut self) -> bool {
+        std::mem::take(&mut self.settings_focus_requested)
+    }
+
     pub fn open_settings(&mut self){
         #[cfg(feature="sdk-js")]
         if self.settings_tab != crate::extras::SETTINGS_TAB_PLUGIN_DETAIL { self.settings_plugin = None; }
+        #[cfg(all(windows, feature="settings-web"))]
+        {
+            self.glass_route_stamp = self.glass_route_stamp.wrapping_add(1);
+            let page = crate::settings_schema::glass_page_for_tab(self.settings_tab);
+            self.glass_route_page = Some(String::from(page));
+        }
         self.settings_open=true;
         self.settings_focus_requested=true;
+    }
+    /// 交给玻璃设置宿主的主动导航请求；只读取，不改动窗口状态。
+    #[cfg(all(windows, feature="settings-web"))]
+    pub fn glass_route_snapshot(&self)->Option<crate::settings_web::RouteSnapshot>{
+        self.glass_route_page.as_ref().map(|page|crate::settings_web::RouteSnapshot{
+            page:page.clone(),
+            stamp:self.glass_route_stamp,
+            plugin: if self.settings_tab == crate::extras::SETTINGS_TAB_PLUGIN_DETAIL {
+                self.settings_plugin.clone()
+            } else { None },
+        })
+    }
+    /// 在当前玻璃设置窗口内跳到另一页，不打开也不切换任何旧版窗口。
+    #[cfg(all(windows, feature="settings-web"))]
+    pub fn navigate_glass_page(&mut self, page: &str) {
+        self.glass_route_stamp = self.glass_route_stamp.wrapping_add(1);
+        self.glass_route_page = Some(String::from(page));
+        self.settings_open = true;
+        self.settings_focus_requested = true;
     }
     pub fn open_settings_category(&mut self,category:usize){
         self.settings_category=category.min(3);
@@ -2299,6 +2386,12 @@ impl App {
         if self.plugins.standalone_settings_pages().any(|(plugin, _)| plugin == id) {
             self.settings_plugin = Some(id.to_owned());
             self.settings_tab = crate::extras::SETTINGS_TAB_PLUGIN_DETAIL;
+            #[cfg(all(windows, feature = "settings-web"))]
+            {
+                // 玻璃插件页持有自己的详情选择状态；从岛屿独立组件进入时同步选中项。
+                // 即使此时设置窗尚未创建，详情也会在下一帧打开到对应插件。
+                let _ = self.plugins.glass_action(&format!("open_plugin:{id}"));
+            }
         } else {
             self.settings_plugin = None;
             self.settings_tab = self.plugins.settings_destination(id)
@@ -2306,7 +2399,6 @@ impl App {
         }
         self.open_settings();
     }
-
     #[cfg(feature="sdk-js")]
     fn sync_status_pages(&mut self) {
         if self.status_pages.iter().map(|(id,name)|(id.as_str(),name.as_str())).eq(self.plugins.status_pages()) {

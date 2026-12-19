@@ -32,6 +32,11 @@ pub mod child_process;
 #[cfg(all(windows, feature = "sdk-js"))]
 pub mod christmas_desktop;
 mod settings_window;
+pub mod settings_schema;
+#[cfg(windows)]
+pub use settings_window::{hidden_icons_start, hidden_icons_status};
+#[cfg(all(windows, feature = "settings-web"))]
+pub mod settings_web;
 pub mod bt;
 mod bluetooth_ui;
 pub mod calendar;
@@ -83,6 +88,10 @@ mod plugin_status;
 #[cfg(feature = "sdk-js")]
 mod plugin_status_ui;
 mod quota_ui;
+mod quota_glass;
+mod glass_misc;
+pub mod notice_glass;
+pub mod quota_glass_page;
 pub mod weather;
 mod weather_ui;
 mod time_island;
@@ -117,6 +126,9 @@ pub mod music_volume;
 pub mod theme;
 pub mod settings_theme;
 mod updates;
+pub mod update_glass;
+pub mod general_glass;
+pub mod wireless_glass;
 mod supporters;
 #[cfg(windows)]
 pub use updates::record_install_size;

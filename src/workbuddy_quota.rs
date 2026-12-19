@@ -52,6 +52,17 @@ fn save_session(id:&str,session:&Session)->Result<(),String>{
 pub fn forget(account:&Account){
     if let Some(path)=account.slot.as_deref().and_then(|id|session_path(id).ok()){let _=std::fs::remove_file(path);}
 }
+/// 清理尚未被任何账号引用的新槽位会话；不存在视为成功，其他文件错误交给调用方明确提示。
+pub fn cleanup_failed_slot(slot:&str)->Result<(),String>{
+    let path=session_path(slot).map_err(|_|"无法清理未生效的 WorkBuddy 登录会话：账号标识无效。")?;
+    match std::fs::remove_file(path){
+        Ok(())=>Ok(()),
+        Err(error) if error.kind()==std::io::ErrorKind::NotFound=>Ok(()),
+        Err(_)=>Err("无法清理未生效的 WorkBuddy 登录会话，请检查凭据目录。".into()),
+    }
+}
+/// 只删除指定槽位的会话，用于新建账号落盘失败后的补偿；绝不触碰其他账号的会话。
+pub fn forget_slot(slot:&str){let _=cleanup_failed_slot(slot);}
 const SUMMARY:&str="/billing/meter/get-user-resource-summary";
 enum Failure { Transport, Expired, Message(String) }
 impl Failure {
@@ -203,6 +214,55 @@ impl Connect {
         })();let _=tx.send(result);});Self{rx,cancel}
     }
     pub fn poll(&self)->Option<Result<Connected,String>>{self.rx.try_recv().ok()}
+}
+#[derive(Clone,Copy,PartialEq,Eq)]
+pub enum ConnectMode{Auto,Local,Browser}
+/// 校验完成但尚未保存。只有打开中的玻璃表单能在主线程调用 `finish` 落盘。
+pub struct Validated {slot:String,label:String,snapshot:Snapshot,session:Option<Session>}
+impl Validated {
+    pub fn candidate_slot(&self)->&str{&self.slot}
+    pub fn candidate_label(&self)->&str{&self.label}
+    pub fn finish(self)->Result<Connected,String>{
+        if let Some(session)=&self.session{save_session(&self.slot,session)?;}
+        Ok(Connected{slot:self.slot,label:self.label,snapshot:self.snapshot})
+    }
+}
+#[cfg(windows)]
+fn browser_deferred(expected:Option<&str>,cancel:std::sync::Arc<std::sync::atomic::AtomicBool>)->Result<(String,Snapshot,Option<Session>),String>{
+    let(slot,snapshot,session)=login::connect_deferred(expected,cancel)?;
+    Ok((slot,snapshot,Some(session)))
+}
+#[cfg(not(windows))]
+fn browser_deferred(_expected:Option<&str>,_cancel:std::sync::Arc<std::sync::atomic::AtomicBool>)->Result<(String,Snapshot,Option<Session>),String>{
+    Err("WorkBuddy 浏览器登录暂仅支持 Windows；可改用本机客户端登录".into())
+}
+/// 延迟保存版连接；取消只会丢弃待保存的内存会话。
+pub struct DeferredConnect {rx:mpsc::Receiver<Result<Validated,String>>,cancel:std::sync::Arc<std::sync::atomic::AtomicBool>}
+impl Drop for DeferredConnect {fn drop(&mut self){self.cancel.store(true,std::sync::atomic::Ordering::Relaxed);}}
+impl DeferredConnect {
+    pub fn start(alias:String,expected:Option<String>,mode:ConnectMode)->Self{
+        let(tx,rx)=mpsc::channel();
+        let cancel=std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let worker_cancel=cancel.clone();
+        std::thread::spawn(move||{
+            let result=(||{
+                let label=if alias.trim().is_empty(){"WorkBuddy".into()}else{alias.trim().into()};
+                let(slot,snapshot,session)=match mode{
+                    ConnectMode::Local=>{let(slot,snapshot)=local_snapshot(&super::http_agent(),expected.as_deref())?;(slot,snapshot,None)},
+                    ConnectMode::Browser=>browser_deferred(expected.as_deref(),worker_cancel.clone())?,
+                    ConnectMode::Auto=>match local_snapshot(&super::http_agent(),expected.as_deref()){
+                        Ok((slot,snapshot))=>(slot,snapshot,None),
+                        Err(_)=>browser_deferred(expected.as_deref(),worker_cancel.clone())?,
+                    },
+                };
+                if worker_cancel.load(std::sync::atomic::Ordering::Relaxed){return Err("已取消 WorkBuddy 连接".into());}
+                Ok(Validated{slot,label,snapshot,session})
+            })();
+            let _=tx.send(result);
+        });
+        Self{rx,cancel}
+    }
+    pub fn poll(&self)->Option<Result<Validated,String>>{self.rx.try_recv().ok()}
 }
 #[cfg(test)]mod tests{
     use super::*;use serde_json::json;

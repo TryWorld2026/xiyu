@@ -639,10 +639,21 @@ pub mod secrets {
         entry.get_password().map_err(|_| crate::tr!("没有保存授权码", "No app password saved").to_string())
     }
 
-    pub fn delete(email: &str) {
-        if let Ok(entry) = keyring::Entry::new(super::SERVICE, &email.to_ascii_lowercase()) {
-            let _ = entry.delete_credential();
+    /// 删除授权码并向玻璃设置页报告真实结果；凭据本来就不存在视为已清理。
+    pub fn delete_checked(email: &str) -> Result<(), String> {
+        let entry = keyring::Entry::new(super::SERVICE, &email.to_ascii_lowercase())
+            .map_err(|e| crate::tr!("凭据管理器不可用：{e}", "Credential Manager unavailable: {e}";))?;
+        match entry.delete_credential() {
+            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Err(_) => Err(crate::tr!(
+                "系统凭据管理器未能删除授权码",
+                "Windows Credential Manager could not delete the app password"
+            ).into()),
         }
+    }
+
+    pub fn delete(email: &str) {
+        let _ = delete_checked(email);
     }
 }
 
@@ -654,6 +665,7 @@ pub mod secrets {
     pub fn load(_email: &str) -> Result<String, String> {
         Err(crate::tr!("仅 Windows 支持凭据管理器", "Credential Manager is available on Windows only").into())
     }
+    pub fn delete_checked(_email: &str) -> Result<(), String> { Ok(()) }
     pub fn delete(_email: &str) {}
 }
 

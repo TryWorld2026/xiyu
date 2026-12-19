@@ -11,6 +11,8 @@ use std::time::{Duration, Instant};
 
 mod diagnostics;
 mod graphics;
+#[cfg(all(windows, feature = "settings-web"))]
+mod glass_settings;
 
 struct Shell {
     app: App,
@@ -123,6 +125,8 @@ struct Shell {
     quota: daozai::quota::Service,
     quota_sig: Option<(bool,Vec<daozai::quota::Account>)>,
     quota_at: PollClock,
+    #[cfg(all(windows, feature = "settings-web"))]
+    glass: glass_settings::State,
 }
 
 fn module_off() -> &'static str { daozai::tr!("该功能已在「页面管理」中关闭", "This feature is disabled in Pages") }
@@ -497,6 +501,8 @@ impl Shell {
             task_cal_sig: None,
             clipboard_watch: None,
             quota: daozai::quota::Service::start(), quota_sig: None, quota_at: PollClock::default(),
+            #[cfg(all(windows, feature = "settings-web"))]
+            glass: Default::default(),
         }
     }
 
@@ -1419,7 +1425,7 @@ impl eframe::App for Shell {
         }
 
 
-        #[cfg(windows)]
+        #[cfg(all(windows, not(feature = "settings-web")))]
         let autostart = {
             if self.app.settings_open {
                 if self.autostart.1.ready(Duration::from_secs(1)) {
@@ -1431,9 +1437,20 @@ impl eframe::App for Shell {
             }
             self.autostart.0
         };
-        #[cfg(not(windows))] let autostart = daozai::model::AutostartState::Off;
+        #[cfg(not(windows))]
+        let autostart = daozai::model::AutostartState::Off;
         let settings_start=Instant::now();
-        self.app.settings_ui(ctx, autostart);
+        #[cfg(all(windows, feature = "settings-web"))]
+        {
+            daozai::update_glass::poll(ctx, &mut self.app);
+            self.glass_settings_ui(ctx);
+        }
+        #[cfg(not(all(windows, feature = "settings-web")))]
+        {
+            // 设置只由玻璃宿主承载。没有 WebView 构建能力的平台/构建不再回退到
+            // 旧 egui 设置界面，避免同一入口出现两套交互。
+            let _ = (ctx, autostart);
+        }
         #[cfg(windows)]
         daozai::native::set_mouse_passthrough_key(self.app.active_mouse_passthrough_key());
         let settings_cost=settings_start.elapsed();

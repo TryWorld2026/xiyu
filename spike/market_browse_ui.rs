@@ -1355,7 +1355,7 @@ impl LocalPlugins {
     }
 
     /// 已安装插件在集市里有新版本时返回新版本号。
-    pub(super) fn market_update(&self, id: &str) -> Option<(bool, String)> {
+    pub(crate) fn market_update(&self, id: &str) -> Option<(bool, String)> {
         let record = self.records.get(id)?;
         if !record.from_market {
             return None;

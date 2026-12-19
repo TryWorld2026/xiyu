@@ -171,4 +171,161 @@ impl App {
             );
         }
     }
+
+    // ---- 玻璃设置使用的窄接口 ----
+    //
+    // 以下方法只暴露来源名、显示状态和用于交给接入端的凭据文件路径描述；
+    // 不读取连接文件内容，也不返回 token。原有经典界面流程保持不变。
+
+    pub(crate) fn notice_glass_sources(&self) -> Option<Vec<(String, String)>> {
+        self.plugin_notice_host.bridge.as_ref().map(|bridge| {
+            bridge
+                .sources()
+                .iter()
+                .map(|source| (source.id.clone(), source.name.clone()))
+                .collect()
+        })
+    }
+
+    pub(crate) fn notice_glass_has_active_bridge(&self) -> bool {
+        self.plugin_notice_host
+            .bridge
+            .as_ref()
+            .is_some_and(|bridge| !bridge.sources().is_empty())
+    }
+
+    pub(crate) fn notice_glass_message(&self) -> String {
+        self.plugin_notice_host.message.clone()
+    }
+
+    pub(crate) fn notice_glass_set_message(&mut self, message: String) {
+        self.plugin_notice_host.message = message;
+    }
+
+    pub(crate) fn notice_glass_draft(&self) -> (String, String) {
+        (
+            self.plugin_notice_host.source_id.clone(),
+            self.plugin_notice_host.source_name.clone(),
+        )
+    }
+
+    pub(crate) fn notice_glass_set_source_id(&mut self, value: String) {
+        self.plugin_notice_host.source_id = value;
+    }
+
+    pub(crate) fn notice_glass_set_source_name(&mut self, value: String) {
+        self.plugin_notice_host.source_name = value;
+    }
+
+    /// 校验与授权均委托给现有 Bridge；成功后同步刷新本机通知的显示状态。
+    pub(crate) fn notice_glass_authorize_source(
+        &mut self,
+        source_id: &str,
+        display_name: &str,
+    ) -> Result<(), String> {
+        let display_enabled = self.settings.notifications;
+        let preview =
+            self.settings.notification_preview && !self.plugin_notice_host.screen_locked;
+        let host = &mut self.plugin_notice_host;
+        let Some(bridge) = host.bridge.as_mut() else {
+            let error = if host.message.is_empty() {
+                "本机通知接入尚未启动".into()
+            } else {
+                host.message.clone()
+            };
+            host.message = error.clone();
+            return Err(error);
+        };
+        match bridge.authorize(source_id, display_name) {
+            Ok(()) => {
+                bridge.display(display_enabled, preview);
+                host.source_id.clear();
+                host.source_name.clear();
+                host.message = "已授权。将凭据文件路径交给接入端。".into();
+                Ok(())
+            }
+            Err(error) => {
+                host.message = error.clone();
+                Err(error)
+            }
+        }
+    }
+
+    pub(crate) fn notice_glass_revoke_source(&mut self, source_id: &str) -> Result<(), String> {
+        let source_id = source_id.trim();
+        let display_enabled = self.settings.notifications;
+        let preview =
+            self.settings.notification_preview && !self.plugin_notice_host.screen_locked;
+        let result = {
+            let host = &mut self.plugin_notice_host;
+            match host.bridge.as_mut() {
+                Some(bridge) => {
+                    if !bridge.sources().iter().any(|source| source.id == source_id) {
+                        let error = "这个通知来源已不存在".to_string();
+                        host.message = error.clone();
+                        return Err(error);
+                    }
+                    match bridge.revoke(source_id) {
+                        Ok(()) => {
+                            host.message = "已撤销授权".into();
+                            Ok(())
+                        }
+                        Err(error) => {
+                            host.message = error.clone();
+                            Err(error)
+                        }
+                    }
+                }
+                None => {
+                    let error = if host.message.is_empty() {
+                        "本机通知接入尚未启动".into()
+                    } else {
+                        host.message.clone()
+                    };
+                    host.message = error.clone();
+                    Err(error)
+                }
+            }
+        };
+        if result.is_ok() {
+            self.remove_plugin_notice_source(source_id);
+            if let Some(bridge) = self.plugin_notice_host.bridge.as_ref() {
+                bridge.display(display_enabled, preview);
+            }
+        }
+        result
+    }
+
+    /// 仅允许复制已授权来源的连接文件路径。文件内容由接入端自行读取，玻璃界面不接触它。
+    pub(crate) fn notice_glass_copy_path(
+        &mut self,
+        ctx: &egui::Context,
+        source_id: &str,
+    ) -> Result<String, String> {
+        let source_id = source_id.trim();
+        let host = &mut self.plugin_notice_host;
+        let path = match host.bridge.as_ref() {
+            Some(bridge) if bridge.sources().iter().any(|source| source.id == source_id) => {
+                Ok(bridge.connection_file(source_id))
+            }
+            Some(_) => Err("这个通知来源已不存在".into()),
+            None => Err(if host.message.is_empty() {
+                "本机通知接入尚未启动".into()
+            } else {
+                host.message.clone()
+            }),
+        };
+        match path {
+            Ok(path) => {
+                let text = path.to_string_lossy().into_owned();
+                ctx.copy_text(text.clone());
+                host.message = "已复制凭据文件路径".into();
+                Ok(text)
+            }
+            Err(error) => {
+                host.message = error.clone();
+                Err(error)
+            }
+        }
+    }
 }

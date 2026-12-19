@@ -110,7 +110,18 @@ fn load(account:&Account)->Result<Session,String>{
     if slot(&email)!=expected{return Err("Gemini 账号不一致，请重新连接".into());}
     Ok(Session{email,cookie:cookie(value["cookie"].as_str().ok_or(LOGIN_ERROR)?)?})
 }
-pub fn forget(account:&Account){if let Some(path)=account.slot.as_deref().and_then(|s|session_path(s).ok()){let _=fs::remove_file(path);}}
+/// 只清理指定邮箱槽位尚未被任何账号引用的会话文件；不存在视为清理成功，其他失败必须回报。
+pub fn cleanup_failed_slot(slot:&str)->Result<(),String>{
+    let path=session_path(slot).map_err(|_|"无法清理未生效的 Gemini 登录会话：账号标识无效")?;
+    match fs::remove_file(path){
+        Ok(())=>Ok(()),
+        Err(error) if error.kind()==std::io::ErrorKind::NotFound=>Ok(()),
+        Err(_)=>Err("无法清理未生效的 Gemini 登录会话，请检查凭据目录。".into()),
+    }
+}
+/// 只删除指定邮箱槽位的加密会话，供新建账号保存失败后的补偿使用。
+pub fn forget_slot(slot:&str){let _=cleanup_failed_slot(slot);}
+pub fn forget(account:&Account){if let Some(slot)=account.slot.as_deref(){forget_slot(slot);}}
 pub fn address(account:&Account)->Option<String>{load(account).ok().map(|s|s.email)}
 pub fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
     let session=load(account).map_err(|e|(e,0))?;request(agent,&request_url(&session.email),&session)

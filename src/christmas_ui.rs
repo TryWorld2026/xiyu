@@ -146,6 +146,7 @@ pub(super) struct ChristmasUi {
     status: RendererStatus,
     pending: Vec<SnowAction>,
     tab: Group,
+    external_revision: u64,
 }
 
 impl Default for ChristmasUi {
@@ -155,21 +156,33 @@ impl Default for ChristmasUi {
             status: RendererStatus::default(),
             pending: Vec::new(),
             tab: Group::Weather,
+            external_revision: 0,
         }
     }
 }
 
 impl App {
     pub fn christmas_frame_request(&mut self) -> (bool, SnowOptions, Vec<SnowAction>) {
+        let revision = christmas_desktop::external_revision();
+        if revision != self.christmas.external_revision {
+            if let Some(options) = christmas_desktop::external_options() {
+                self.christmas.options = options;
+            }
+            self.christmas.external_revision = revision;
+        }
+        christmas_desktop::sync_external_options(self.christmas.options);
+        let mut actions = std::mem::take(&mut self.christmas.pending);
+        actions.extend(christmas_desktop::take_external_actions());
         (
             self.plugins.christmas_effects().0,
             self.christmas.options,
-            std::mem::take(&mut self.christmas.pending),
+            actions,
         )
     }
 
     pub fn christmas_renderer_state(&mut self, status: RendererStatus, snowman_knocked: bool) {
         self.christmas.status = status;
+        christmas_desktop::set_external_status(status);
         if snowman_knocked && self.christmas.options.snowman {
             self.christmas.options.snowman = false;
             self.save_christmas_options();

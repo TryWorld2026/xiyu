@@ -59,6 +59,48 @@ impl ExitAction {
     }
 }
 
+/// 玻璃设置只读更新视图：只包含可展示的版本信息，不携带下载地址、校验摘要或本地路径。
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct GlassRelease {
+    pub(crate) version: String,
+    pub(crate) notes: String,
+    pub(crate) page: String,
+    pub(crate) has_package: bool,
+    pub(crate) package_size: u64,
+    pub(crate) gitee_link: bool,
+}
+
+/// 玻璃设置只读快照。错误与进度文案已去掉本地路径和链接，其余字段只描述状态机。
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct GlassState {
+    pub(crate) result: Option<Result<Option<GlassRelease>, String>>,
+    pub(crate) checking: bool,
+    pub(crate) downloading: bool,
+    pub(crate) background_download: bool,
+    pub(crate) canceling: bool,
+    pub(crate) installing: bool,
+    pub(crate) progress: f32,
+    pub(crate) message: String,
+    pub(crate) dialog_open: bool,
+    pub(crate) staged_ready: bool,
+    pub(crate) manual_wait_secs: u64,
+    pub(crate) auto_update: Option<bool>,
+}
+
+/// 当前构建是否允许访问更新发布渠道；预览版保持关闭，测试构建沿用 `poll` 的既有行为。
+pub(crate) fn glass_channel_available() -> bool { cfg!(test) || BRAND_UPDATE_CHANNEL }
+
+/// 把更新/安装错误中可能出现的本地路径或链接替换为占位文字，再交给界面。
+pub(crate) fn glass_safe_message(text: &str) -> String {
+    use std::sync::OnceLock;
+    static LOCAL: OnceLock<regex::Regex> = OnceLock::new();
+    static LINK: OnceLock<regex::Regex> = OnceLock::new();
+    let local = LOCAL.get_or_init(|| regex::Regex::new(r#"(?i)(?:[a-z]:[\\/]|\\\\|/(?:home|users|tmp|var|private)/)[^\r\n"'<>]+"#).expect("valid local path pattern"));
+    let link = LINK.get_or_init(|| regex::Regex::new(r#"(?i)https?://[^\s"'<>]+"#).expect("valid URL pattern"));
+    let redacted = local.replace_all(text, "[本地路径]");
+    link.replace_all(&redacted, "[链接]").into_owned()
+}
+
 #[derive(Default)]
 pub(crate) struct State {
     rx: Option<Receiver<Event>>,
@@ -334,6 +376,94 @@ impl State {
             if let Some(cancel) = &self.cancel { cancel.store(true, Ordering::Relaxed); }
         }
         self.dialog_open = false;
+    }
+
+    /// 安装线程运行期间 `rx` 存在、无取消句柄且 `automatic_check_until` 为空；
+    /// 通过 `install_now` 写入的固定阶段文案把它与手动检查区分开。
+    fn glass_installing(&self) -> bool {
+        self.rx.is_some() && self.cancel.is_none() && self.automatic_check_until.is_none()
+            && self.message == crate::tr!("正在准备重启…", "Preparing to restart…")
+    }
+
+    /// 只读快照：不改动任何状态，也不触发下载、安装或忽略版本。
+    pub(crate) fn glass_snapshot(&self) -> GlassState {
+        let wait = self.manual_wait();
+        let installing = self.glass_installing();
+        GlassState {
+            result: self.result.clone().map(|result| result.map(|release| release.map(|release| GlassRelease {
+                version: release.version,
+                notes: release.notes,
+                page: release.page,
+                has_package: release.package.is_some(),
+                package_size: release.package.as_ref().map_or(0, |package| package.size),
+                gitee_link: release.package.as_ref().is_none_or(|package| !package.url.starts_with(GITEE_REPO)),
+            })).map_err(|error| glass_safe_message(&error))),
+            checking: self.rx.is_some() && self.cancel.is_none() && !installing,
+            downloading: self.rx.is_some() && self.cancel.is_some(),
+            background_download: self.background_download,
+            canceling: self.cancel.as_ref().is_some_and(|cancel| cancel.load(Ordering::Relaxed)),
+            installing,
+            progress: if self.progress.is_finite() { self.progress.clamp(0.0, 1.0) } else { 0.0 },
+            message: glass_safe_message(&self.message),
+            dialog_open: self.dialog_open,
+            staged_ready: self.staged_ready(),
+            manual_wait_secs: if wait.is_zero() { 0 } else { wait.as_secs_f64().ceil() as u64 },
+            auto_update: self.auto_update,
+        }
+    }
+
+    /// 复用原有检查入口（网络、镜像、版本比较与频率限制均不变）。
+    pub(crate) fn glass_check(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        if self.rx.is_some() || self.staged_ready() || !self.manual_wait().is_zero() {
+            return Err(crate::tr!("当前无法检查更新", "Updates cannot be checked right now").to_string());
+        }
+        self.begin_check(ctx, None, check);
+        Ok(())
+    }
+
+    /// 复用原有下载/校验/安装入口：已校验暂存包直接安装，否则先下载并校验。
+    pub(crate) fn glass_install(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        let Some(Ok(Some(release))) = self.result.clone() else {
+            return Err(crate::tr!("请先检查更新", "Check for updates first").to_string());
+        };
+        if self.rx.is_some() { return Err(crate::tr!("更新正在处理中", "An update is already in progress").to_string()); }
+        if release.package.is_none() {
+            return Err(crate::tr!("此版本没有可下载的安装包，请通过浏览器下载", "This version has no downloadable package; open the release page in your browser").to_string());
+        }
+        let staged = self.staged.0.lock().unwrap().take();
+        if let Some(update) = staged { self.install_now(ctx, update); }
+        else { self.start_download(ctx, release, false, download); }
+        Ok(())
+    }
+
+    /// 复用原有取消语义：前台下载取消后由轮询线程清理半成品，后台下载忽略此操作。
+    pub(crate) fn glass_cancel(&mut self) -> Result<(), String> {
+        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        let Some(cancel) = &self.cancel else {
+            return Err(if self.glass_installing() {
+                crate::tr!("正在准备重启，无法取消", "The update is being prepared; it cannot be cancelled now").to_string()
+            } else {
+                crate::tr!("当前没有可取消的下载", "There is no download to cancel").to_string()
+            });
+        };
+        if self.background_download {
+            return Err(crate::tr!("后台下载请在托盘退出时安装", "The background update will install when you quit from the tray").to_string());
+        }
+        cancel.store(true, Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// 复用原有“稍后”：关闭提示并取消前台下载，不改动已记住的版本与下次检查时间。
+    pub(crate) fn glass_dismiss(&mut self) -> Result<(), String> {
+        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        if self.glass_installing() { return Err(crate::tr!("正在准备重启，无法关闭", "The update is being prepared and cannot be dismissed now").to_string()); }
+        if !self.dialog_open && self.cancel.is_none() && !self.background_download && !matches!(self.result, Some(Ok(Some(_)))) {
+            return Err(crate::tr!("当前没有可关闭的更新提示", "There is no update prompt to dismiss").to_string());
+        }
+        self.dismiss();
+        Ok(())
     }
 
     pub(crate) fn dialog_ui(&mut self, ctx: &egui::Context) {

@@ -97,6 +97,30 @@ impl State {
         if let Some(gate)=self.draft_gate.take(){gate.store(false,Ordering::SeqCst);}
         self.testing=None;self.tested=None;self.test_error=None;self.reset_search();self.message=None;
     }
+    // 玻璃设置页使用的窄投影：只暴露状态，不把草稿 Key 或原始 Client 带进前端。
+    pub(crate) fn glass_testing(&self)->bool{self.testing.is_some()}
+    pub(crate) fn glass_tested(&self)->bool{self.tested.is_some()}
+    pub(crate) fn glass_test_error(&self)->Option<&'static str>{self.test_error.map(Error::text)}
+    pub(crate) fn glass_search_error(&self)->Option<&'static str>{self.search_error.map(Error::text)}
+    pub(crate) fn glass_search_pending(&self)->bool{self.search.is_some()||self.search_sent}
+    pub(crate) fn glass_message(&self)->Option<(&'static str,bool)>{self.message.map(|(text,error)|(text,error))}
+    pub(crate) fn glass_results(&self)->Vec<(String,String)>{
+        self.results.iter().map(|l|(l.position.label.clone(),l.position.region.clone())).collect()
+    }
+    pub(crate) fn glass_choice(&self)->Option<usize>{self.city_choice.as_ref().and_then(|c|self.results.iter().position(|l|l==c))}
+    pub(crate) fn glass_ready(&self)->bool{self.configured()}
+    pub(crate) fn glass_test(&mut self){self.test_connection();}
+    pub(crate) fn glass_search(&mut self){self.search();}
+    pub(crate) fn glass_choose(&mut self,index:usize)->bool{
+        let Some(location)=self.results.get(index).cloned()else{return false;};
+        self.choose_city(location);true
+    }
+    pub(crate) fn glass_select_provider(&mut self,provider:Provider){if self.selected!=provider{self.selected=provider;self.invalidate();}}
+    pub(crate) fn glass_clear_secret(&mut self){self.key.clear();}
+    pub(crate) fn glass_set_host(&mut self,value:String)->bool{if self.host==value{return false;}self.host=value;self.invalidate();true}
+    pub(crate) fn glass_set_secret(&mut self,value:String)->bool{if self.key==value{return false;}self.key=value;self.invalidate();true}
+    pub(crate) fn glass_set_query(&mut self,value:String)->bool{if self.query==value{return false;}self.query=value;true}
+    pub(crate) fn glass_set_province(&mut self,value:String)->bool{if self.province==value{return false;}self.province=value;true}
     pub(crate) fn close(&mut self){self.invalidate();self.key.clear();self.query.clear();self.tutorial_open=false;self.tutorial_textures.clear();}
     fn candidate(&self)->Result<Client,Error>{
         let host=normalize_host(&self.host).map_err(|_|Error::Invalid)?;
@@ -229,6 +253,18 @@ impl App {
         if self.weather_source.picked.as_ref()==Some(location){self.weather_source.picked=self.weather_source.config.location.clone().or_else(||self.weather_source.config.saved.first().cloned());}
         if active_changed&&self.weather_source.displayed==Provider::Qweather{self.qweather_sync_location();}
         self.weather_source.query.clear();self.weather_source.reset_search();
+    }
+
+    /// 应用天气来源并把真实结果交还玻璃页；保存或凭据失败不能伪装成成功回执。
+    pub(crate) fn weather_glass_apply(&mut self)->Result<Option<String>,String>{
+        self.weather_source.message=None;
+        if !self.module_on(WEATHER_PAGE){return Err("天气模块已关闭，请先启用天气后再应用来源。".into());}
+        self.apply_weather_source();
+        match self.weather_source.message {
+            Some((text,false))=>Ok(Some(text.to_string())),
+            Some((text,true))=>Err(text.to_string()),
+            None=>Err("天气来源未能应用，请检查当前连接和所选城市后重试。".into()),
+        }
     }
 
     pub(crate) fn weather_source_settings(&mut self,ui:&mut egui::Ui){

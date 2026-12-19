@@ -201,6 +201,75 @@ impl Login {
 }
 impl Drop for Login {fn drop(&mut self){self.cancel.store(true,Ordering::Relaxed);}}
 
+/// 清理未生效的新槽位凭据；不存在的条目视为成功，其他凭据管理器错误回报给调用方。
+pub fn cleanup_failed_slot(slot:&str)->Result<(),String>{
+    #[cfg(windows)]{
+        let entry=credential(slot).map_err(|_|"无法清理未生效的 Grok 登录凭据：请检查 Windows 凭据管理器。")?;
+        match entry.delete_credential(){
+            Ok(())=>Ok(()),
+            Err(keyring::Error::NoEntry)=>Ok(()),
+            Err(_)=>Err("无法清理未生效的 Grok 登录凭据，请检查 Windows 凭据管理器。".into()),
+        }
+    }
+    #[cfg(not(windows))]{let _=slot;Ok(())}
+}
+/// 只删除独立浏览器授权的系统凭据，不触碰任何 Grok Bot 本地登录文件。
+pub fn forget_slot(slot:&str){let _=cleanup_failed_slot(slot);}
+
+/// 已完成校验、但尚未写入系统凭据的 Grok 授权。
+/// 只有仍打开的玻璃连接表单在主线程调用 `finish` 后才会保存。
+pub struct Validated {slot:String,label:String,auth:Session}
+impl Validated {
+    pub fn candidate_slot(&self)->&str{&self.slot}
+    pub fn candidate_label(&self)->&str{&self.label}
+    pub fn finish(self)->Result<Connected,String>{
+        save_session(&self.slot,&self.auth)?;
+        Ok(Connected{slot:self.slot,label:self.label})
+    }
+}
+
+/// 延迟保存版浏览器登录。取消后 worker 只退出，不写凭据。
+pub struct DeferredLogin {rx:mpsc::Receiver<Result<Validated,String>>,cancel:Arc<AtomicBool>}
+impl Drop for DeferredLogin {fn drop(&mut self){self.cancel.store(true,Ordering::Relaxed);}}
+impl DeferredLogin {
+    pub fn start(alias:String)->Result<(Self,String),String>{Self::start_for(alias,None)}
+    pub fn start_for(alias:String,expected:Option<String>)->Result<(Self,String),String>{
+        let mut seed=[0u8;48];SystemRandom::new().fill(&mut seed).map_err(|_|"无法创建安全登录，请重试")?;
+        let verifier=URL_SAFE_NO_PAD.encode(&seed[..32]);seed[38]=(seed[38]&15)|64;seed[40]=(seed[40]&63)|128;
+        let hex:String=seed[32..].iter().map(|b|format!("{b:02x}")).collect();
+        let id=format!("{}-{}-{}-{}-{}",&hex[..8],&hex[8..12],&hex[12..16],&hex[16..20],&hex[20..]);
+        let url=format!("https://cursor.com/loginDeepControl?challenge={}&uuid={id}&mode=login&redirectTarget=sand&supportsSelectedTeamLogin=true",challenge(&verifier));
+        let(tx,rx)=mpsc::channel();let cancel=Arc::new(AtomicBool::new(false));let stopped=cancel.clone();
+        std::thread::spawn(move||{
+            let agent=super::http_agent();let deadline=Instant::now()+Duration::from_secs(300);let mut delay=10;
+            while Instant::now()<deadline && !stopped.load(Ordering::Relaxed){
+                let result=agent.get(&format!("{BACKEND}/auth/poll?uuid={id}&verifier={verifier}")).set("Accept","application/json").set("Content-Type","application/json").call();
+                match result{
+                    Ok(response)=>{
+                        let result=read_json(response).and_then(|v|session(&v)).and_then(|auth|{
+                            if stopped.load(Ordering::Relaxed){return Err("登录已取消".into());}
+                            let slot=slot_of(&auth.token)?;
+                            if let Some(expected)=expected.as_deref(){
+                                if slot!=expected{return Err("登录的 Grok 账号与原账号不一致，请使用原账号登录或新增账号".into());}
+                            }
+                            let label=if alias.trim().is_empty(){claims(&auth.token).ok().and_then(|v|v["email"].as_str().map(|email|format!("Grok Bot · {email}"))).unwrap_or_default()}else{alias.trim().into()};
+                            Ok(Validated{slot,label,auth})
+                        });
+                        let _=tx.send(result);return;
+                    },
+                    Err(ureq::Error::Status(404,_))=>{},
+                    Err(ureq::Error::Status(401|403,_))=>{let _=tx.send(Err("登录未获授权，请重试".into()));return;},
+                    Err(_)=>{},
+                }
+                for _ in 0..delay{if stopped.load(Ordering::Relaxed){return;}std::thread::sleep(Duration::from_millis(100));}delay=(delay+5).min(50);
+            }
+            if !stopped.load(Ordering::Relaxed){let _=tx.send(Err("登录等待超时，请重试".into()));}
+        });
+        Ok((Self{rx,cancel},url))
+    }
+    pub fn poll(&self)->Option<Result<Validated,String>>{match self.rx.try_recv(){Ok(result)=>Some(result),Err(mpsc::TryRecvError::Disconnected)=>Some(Err("登录连接已结束，请重试".into())),Err(mpsc::TryRecvError::Empty)=>None}}
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

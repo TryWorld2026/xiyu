@@ -30,6 +30,7 @@ pub(crate) struct State {
     pub stale:HashMap<String,String>,
     pub gemini_connecting:Option<quota::gemini::Connect>,pub gemini_email:String,pub gemini_cookie:String,
     pub doubao_connecting:Option<quota::doubao::Connect>,pub doubao_cookie:String,
+    pub glass:super::quota_glass::Form,
 }
 impl State {
     fn balance_text(&self,id:&str)->Option<String>{let s=self.rows.get(id)?.as_ref().ok()?;s.wallet.as_ref().map(|w|w.primary().compact()).or_else(||s.credits.as_ref().map(|c|c.compact())).or_else(||s.relay.as_ref().map(|q|q.compact()))}
@@ -60,7 +61,7 @@ impl State {
         state
     }
 
-    fn save_snapshots(&self){
+    pub(crate) fn save_snapshots(&self){
         let Some(path)=&self.cache_path else{return;};
         let mut entries=serde_json::Map::new();
         for a in &self.config.accounts {
@@ -451,13 +452,14 @@ impl App {
         self.quota.relay_user_token=false;self.quota.relay_user_id.clear();
         self.quota.relay_script.clear();self.quota.relay_access_token.clear();
         self.quota.gemini_connecting=None;
-        self.quota.deepseek_key.clear();self.quota.gemini_cookie.clear();
+        self.quota.deepseek_connecting=None;self.quota.deepseek_key.clear();self.quota.gemini_cookie.clear();
         self.quota.doubao_connecting=None;self.quota.doubao_cookie.clear();
     }
     pub(crate) fn quota_tick(&mut self){
         if (!self.settings_open||!self.quota.connect_open)&&self.quota.gemini_connecting.is_some(){self.quota.gemini_connecting=None;self.quota.gemini_cookie.clear();}
         if (!self.settings_open||!self.quota.connect_open)&&self.quota.doubao_connecting.is_some(){self.quota_close_connection();}
         if !self.settings_open && self.quota.api_connecting.is_some(){self.quota_close_connection();}
+        if (!self.settings_open||!self.quota.connect_open)&&self.quota.deepseek_connecting.is_some(){self.quota.deepseek_connecting=None;self.quota.deepseek_key.clear();}
         if let Some(result)=self.quota.api_connecting.as_ref().and_then(|c|c.poll()){
             self.quota.api_connecting=None;
             // Only an open, current dialog may persist a validated key.
@@ -492,12 +494,29 @@ impl App {
             },Err(error)=>self.quota.note=error}
         }
 
-        if let Some(result)=self.quota.deepseek_connecting.as_ref().and_then(|connect|connect.poll()){
-            self.quota.deepseek_connecting=None;
-            match result{Ok(connected)=>{let old=self.quota.connect_target.as_ref().and_then(|id|self.quota.config.accounts.iter().find(|a|&a.id==id)).cloned();
-                let id=if let Some(target)=self.quota.connect_target.as_deref(){match self.quota.config.reconnect_deepseek(target,connected.slot.clone(),connected.label){Ok(id)=>id,Err(error)=>{self.quota.note=error;return;}}}else{self.quota.config.connect_deepseek(connected.slot.clone(),connected.label)};
-                if let Some(old)=old.filter(|a|a.slot.as_deref()!=Some(&connected.slot)){quota::deepseek::forget(&old);}
-                self.quota.connect_target=None;self.quota.stale.remove(&id);self.quota.rows.insert(id,Ok(connected.snapshot));self.quota.save_snapshots();self.quota.config.save();self.quota.note=crate::tr!("DeepSeek 已连接", "DeepSeek connected").into();self.pending.push(Cmd::QuotaConnected);},Err(error)=>self.quota.note=error}
+        if self.settings_open && self.quota.connect_open {
+            if let Some(result)=self.quota.deepseek_connecting.as_ref().and_then(|connect|connect.poll()){
+                self.quota.deepseek_connecting=None;
+                // Validation keeps the key only in memory. Persist it only after the
+                // worker returns while this exact dialog is still open and current.
+                match result.and_then(|v|v.finish()){
+                    Ok(connected)=>{
+                        let old=self.quota.connect_target.as_ref().and_then(|id|self.quota.config.accounts.iter().find(|a|&a.id==id)).cloned();
+                        let previous=self.quota.config.clone();
+                        let outcome=if let Some(target)=self.quota.connect_target.as_deref(){self.quota.config.reconnect_deepseek(target,connected.slot.clone(),connected.label.clone())}else{Ok(self.quota.config.connect_deepseek(connected.slot.clone(),connected.label.clone()))}.and_then(|id|self.quota.config.save_checked().map(|_|id));
+                        match outcome{
+                            Ok(id)=>{
+                                if let Some(old)=old.filter(|a|a.slot.as_deref()!=Some(&connected.slot)){quota::deepseek::forget(&old);}
+                                self.quota.connect_target=None;self.quota.stale.remove(&id);self.quota.busy.remove(&id);self.quota.rows.insert(id,Ok(connected.snapshot));self.quota.save_snapshots();self.quota.note=crate::tr!("DeepSeek 已连接", "DeepSeek connected").into();self.pending.push(Cmd::QuotaConnected);
+                            },Err(error)=>{
+                                self.quota.config=previous;
+                                quota::deepseek::forget_slot(&connected.slot);
+                                self.quota.note=error;
+                            }
+                        }
+                    },Err(error)=>self.quota.note=error
+                }
+            }
         }
         let result=self.quota.gemini_connecting.as_ref().and_then(|connect|connect.poll());
         if let Some(result)=result{
@@ -855,6 +874,7 @@ impl App {
         }else{let message=if self.quota.busy.contains(&a.id){crate::tr!("正在更新额度…", "Updating quota…")}else{result.and_then(|r|r.as_ref().err()).map(String::as_str).unwrap_or(crate::tr!("等待更新额度", "Waiting for quota"))};for(i,line)in c.wrap(message,11.0,W::Regular,197.0,2).iter().enumerate(){c.text(157.0,103.0+i as f32*17.0,line,11.0,W::Regular,theme::GRAY,H::Left);}}
     }
     fn quota_open_connection(&mut self,id:Option<String>){
+        if self.quota.glass.is_busy(){self.quota.note=crate::tr!("正在完成玻璃设置中的连接，请稍候。", "A connection from glass settings is still finishing.").into();return;}
         if self.quota.kiro_connecting.is_some()||self.quota.api_connecting.is_some()||self.quota.workbuddy_connecting.is_some()||self.quota.deepseek_connecting.is_some()||self.quota.gemini_connecting.is_some()||self.quota.doubao_connecting.is_some()||self.quota.login.is_some(){self.quota.connect_open=true;return;}
         self.quota.note.clear();self.quota.api_key.clear();self.quota.deepseek_key.clear();self.quota.gemini_cookie.clear();self.quota.doubao_cookie.clear();self.quota.source.clear();self.quota.alias.clear();
         self.quota.gemini_email.clear();
@@ -888,6 +908,28 @@ impl App {
         self.plugins.revoke_removed_quota_account(id);
         if self.quota.config.selected==id{self.quota.config.selected=self.quota.config.accounts.first().map(|a|a.id.clone()).unwrap_or_default();}
     }
+    /// 玻璃页删除账号。所有适配器都先原子写入新配置，再清理旧凭据；
+    /// 不会依赖经典设置窗口末尾的整表保存。
+    pub(crate) fn glass_quota_remove(&mut self,id:&str)->Result<String,String>{
+        let Some(account)=self.quota.config.accounts.iter().find(|a|a.id==id).cloned() else{return Err("账号已不存在，请刷新后重试".into());};
+        if account.provider.api_key()||account.provider==Provider::Doubao{
+            self.quota_remove_account(id);
+            if self.quota.config.accounts.iter().any(|a|a.id==id){return Err(if self.quota.note.is_empty(){"无法移除账号，请稍后重试".into()}else{self.quota.note.clone()});}
+            return Ok(if self.quota.note.is_empty(){"账号已移除".into()}else{self.quota.note.clone()});
+        }
+        let mut candidate=self.quota.config.clone();
+        candidate.accounts.retain(|a|a.id!=id);candidate.colors.remove(id);candidate.relay_icons.remove(id);
+        if candidate.selected==id{candidate.selected=candidate.accounts.iter().find(|a|a.enabled).or_else(||candidate.accounts.first()).map(|a|a.id.clone()).unwrap_or_default();}
+        candidate.save_checked()?;
+        self.quota.config=candidate;
+        self.quota.rows.remove(id);self.quota.stale.remove(id);self.quota.busy.remove(id);self.quota.save_snapshots();
+        #[cfg(feature = "sdk-js")]
+        self.plugins.revoke_removed_quota_account(id);
+        match account.provider{Provider::GrokBot=>quota::grok::forget(&account),Provider::Gemini=>quota::gemini::forget(&account),Provider::DeepSeek=>quota::deepseek::forget(&account),Provider::WorkBuddy=>quota::workbuddy::forget(&account),_=>{}}
+        self.quota.note=crate::tr!("账号已移除", "Account removed").into();
+        Ok(self.quota.note.clone())
+    }
+
     pub(crate) fn quota_settings(&mut self,ui:&mut egui::Ui){
         let before=self.quota.config.clone();
         // 「开启 AI 额度」并入页面管理的模块开关；「收起时显示常驻账号」在页面管理的岛上显示里。

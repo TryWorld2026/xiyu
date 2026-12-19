@@ -94,6 +94,28 @@ pub(crate) fn hidden_icons_action(ui: &mut egui::Ui) {
     crate::extras::settings_hint(ui, message);
 }
 
+/// 托盘面板状态（给 Web 设置页轮询）：是否正在打开，以及当前失败原因的中文说明。
+pub fn hidden_icons_status(ctx: &egui::Context) -> (bool, Option<&'static str>) {
+    match HiddenIconsEntry::Settings.current(ctx) {
+        HiddenIconsAction::Opening => (true, None),
+        HiddenIconsAction::Failed(error) => (
+            false,
+            Some(match error {
+                HiddenIconsError::Busy => "托盘正在处理另一个操作，请稍后重试。",
+                HiddenIconsError::TaskbarUnavailable => "任务栏暂时无法展开，请稍后重试。",
+                HiddenIconsError::ButtonUnavailable => "找不到隐藏图标按钮。可能没有隐藏图标，或 Windows 已关闭此菜单。",
+                HiddenIconsError::PanelUnavailable => "未能打开面板。可按 Win+B，焦点移到隐藏图标箭头后按 Enter。",
+            }),
+        ),
+        HiddenIconsAction::Ready => (false, None),
+    }
+}
+
+/// 从 Web 设置页发起「显示隐藏的图标」；失败原因保留到下一次重试。
+pub fn hidden_icons_start(ctx: &egui::Context) {
+    HiddenIconsEntry::Settings.start(ctx);
+}
+
 const MIN_SIZE:Vec2=egui::vec2(600.0,450.0);
 #[derive(Clone,Copy,Debug,PartialEq,serde::Serialize,serde::Deserialize)]
 struct Placement {position:[f32;2],size:[f32;2]}

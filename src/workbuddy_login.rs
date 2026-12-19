@@ -43,7 +43,8 @@ pub(super) fn connect(expected:Option<&str>,cancel:Arc<AtomicBool>)->Result<(Str
     open_browser(&link)?;
     wait_for_login(&agent,&state,expected,cancel)
 }
-pub(super) fn wait_for_login(agent:&ureq::Agent,state:&str,expected:Option<&str>,cancel:Arc<AtomicBool>)->Result<(String,Snapshot),String>{
+/// 校验登录并返回待保存的会话；不写磁盘。调用者负责与窗口生命周期一起提交。
+pub(super) fn prepare_login(agent:&ureq::Agent,state:&str,expected:Option<&str>,cancel:Arc<AtomicBool>)->Result<(String,Snapshot,Session),String>{
     let mut poll=url::Url::parse(&format!("{ORIGIN}/v2/plugin/auth/token")).unwrap();
     poll.query_pairs_mut().append_pair("state",&state);
     let start=Instant::now();
@@ -72,10 +73,25 @@ pub(super) fn wait_for_login(agent:&ureq::Agent,state:&str,expected:Option<&str>
         session.auth.as_mut().unwrap().uid=account["uid"].as_str().unwrap().into();
         let snapshot=query(&agent,&session,&id).map_err(Failure::message)?;
         if cancel.load(Ordering::Relaxed){return Err("已取消 WorkBuddy 登录".into());}
-        save_session(&id,&session)?;
-        return Ok((id,snapshot));
+        return Ok((id,snapshot,session));
     }
     Err("官网登录等待超时，请重新连接".into())
+}
+pub(super) fn wait_for_login(agent:&ureq::Agent,state:&str,expected:Option<&str>,cancel:Arc<AtomicBool>)->Result<(String,Snapshot),String>{
+    let(id,snapshot,session)=prepare_login(agent,state,expected,cancel)?;
+    save_session(&id,&session)?;
+    Ok((id,snapshot))
+}
+/// 延迟保存版：通常由 WorkBuddy DeferredConnect 调用，完成校验时不写凭据。
+#[cfg(windows)]
+pub(super) fn connect_deferred(expected:Option<&str>,cancel:Arc<AtomicBool>)->Result<(String,Snapshot,Session),String>{
+    let agent=super::super::http_agent();
+    let value=read(agent.post(&format!("{ORIGIN}/v2/plugin/auth/state?platform=daozai"))
+        .set("X-No-Authorization","true").set("X-No-User-Id","true").set("Content-Type","application/json")
+        .send_string("{}").map_err(|_|"无法创建 WorkBuddy 登录请求")?)?;
+    let(state,link)=login_request(value)?;
+    open_browser(&link)?;
+    prepare_login(&agent,&state,expected,cancel)
 }
 #[cfg(test)]
 mod tests{
