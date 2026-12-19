@@ -24,6 +24,8 @@
 
 > **正在使用预览版，不是正式稳定版。** `v1.0.0-preview.3` 的主程序、安装器与适配器均未做受信任的商业代码签名，Windows SmartScreen 可能提示“未知发布者”。预览版不联网自动升级；[发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.3)提供下载与说明。
 
+> **当前源码分支是 `preview.4` 发布候选，尚未上传。** 上方下载入口仍指向已公开的 `preview.3`；`preview.4` 的最终构建、摘要、安装与回滚证据见 [更新记录](CHANGELOG.md)。本机候选主程序为 `79,302,144` 字节，SHA-256 `93898528d06d00290f1257937458392bf4c18c26c6fe74364b39edb9247b6f48`；WPF 封装的未签名安装器为 `54,618,112` 字节，SHA-256 `bb0409f45349148d44336ea5b0ba1f02d9757f3b793cb49bcc644c8c52cc906f`。候选包含全 17 页玻璃设置及高级流程，不自动升级。
+
 ## 一枚岛，四种恰到好处的在场
 
 从 preview.3 起，新安装默认是**暖象牙奶油底、深棕字和克制的陶土橙潮线**。收起后，它只是贴着屏幕顶端的一条短岛；状态到来时，才局部上色。一次只突出一个主角：**等待你决定的 Agent ＞ 专注 ＞ 媒体**。
@@ -80,10 +82,10 @@ Get-FileHash .\Xiyu-Setup-v1.0.0-preview.3-x64.exe -Algorithm SHA256
 
 ### 产品本体（Rust）
 
-需要 Rust stable（MSVC x64）、Windows SDK 的 `rc.exe` 与 WebView2 运行时。
+需要 Rust stable（MSVC x64）、Windows SDK 的 `rc.exe`、pnpm 与 Microsoft Edge WebView2 运行时。玻璃设置页由 Vite/React 源码构建后内嵌到主程序，不随包分发独立前端服务器。
 
 ```powershell
-cargo build --locked --release --features sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter
+cargo build --locked --release --features settings-web,sdk-js,sdk-material --bin xiyu --bin daozai-codex-adapter
 ```
 
 产物在 `target\release`。只需核心界面可仅启用 `--features sdk-js`。品牌图标由 `assets/brand/xiyu-icon-master.png` 经 `scripts/build-brand-assets.py` 重建。
@@ -116,7 +118,7 @@ npm run preview      # 预览构建，127.0.0.1:4174
 .\installer\shell\build.ps1 -AppExe .\target\release\xiyu.exe -MakeNSIS <makensis.exe>
 ```
 
-默认输出到被忽略的 `target\installer-shell\Xiyu-Setup-lab.exe`。未指定编译器时，脚本从 `MAKENSIS` 环境变量、`PATH` 或标准安装目录查找 NSIS；只有缺少可用引擎时，完整新构建才需要 `-AppExe` 与编译器。界面支持 `--still` 用于静态截图，普通启动保留轻量动效；最终附件仍在 `v1.0.0-preview.3` 标签名下，未另外发布新的版本号。
+默认输出到被忽略的 `target\installer-shell\Xiyu-Setup-lab.exe`。未指定编译器时，脚本从 `MAKENSIS` 环境变量、`PATH` 或标准安装目录查找 NSIS；只有缺少可用引擎时，完整新构建才需要 `-AppExe` 与编译器。界面支持 `--still` 用于静态截图，普通启动保留轻量动效；当前分支默认版本为 `1.0.0-preview.4`，正式名称由发布流程确定，不能把 lab 产物当作已上传附件。
 
 ## 已验证的部分，与还没有越过的边界
 
@@ -124,7 +126,8 @@ npm run preview      # 预览构建，127.0.0.1:4174
 | --- | --- |
 | **产品回归** | 最终工作树单线程全量 `lib` 回归：**1,792 通过、0 失败、154 忽略**。并行运行曾因合成窗口测试互扰；结论只采用隔离后的复跑。 |
 | **真实桌面** | 最终免安装程序的奶油默认、浅色设置、悬停展开、进入专注页、真实倒计时 24:59 → 24:56 → 24:54 与收起后的陶土橙剩余弧；`PrintWindow` 只抓应用自身窗口。 |
-| **安装与数据** | 早期 NSIS 安装器完成隔离安装、覆盖升级、卸载与数据保留；原版 preview.2 → preview.3 升级已验证。新 WPF 界面另行做了真实安装、卸载与替换前版时的数据保留测试。 |
+| **玻璃设置与候选打包** | preview.4 发布候选的 17 页在隔离预览逐页检查，AI 额度新增服务卡与表单、插件详情与集市后台刷新已交互检查；最终 release 主程序从全新隔离数据启动，显示玻璃欢迎卡并可进入设置。最终未签名归档、安装器与摘要由真实 release 产物生成并复算。外部模型账号、OAuth 完成态、真实支付或真实市场包安装未做端到端验收，详见更新记录。 |
+| **安装与数据** | 早期 NSIS 安装器完成隔离安装、覆盖升级、卸载与数据保留；原版 preview.2 → preview.3 升级已验证。新 WPF 界面另行做了真实安装、卸载与替换前版时的数据保留测试。preview.4 最终 `xiyu.exe` 还通过独立的 preview.3 ⇄ preview.4 覆盖、运行互斥保护、回滚与卸载脚本：用户数据与安装目录额外文件保留，登记和快捷方式清理。 |
 | **新版安装器界面** | 912×640 单窗口在 150% DPI 真实桌面上验证：键盘进入与激活、“更改…”位置选择、实时进度、安装完成后的文件/快捷方式/卸载项、卸载与用户数据保留、还原旧预览包。 |
 | **有限资源观察** | 最终 preview.3 二进制在一台机器、全新隔离数据静置约 15 分钟、180 个样本全部响应；排除前 30 秒后 173 个稳态区间平均 **2.965% 单逻辑核**。这是短时单机观察，不是所有机器的性能承诺，也不是内存无泄漏认证。 |
 | **官网** | 真实 Edge 桌面、平板、手机与 320 px 小屏实跑；四态键盘操作、实时时钟、专注与演示播放、动效减少模式、无脚本内容可见性、对比度与公网资源校验。 |
