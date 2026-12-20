@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/版本-1.0.0--preview.10-未签名预览-c99262" alt="版本 1.0.0-preview.10，未签名预览"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/版本-1.0.0--preview.11-本地候选-c99262" alt="版本 1.0.0-preview.11，本地未签名候选，尚未发布"></a>
 <a href="docs/product-blueprint.md"><img src="https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-8c9b95" alt="平台 Windows 10/11 x64"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/许可-MIT-ffc18b" alt="MIT 许可"></a>
 </p>
@@ -22,7 +22,7 @@
 
 <p align="center"><sub>生产页面的动效实录 · 800×500 · 四种状态由真实交互切换</sub></p>
 
-> **正在使用预览版，不是正式稳定版。** `v1.0.0-preview.10` 的主程序、安装器与适配器均未做受信任的商业代码签名，Windows SmartScreen 可能提示“未知发布者”。从 preview.6 起内置自有更新器，已安装的 preview.6 及之后的预览版会发现这一版；仍在使用 preview.3 的安装需要最后手动装一次 preview.7 或更新版。[发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.10)提供下载与说明。
+> **正在使用预览版，不是正式稳定版。** 当前工作树正在准备 `v1.0.0-preview.11`，它是**本地未签名候选，尚未提交、推送或发布**。本页的下载按钮、附件大小、SHA-256 与[发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.10)仍指向最近公开的 `v1.0.0-preview.10`，不是本地候选的摘要。主程序、安装器与适配器均未做受信任的商业代码签名，Windows SmartScreen 可能提示“未知发布者”；正式公网哈希与签名清单只能在签名发布工作流完成后回填。
 
 ## 一枚岛，四种恰到好处的在场
 
@@ -40,6 +40,8 @@
 ## 现在就可以试
 
 **Windows 10 / 11 x64**，免费开源（MIT）。
+
+下表是最近已公开的 `v1.0.0-preview.10`；本地准备的 `preview.11` 尚未上传，不能把下表当作它的下载或校验依据。
 
 | 下载 | 适合 | 大小 | 当前 SHA-256 |
 | --- | --- | --- | --- |
@@ -61,7 +63,7 @@ Get-FileHash .\Xiyu-Setup-v1.0.0-preview.10-x64.exe -Algorithm SHA256
 
 1. **安装版**：运行 `Xiyu-Setup-v1.0.0-preview.10-x64.exe`。预览包未签名，请只从[本仓库发布页](https://github.com/TryWorld2026/xiyu/releases/tag/v1.0.0-preview.10)获取并核对摘要。安装器可更改位置、选择桌面快捷方式与开机启动；已有 preview.3 安装可直接运行这一版覆盖升级，设置与数据保留，并一次性迁入自有自动更新通道。
 2. **免安装版**：解压整个归档，保留目录结构，双击 `xiyu.exe`。静态 C runtime，不需要另装 Visual C++ 运行库。
-3. 应用默认使用 `%APPDATA%\Daozai`，保留它是为了兼容旧数据。想隔离试用，可先为进程设置 `DAOZAI_DATA_DIR` 指向另一目录。
+3. 应用把设置与记录保存在 `%APPDATA%\Daozai`（沿用早期版本的内部目录名，不代表产品名称）。想隔离试用，可先为进程设置兼容变量 `DAOZAI_DATA_DIR` 指向另一目录。改名升级不会搬动或清空已有数据。
 4. 安装版从设置或 Windows 应用列表卸载；卸载会移除程序、快捷方式与启动登记，保留你的数据。新安装默认不启用吉祥物与额度环，已有选择不会被强制改回默认；天气、专注等原生功能页仍保留原有功能图标色。
 
 <p align="center"><img src="docs/images/readme/xiyu-app-focus.png" width="454" alt="真实程序捕获：专注运行时，奶油色展开岛上显示24:59、陶土橙圆环和原生控制按钮"></p>
@@ -150,6 +152,6 @@ npm run preview      # 预览构建，127.0.0.1:4174
 
 开发前读 [CONTRIBUTING](CONTRIBUTING.md)；安全报告渠道见 [SECURITY](SECURITY.md)；日常使用、隐私与诊断包边界见[使用说明](docs/USAGE.md) 和 [PRIVACY](docs/PRIVACY.md)。
 
-## 上游、许可与致谢
+## 许可与第三方声明
 
-汐屿基于 [岛仔 Daozai](https://github.com/Renly1994/xiaotang-daozai) v0.6.77（Copyright © 2026 小唐的Token and Daozai contributors，MIT）演化，保留上游 `LICENSE`、`THIRD_PARTY_NOTICES.txt`、MIT 署名及 `DAOZAI_*` 等兼容接口。上游详细文档或示例中仍可能保留旧品牌名，那些不是汐屿自有素材。新增网站、安装器与品牌资产采用同一 MIT 许可；第三方图标、字体、服务标识及依赖归各自权利人所有。
+汐屿的原创界面、网站、安装器与品牌资产均采用 MIT 许可。第三方图标、字体、服务标识及依赖归各自权利人所有；完整的开源许可、版权声明与组件来源随仓库的 `LICENSE` 与 `THIRD_PARTY_NOTICES.txt` 保留，并随发行包附带。`DAOZAI_*` 等名称仅作为内部兼容标识存在，不是面向用户的品牌。

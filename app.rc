@@ -17,8 +17,8 @@ BEGIN
             VALUE "InternalName", "Xiyu"
             VALUE "OriginalFilename", "xiyu.exe"
             VALUE "ProductName", "汐屿 Xiyu"
-            VALUE "ProductVersion", "1.0.0-preview.10"
-            VALUE "FileVersion", "1.0.0-preview.10"
+            VALUE "ProductVersion", "1.0.0-preview.11"
+            VALUE "FileVersion", "1.0.0-preview.11"
         END
     END
     BLOCK "VarFileInfo"

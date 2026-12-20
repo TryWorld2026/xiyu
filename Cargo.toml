@@ -1,6 +1,6 @@
 [package]
 name = "daozai"
-version = "1.0.0-preview.10"
+version = "1.0.0-preview.11"
 edition = "2021"
 license = "MIT"
 description = "汐屿：以潮线表达此刻的 Windows 原创灵动岛"
