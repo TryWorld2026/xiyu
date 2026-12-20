@@ -10,7 +10,7 @@ internal sealed class Settings
     private static readonly int[] GroundSnowDepths = { 13, 26, 52, 104 };
     private static readonly float[] SnowIntensities = { .4f, 1f, 1.9f, 3.1f };
     private static readonly float[] WindStrengths = { 0f, .55f, 1f };
-    // 岛仔管理的实例使用自己的配置目录。
+    // 宿主管理的实例使用自己的配置目录。
     internal static string HostedDirectory;
 
     internal int Intensity = 1;      // 0 小雪 1 中雪 2 大雪 3 暴风雪
@@ -27,7 +27,7 @@ internal sealed class Settings
     internal readonly List<float> BuiltSnowmen = new List<float>();
     internal bool HideFullscreen = true;
     internal bool HighFps = true;
-    internal bool AutoUpdate = true;
+    internal bool AutoUpdate = false;
 
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunName = "ChristmasDesktopSnow";

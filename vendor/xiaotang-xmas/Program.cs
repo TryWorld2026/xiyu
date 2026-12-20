@@ -129,12 +129,7 @@ internal sealed partial class SnowApplication : ApplicationContext
         timer.Tick += Tick;
         lastTick = Elapsed(Stopwatch.GetTimestamp());
         if (!initiallyPaused) timer.Start();
-        updateTimer.Tick += (sender, args) =>
-        {
-            updateTimer.Interval = 12 * 60 * 60 * 1000;
-            if (settings.AutoUpdate && pendingUpdate == null) CheckUpdates(false);
-        };
-        if (!hosted) updateTimer.Start();
+        // 汐屿内嵌版本不启动在线更新计时器。
     }
 
     private ContextMenuStrip BuildMenu()
@@ -225,15 +220,6 @@ internal sealed partial class SnowApplication : ApplicationContext
             var autostart = new ToolStripMenuItem("开机启动") { Checked = Settings.AutoStart };
             autostart.Click += (sender, args) => { Settings.AutoStart = !autostart.Checked; autostart.Checked = Settings.AutoStart; };
             preferences.DropDownItems.Add(autostart);
-            preferences.DropDownItems.Add(new ToolStripSeparator());
-            preferences.DropDownItems.Add(Check("自动更新", () => settings.AutoUpdate, v => settings.AutoUpdate = v));
-            checkUpdate.ShortcutKeyDisplayString = "v" + AppUpdate.Current.ToString(3);
-            checkUpdate.Click += (sender, args) =>
-            {
-                if (pendingUpdate == null) CheckUpdates(true);
-                else if (StartUpdate(true)) ExitThread();
-            };
-            preferences.DropDownItems.Add(checkUpdate);
         }
         preferences.DropDownItems.Add(new ToolStripSeparator());
         preferences.DropDownItems.Add("开源许可", null, (sender, args) => ShowLicense());
@@ -258,32 +244,9 @@ internal sealed partial class SnowApplication : ApplicationContext
         }
     }
 
-    private async void CheckUpdates(bool manual)
+    private void CheckUpdates(bool manual)
     {
-        if (!checkUpdate.Enabled || closing) return;
-        checkUpdate.Enabled = false;
-        checkUpdate.Text = "正在检查更新…";
-        try
-        {
-            var update = await Task.Run(() => AppUpdate.Check());
-            if (closing || (!manual && !settings.AutoUpdate)) return;
-            pendingUpdate = update;
-            if (manual || update != null)
-                tray.ShowBalloonTip(4000, "圣诞桌面", update == null ? "当前已是最新版本。" :
-                    "新版已下载。" + (settings.AutoUpdate ? "退出时会自动安装，也可以在托盘设置中立即重启更新。" : "可在托盘设置中重启更新。"), ToolTipIcon.Info);
-        }
-        catch (Exception error)
-        {
-            if (manual && !closing) tray.ShowBalloonTip(5000, "暂时无法更新", error.Message, ToolTipIcon.Info);
-        }
-        finally
-        {
-            if (!closing)
-            {
-                checkUpdate.Enabled = true;
-                checkUpdate.Text = pendingUpdate == null ? "检查更新…" : "重启并更新至 " + pendingUpdate.Version.ToString(3);
-            }
-        }
+        // 菜单不再提供更新入口；保留方法以兼容现有调用关系。
     }
 
     private bool StartUpdate(bool restart)
