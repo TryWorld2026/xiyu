@@ -93,7 +93,7 @@ static int Serve(int parentPid, Computer computer, IHardware[] cpus)
     if (!parent.ProcessName.Equals("daozai", StringComparison.OrdinalIgnoreCase))
         return 64;
 
-    // 同一会话内只发布温度和功耗，岛仔以只读方式映射。父进程退出后随即结束。
+    // 同一会话内只发布温度和功耗，宿主以只读方式映射。父进程退出后随即结束。
     using var mapping = MemoryMappedFile.CreateNew(
         $@"Local\Daozai.CpuSensor.{parentPid}", 24, MemoryMappedFileAccess.ReadWrite);
     using var view = mapping.CreateViewAccessor(0, 24);

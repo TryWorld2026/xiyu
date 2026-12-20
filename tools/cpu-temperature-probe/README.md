@@ -16,7 +16,7 @@ temperature and/or power sample; 2 driver install marker not detected; 3 no vali
 an inaccessible or stopped driver); 4 explicit permission error; 5 other error;
 64 bad arguments. The process token’s elevation status is included, not modified.
 
-正式包通过 `publish.ps1` 构建自包含采集器并将其内置到主程序。用户从「系统性能」设置启动时，岛仔先校验采集器，再申请管理员权限。采集器通过当前会话的共享内存提供读数，随岛仔退出。
+正式包通过 `publish.ps1` 构建自包含采集器并将其内置到主程序。用户从「系统性能」设置启动时，汐屿先校验采集器，再申请管理员权限。采集器通过当前会话的共享内存提供读数，随汐屿退出。
 
 ## 硬件验收
 

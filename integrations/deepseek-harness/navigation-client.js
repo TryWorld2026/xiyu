@@ -28,7 +28,7 @@ window.__ModuleLoader__.load({
           };
           timer = window.setTimeout(poll, 0);
           return () => { stop.abort(); window.clearTimeout(timer); };
-        }, '岛仔：打开原会话');
+        }, '汐屿：打开原会话');
       },
     };
   },

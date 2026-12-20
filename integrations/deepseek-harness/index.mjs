@@ -9,7 +9,7 @@ export const inject = ['agents', 'userQuestions'];
 export function apply(ctx) {
   const config = JSON.parse(readFileSync(new URL('./connection.json', import.meta.url), 'utf8'));
   const query = (request, signal) => send(config.file, request, signal);
-  ctx.effect(() => startNavigation(config, query), '岛仔：会话跳转');
+  ctx.effect(() => startNavigation(config, query), '汐屿：会话跳转');
   attach(ctx, query);
 }
 
@@ -165,5 +165,5 @@ export function attach(ctx, query) {
     }, 1500);
     timer.unref();
     return () => { clearInterval(timer); shutdown.abort(); };
-  }, '岛仔：任务状态和延后提问');
+  }, '汐屿：任务状态和延后提问');
 }

@@ -1,7 +1,7 @@
 {
   "id": "example.ai-monthly-cost",
   "name": "本月 API 费用",
-  "author": "岛仔",
+  "author": "汐屿",
   "version": "1.0.0",
   "api": 1,
   "runtime": "js",

@@ -6,12 +6,12 @@ import { SOURCE } from './transport.mjs';
 
 const [file, destination] = process.argv.slice(2);
 if (!file || !destination || !isAbsolute(file) || !isAbsolute(destination)) {
-  console.error('请提供岛仔复制的凭据绝对路径，以及一个尚不存在的适配器目录绝对路径。');
+  console.error('请提供汐屿复制的凭据绝对路径，以及一个尚不存在的适配器目录绝对路径。');
   process.exit(1);
 }
 const descriptor = JSON.parse(await readFile(file, 'utf8'));
 if (descriptor?.source !== SOURCE || descriptor?.version !== 1 || descriptor?.host !== '127.0.0.1') {
-  console.error(`请使用来源 ${SOURCE} 的岛仔通知凭据。`);
+  console.error(`请使用来源 ${SOURCE} 的汐屿通知凭据。`);
   process.exit(1);
 }
 

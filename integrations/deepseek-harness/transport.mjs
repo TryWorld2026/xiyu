@@ -45,7 +45,7 @@ export async function send(file, request, signal) {
   });
 }
 
-// 这里只传待打开的会话。岛仔凭据留在 Harness 主进程。
+// 这里只传待打开的会话。汐屿凭据留在 Harness 主进程。
 export function startNavigation(config, query) {
   const { port, route } = config;
   const authority = `127.0.0.1:${port}`;

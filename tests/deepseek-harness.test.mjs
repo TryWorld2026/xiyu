@@ -67,7 +67,7 @@ test('关闭预览、断开连接和原生取消分别走原有回调', async t 
   assert.equal(await offline({ agent: { session }, toolName: 'fixture' }, () => 'native'), 'native');
 });
 
-test('界面经回环连接打开原会话，并向岛仔确认同一个跳转', async t => {
+test('界面经回环连接打开原会话，并向汐屿确认同一个跳转', async t => {
   const listener = createServer();
   const port = await new Promise(resolve => listener.listen(0, '127.0.0.1', () => resolve(listener.address().port)));
   await new Promise(resolve => listener.close(resolve));

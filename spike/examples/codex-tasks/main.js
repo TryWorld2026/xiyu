@@ -10,7 +10,7 @@ function render(input, opened) {
     if (!snapshot?.connected) {
         return {
             status: snapshot
-                ? {state: "offline", label: "暂无 Codex 状态", note: "在 Codex 启用岛仔 Hooks，然后运行一轮任务。"}
+                ? {state: "offline", label: "暂无 Codex 状态", note: "在 Codex 启用汐屿 Hooks，然后运行一轮任务。"}
                 : {state: "idle", label: "尚未授权", note: "在已安装插件中授权读取 Codex 任务状态。"}
         };
     }
