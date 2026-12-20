@@ -253,14 +253,14 @@ Function ${Prefix}CheckClosed
   System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\${APP_ID}.SingleInstance") p .r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
-    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "${APP_NAME}或旧版岛仔正在运行，暂时无法继续。$\r$\n$\r$\n请在桌面右下角的通知区域找到它的图标，右键选择“退出”，再点击“重试”。$\r$\n$\r$\n点击“取消”将结束本次操作，不会替换或删除现有文件。" /SD IDCANCEL IDRETRY retry
+    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "${APP_NAME}或早期版本正在运行，暂时无法继续。$\r$\n$\r$\n请在桌面右下角的通知区域找到它的图标，右键选择“退出”，再点击“重试”。$\r$\n$\r$\n点击“取消”将结束本次操作，不会替换或删除现有文件。" /SD IDCANCEL IDRETRY retry
     SetErrorLevel 2
     Abort
   ${EndIf}
   System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\${LEGACY_MUTEX_NAME}") p .r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
-    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "${APP_NAME}或旧版岛仔正在运行，暂时无法继续。$\r$\n$\r$\n请在桌面右下角的通知区域找到它的图标，右键选择“退出”，再点击“重试”。$\r$\n$\r$\n点击“取消”将结束本次操作，不会替换或删除现有文件。" /SD IDCANCEL IDRETRY retry
+    MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "${APP_NAME}或早期版本正在运行，暂时无法继续。$\r$\n$\r$\n请在桌面右下角的通知区域找到它的图标，右键选择“退出”，再点击“重试”。$\r$\n$\r$\n点击“取消”将结束本次操作，不会替换或删除现有文件。" /SD IDCANCEL IDRETRY retry
     SetErrorLevel 2
     Abort
   ${EndIf}

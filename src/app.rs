@@ -2185,13 +2185,13 @@ impl App {
                 crate::tr!("汐屿已接管旧版配置", "Xiyu is using your existing setup"),
                 if launch.backup_ready {
                     crate::tr!(
-                        "已保留旧版皮肤、页面与数据，并停用上游更新通道。迁移前的设置已备份到数据目录的 brand-migration 文件夹。",
-                        "Your previous skin, pages and data are preserved, and the upstream update channel is disabled. The pre-migration settings were backed up in the brand-migration folder inside your data directory."
+                        "已保留原有皮肤、页面与数据，并停用旧更新通道。迁移前的设置已备份到数据目录的 brand-migration 文件夹。",
+                        "Your existing skin, pages and data are preserved, and the legacy update channel is disabled. The pre-migration settings were backed up in the brand-migration folder inside your data directory."
                     )
                 } else {
                     crate::tr!(
-                        "已保留旧版皮肤、页面与数据，并仅在本次运行中停用上游更新通道。迁移前备份尚未成功，未写回原始设置，下次启动会再次尝试。",
-                        "Your previous skin, pages and data are preserved, and the upstream update channel is disabled for this run only. The pre-migration backup is not ready yet; your original settings were not rewritten and the backup will be retried next launch."
+                        "已保留原有皮肤、页面与数据，并仅在本次运行中停用旧更新通道。迁移前备份尚未成功，未写回原始设置，下次启动会再次尝试。",
+                        "Your existing skin, pages and data are preserved, and the legacy update channel is disabled for this run only. The pre-migration backup is not ready yet; your original settings were not rewritten and the backup will be retried next launch."
                     )
                 },
             ),

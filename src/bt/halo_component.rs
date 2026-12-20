@@ -12,7 +12,10 @@ use std::{
 };
 use url::Url;
 
+#[cfg(test)]
 const REPOSITORY_PATH: &str = "/xiaotangtoken/xiaotang-daozai-plugins";
+#[cfg(not(test))]
+const REPOSITORY_PATH: &str = "";
 const MANIFEST_LIMIT: u64 = 1024;
 const MAX_SIZE: u64 = 96 * 1024 * 1024;
 const RECEIPT: &str = "component.json";
@@ -480,18 +483,25 @@ fn prepare_component(
         return Ok(Prepared::existing(path, version));
     }
     let bundled = bundled_asset().zip(component_version(BUNDLED_VERSION));
+    #[cfg(test)]
     if refresh {
         if let Some(online) = download(directory, cancel, bundled.map(|(_, version)| version))? {
             return Ok(online);
         }
     }
-    prepare_local_component(directory, cancel, bundled).or_else(|error| {
-        if bundled.is_none() && allow_download && !cancel.load(Ordering::Relaxed) {
-            download(directory, cancel, None)?.ok_or(error)
-        } else {
-            Err(error)
-        }
-    })
+    let local = prepare_local_component(directory, cancel, bundled);
+    #[cfg(test)]
+    {
+        return match local {
+            Ok(prepared) => Ok(prepared),
+            Err(error) if bundled.is_none() && allow_download && !cancel.load(Ordering::Relaxed) => {
+                download(directory, cancel, None)?.ok_or(error)
+            }
+            Err(error) => Err(error),
+        };
+    }
+    #[cfg(not(test))]
+    local
 }
 
 fn prepare_local_component(

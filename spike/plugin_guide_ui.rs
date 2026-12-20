@@ -7,7 +7,7 @@ use super::*;
 use std::path::{Path, PathBuf};
 
 /// 汐屿插件投稿仓，AI 助手从这里读规范和投稿要求。
-const REPO: &str = "https://github.com/Renly1994/xiaotang-daozai-plugins";
+const REPO: &str = env!("CARGO_PKG_REPOSITORY");
 
 fn guide_id() -> egui::Id {
     egui::Id::new("plugin-guide")

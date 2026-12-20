@@ -5,7 +5,7 @@ use eframe::egui;
 use std::path::PathBuf;
 
 pub(super) const GUIDE: &str =
-    "https://github.com/Renly1994/xiaotang-daozai-plugins/blob/main/docs/author-submission.md";
+    concat!(env!("CARGO_PKG_REPOSITORY"), "/blob/main/docs/plugins/README.md");
 
 #[derive(Clone, Default)]
 pub(super) struct AuthorTools {

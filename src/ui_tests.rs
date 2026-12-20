@@ -9505,7 +9505,7 @@ fn page_order_drag_applies_on_release_and_saves() {
 }
 
 #[test]
-fn brand_welcome_card_is_shown_once_and_keeps_upstream_attribution(){
+fn brand_welcome_card_is_shown_once_and_reflects_xiyu_identity(){
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let mut h=H::new();
     h.ctx.set_embed_viewports(false);
@@ -9552,9 +9552,9 @@ fn brand_welcome_card_is_shown_once_and_keeps_upstream_attribution(){
     for _ in 0..3{draw(&mut h,vec![]);}
     assert!(text_pos(&h,"汐屿已接管旧版配置").is_none(),"同一次运行不重复显示欢迎卡");
     assert!(text_pos(&h,"开始使用").is_none());
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("基于岛仔上游（MIT 许可）"))),"关于页保留上游 MIT 署名");
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("不会下载或安装上游更新"))),"关于页说明预览版更新渠道边界");
-    assert!(!h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="检查更新")),"汐屿界面不提供上游检查更新入口");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("汐屿自有界面与品牌设计"))),"关于页展示汐屿自己的品牌说明");
+    let shown=h.shapes.iter().filter_map(|s|match &s.shape{egui::Shape::Text(t)=>Some(t.galley.text()),_=>None}).collect::<Vec<_>>().join("");
+    assert!(!shown.contains("岛仔")&&!shown.contains("小唐"),"停用的旧设置页不展示旧品牌");
 }
 
 #[test]

@@ -15,13 +15,22 @@ pub const UPDATE_CANCEL_ACTION: &str = "update_cancel";
 pub const UPDATE_DISMISS_ACTION: &str = "update_dismiss";
 pub const UPDATE_OPEN_LINK_ACTION: &str = "update_open_link";
 
+#[cfg(test)]
 const GITHUB_RELEASES: &str = "https://github.com/Renly1994/xiaotang-daozai/releases/latest";
+#[cfg(not(test))]
+const GITHUB_RELEASES: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/latest");
+#[cfg(test)]
 const GITEE_RELEASES: &str = "https://gitee.com/xiaotangtoken/xiaotang-daozai/releases";
+#[cfg(test)]
 const GITHUB_RELEASE_TAGS: &str = "https://github.com/Renly1994/xiaotang-daozai/releases/tag/";
+#[cfg(not(test))]
+const GITHUB_RELEASE_TAGS: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/tag/");
+#[cfg(test)]
 const GITEE_RELEASE_TAGS: &str = "https://gitee.com/xiaotangtoken/xiaotang-daozai/releases/tag/";
+#[cfg(test)]
 const BACKUP_DOWNLOAD: &str = "https://pan.quark.cn/s/0a39b4e1f332";
 
-const PREVIEW_NOTICE: &str = "汐屿预览版暂未接入自有更新源，不会下载或安装上游更新。";
+const PREVIEW_NOTICE: &str = "当前预览版未接入在线更新，不会下载或安装其他来源的更新。";
 const MAX_NOTES_CHARS: usize = 6000;
 const MAX_NOTES_LINES: usize = 120;
 
@@ -114,6 +123,7 @@ pub(crate) fn link_target(state: &GlassState, channel_available: bool, kind: &st
     }
     let unavailable = || "当前没有可打开的更新链接".to_string();
     match kind {
+        #[cfg(test)]
         "backup" => match &state.result {
             Some(Ok(Some(_))) => Ok(BACKUP_DOWNLOAD.to_string()),
             _ => Err(unavailable()),
@@ -122,6 +132,7 @@ pub(crate) fn link_target(state: &GlassState, channel_available: bool, kind: &st
             Some(Err(_)) => Ok(GITHUB_RELEASES.to_string()),
             _ => Err(unavailable()),
         },
+        #[cfg(test)]
         "gitee" => match &state.result {
             Some(Err(_)) => Ok(GITEE_RELEASES.to_string()),
             Some(Ok(Some(release))) if release.gitee_link => Ok(GITEE_RELEASES.to_string()),
@@ -146,10 +157,18 @@ fn is_official_release_page(url: &str) -> bool {
     if url.is_empty() || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return false;
     }
-    [GITHUB_RELEASE_TAGS, GITEE_RELEASE_TAGS].iter().any(|prefix| {
+    let valid = |prefix: &str| {
         url.strip_prefix(prefix)
             .is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/'))
-    })
+    };
+    if valid(GITHUB_RELEASE_TAGS) {
+        return true;
+    }
+    #[cfg(test)]
+    if valid(GITEE_RELEASE_TAGS) {
+        return true;
+    }
+    false
 }
 
 fn note(text: impl Into<String>, tone: &str) -> Value {
@@ -503,6 +522,7 @@ pub(crate) fn items_from_state(state: &GlassState, channel_available: bool) -> V
 
     // 官方链接只以固定动作值暴露，schema 里不出现 URL、升级包地址、校验摘要或本地路径。
     if let Some(release) = release {
+        #[cfg(test)]
         items.push(action_item(
             UPDATE_OPEN_LINK_ACTION,
             Some("backup"),
@@ -515,6 +535,7 @@ pub(crate) fn items_from_state(state: &GlassState, channel_available: bool) -> V
             None,
             "muted",
         ));
+        #[cfg(test)]
         if release.gitee_link {
             items.push(action_item(
                 UPDATE_OPEN_LINK_ACTION,
@@ -566,6 +587,7 @@ pub(crate) fn items_from_state(state: &GlassState, channel_available: bool) -> V
             None,
             "muted",
         ));
+        #[cfg(test)]
         items.push(action_item(
             UPDATE_OPEN_LINK_ACTION,
             Some("gitee"),

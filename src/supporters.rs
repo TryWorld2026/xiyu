@@ -11,7 +11,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const BASE_URL: &str = "https://renly1994.github.io/xiaotang-daozai/supporters/v1/";
+const BASE_URL: &str = "https://xiyu.tryworld.com.cn/supporters/v1/";
 const CHECK_AFTER: Duration = Duration::from_secs(6 * 60 * 60);
 const RETRY_AFTER: Duration = Duration::from_secs(30 * 60);
 const MANIFEST_LIMIT: usize = 4 * 1024;
@@ -56,6 +56,10 @@ impl State {
     }
 
     pub(crate) fn refresh(&mut self, ctx: &egui::Context) {
+        // 旧版感谢墙不接入上游或未配置的远程源；仅单元测试使用本地 mock 服务。
+        if !cfg!(test) {
+            return;
+        }
         let now = Instant::now();
         if let Some(pending) = &self.pending {
             loop {

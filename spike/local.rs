@@ -107,7 +107,7 @@ const SOURCE_WRITE_PERMISSION: &str = "source.write";
 const API_VERSION: u32 = 2;
 const WIRELESS_PLUGIN_ID: &str = "daozai.wireless-receivers";
 #[cfg(windows)]
-const WIRELESS_FEEDBACK_URL: &str = "https://github.com/Renly1994/xiaotang-daozai/issues/267";
+const WIRELESS_FEEDBACK_URL: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/issues");
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

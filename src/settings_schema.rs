@@ -190,7 +190,7 @@ fn about_page(app: &App) -> Value {
                     {"label":"版本","value":env!("CARGO_PKG_VERSION"),"detail":"汐屿预览版"},
                     {"label":"界面","value":"液态玻璃设置 · WebView2","detail":"跟随系统或固定浅色／深色"}
                 ]},
-                {"kind":"note","text":"以潮线表达此刻的 Windows 桌面灵动岛；基于岛仔上游，保留上游署名与许可文本。"},
+                {"kind":"note","text":"汐屿 · 以一条潮线，表达此刻的 Windows 桌面灵动岛。"},
                 {"kind":"action","action":"open_data_dir","label":"打开本地数据目录","desc":"在资源管理器中打开当前 DAOZAI_DATA_DIR 或默认数据目录。","button":"打开文件夹"},
                 {"kind":"action","action":"collect_diagnostics","label":"收集诊断","desc":"另起诊断工具，把诊断压缩包写到桌面（取不到桌面时写到数据目录）。","button":"收集诊断"},
                 {"kind":"action","action":"open_url","value":"https://creativecommons.org/licenses/by/4.0/","label":"设备图标署名","desc":"设备图标：Solar Icons · 480 Design，CC BY 4.0。","button":"CC BY 4.0"}

@@ -2,7 +2,7 @@
 use eframe::egui;
 
 const PRIVATE_REPORT: &str =
-    "https://github.com/Renly1994/xiaotang-daozai-plugins/security/advisories/new";
+    concat!(env!("CARGO_PKG_REPOSITORY"), "/security/advisories/new");
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum Topic {
@@ -52,7 +52,7 @@ impl Feedback {
             return url::Url::parse(PRIVATE_REPORT).expect("私密报告地址有效");
         }
         let mut url =
-            url::Url::parse("https://github.com/Renly1994/xiaotang-daozai-plugins/issues/new")
+            url::Url::parse(concat!(env!("CARGO_PKG_REPOSITORY"), "/issues/new"))
                 .expect("插件反馈地址有效");
         url.query_pairs_mut()
             .append_pair("title", &self.title())
@@ -160,7 +160,8 @@ mod tests {
         };
         let url = feedback.form_url();
         assert_eq!(url.host_str(), Some("github.com"));
-        assert!(url.path().ends_with("/xiaotang-daozai-plugins/issues/new"));
+        assert!(url.as_str().starts_with(env!("CARGO_PKG_REPOSITORY")));
+        assert!(url.path().ends_with("/issues/new"));
         let query = url.query_pairs().collect::<BTreeMap<_, _>>();
         assert_eq!(query.get("title").unwrap(), "[安装与更新] 发薪 & 旅行");
         assert_eq!(query.get("body").unwrap().as_ref(), feedback.draft());

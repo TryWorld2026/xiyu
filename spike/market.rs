@@ -32,15 +32,25 @@ const CATALOG_LIMIT: u64 = 64 * 1024;
 const AVATAR_LIMIT: u64 = 64 * 1024;
 const PUBLICATIONS_FILE: &str = "catalog.json.published.json";
 const CATALOG_FORMAT: u32 = 1;
+#[cfg(test)]
 const GITEE_REPOSITORY: &str = "xiaotangtoken/xiaotang-daozai-plugins";
+#[cfg(not(test))]
+const GITEE_REPOSITORY: &str = "";
 
 fn official_index_path(channel: &str) -> String {
     format!("/api/v5/repos/{GITEE_REPOSITORY}/contents/{channel}/catalog.json")
 }
 
 pub(super) fn official_index_url() -> Result<Url> {
+    #[cfg(not(test))]
+    {
+        return Err(fail("当前版本未接入在线插件集市，请使用已安装插件或加载本地集市目录。"));
+    }
+    #[cfg(test)]
+    {
     let path = official_index_path("stable");
     Ok(Url::parse(&format!("https://gitee.com{path}?ref=master"))?)
+    }
 }
 
 fn allows_market_material(index: Option<&Url>) -> bool {

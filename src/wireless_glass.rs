@@ -16,7 +16,7 @@ use crate::app::App;
 
 const WIRELESS_GLASS_PLUGIN_ID: &str = "daozai.wireless-receivers";
 const WIRELESS_GLASS_FEEDBACK_URL: &str =
-    "https://github.com/Renly1994/xiaotang-daozai/issues/267";
+    concat!(env!("CARGO_PKG_REPOSITORY"), "/issues");
 
 #[derive(Default)]
 pub struct WirelessState {

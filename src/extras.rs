@@ -1774,7 +1774,7 @@ fn support_author(ui:&mut egui::Ui, supporters: &mut crate::supporters::State){
         let image = match snapshot {
             Some(data) => egui::Image::from_bytes(format!("bytes://supporters/wall-{}.webp", data.version), data.wall.clone()),
             None => egui::Image::new(egui::include_image!("../assets/support/wall.webp")),
-}.fit_to_original_size(1.0).max_width(ui.available_width()).alt_text(crate::tr!("岛仔感谢墙", "Daozai supporters"));
+}.fit_to_original_size(1.0).max_width(ui.available_width()).alt_text(crate::tr!("支持者感谢墙", "Supporters wall"));
         add_support_image(ui, image, SUPPORT_WALL_URI);
         return;
     }
@@ -1792,8 +1792,8 @@ fn support_author(ui:&mut egui::Ui, supporters: &mut crate::supporters::State){
             ui.horizontal(|ui|{
                 ui.allocate_ui_with_layout(egui::vec2(text_width,64.0),egui::Layout::top_down(egui::Align::Min).with_main_align(egui::Align::Center),|ui|{
                     ui.set_max_width(text_width);
-                    ui.label(egui::RichText::new(crate::tr!("请小唐喝杯咖啡", "Buy Xiaotang a coffee")).size(19.0).strong());
-ui.add(egui::Label::new(crate::tr!("岛仔陪你认真生活，你的支持，陪小唐把它慢慢做好。", "Your support helps Xiaotang keep improving Daozai.")).wrap());
+                    ui.label(egui::RichText::new(crate::tr!("感谢每一份支持", "Thank you for your support")).size(19.0).strong());
+ui.add(egui::Label::new(crate::tr!("认真对待桌面的每一刻，也感谢你愿意陪伴它慢慢变好。", "We care about every moment on your desktop, and we are grateful you are here.")).wrap());
                 });
                 ui.add(egui::Image::new(egui::include_image!("../assets/support/daozai-coffee.svg")).fit_to_exact_size(egui::vec2(image_width,62.5)));
             });
@@ -1836,13 +1836,13 @@ ui.add(egui::Label::new(crate::tr!("岛仔陪你认真生活，你的支持，�
         ui.add_space(4.0);
         ui.separator();
         let count = snapshot.map_or(BUNDLED_SUPPORTERS, |data| data.count);
-ui.label(crate::tr!("已有 {count} 位朋友请岛仔喝过咖啡", "{count} people have supported Daozai";));
+ui.label(crate::tr!("已有 {count} 位朋友支持过这个项目", "{count} people have supported this project";));
         let view_wall = ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new(crate::tr!("最近支持", "Recent Supporters")).size(11.0).weak());
             let image = match snapshot {
                 Some(data) => egui::Image::from_bytes(format!("bytes://supporters/recent-{}.webp", data.version), data.recent.clone()),
                 None => egui::Image::new(egui::include_image!("../assets/support/recent.webp")),
-}.max_size(egui::vec2(190.0, 29.0)).alt_text(crate::tr!("最近支持的朋友", "Recent Daozai supporters"));
+}.max_size(egui::vec2(190.0, 29.0)).alt_text(crate::tr!("最近支持的朋友", "Recent supporters"));
             add_support_image(ui, image, SUPPORT_RECENT_URI);
             ui.link(crate::tr!("查看感谢墙 →", "View supporters →")).clicked()
         }).inner;
@@ -3812,13 +3812,13 @@ impl App {
                                     crate::tr!("汐屿已接管旧版配置", "Xiyu is using your existing setup"),
                                     if launch.backup_ready {
                                         crate::tr!(
-                                            "已保留旧版皮肤、页面与数据，并停用上游更新通道。迁移前的设置已备份到数据目录的 brand-migration 文件夹。",
-                                            "Your previous skin, pages and data are preserved, and the upstream update channel is disabled. The pre-migration settings were backed up in the brand-migration folder inside your data directory."
+                                            "已保留原有皮肤、页面与数据，并停用旧更新通道。迁移前的设置已备份到数据目录的 brand-migration 文件夹。",
+                                            "Your existing skin, pages and data are preserved, and the legacy update channel is disabled. The pre-migration settings were backed up in the brand-migration folder inside your data directory."
                                         )
                                     } else {
                                         crate::tr!(
-                                            "已保留旧版皮肤、页面与数据，并仅在本次运行中停用上游更新通道。迁移前备份尚未成功，未写回原始设置，下次启动会再次尝试。",
-                                            "Your previous skin, pages and data are preserved, and the upstream update channel is disabled for this run only. The pre-migration backup is not ready yet; your original settings were not rewritten and the backup will be retried next launch."
+                                            "已保留原有皮肤、页面与数据，并仅在本次运行中停用旧更新通道。迁移前备份尚未成功，未写回原始设置，下次启动会再次尝试。",
+                                            "Your existing skin, pages and data are preserved, and the legacy update channel is disabled for this run only. The pre-migration backup is not ready yet; your original settings were not rewritten and the backup will be retried next launch."
                                         )
                                     },
                                 ),
@@ -3855,7 +3855,7 @@ impl App {
                                 });
                             });
                             ui.label(egui::RichText::new(crate::tr!("汐屿预览版 · 以潮线表达此刻的 Windows 桌面灵动岛。", "Xiyu preview · a Windows desktop island that expresses the moment through a tide line.")).size(12.0).color(settings_color(ctx,Color32::from_gray(180),Color32::from_gray(75))));
-                            ui.label(egui::RichText::new(crate::tr!("基于岛仔上游（MIT 许可），保留上游署名与许可文本。", "Based on the upstream Daozai project (MIT). Upstream attribution and license texts are preserved.")).size(12.0).color(settings_color(ctx,Color32::from_gray(180),Color32::from_gray(75))));
+                            ui.label(egui::RichText::new(crate::tr!("汐屿自有界面与品牌设计；第三方组件及其许可声明见随附许可文档。", "Xiyu's interface and brand design are its own; third-party components and their license notices are included with the product.")).size(12.0).color(settings_color(ctx,Color32::from_gray(180),Color32::from_gray(75))));
                             ui.horizontal_wrapped(|ui|{
                                 if ui.button(crate::tr!("打开本地数据目录", "Open Data Folder")).clicked(){self.pending.push(Cmd::Open(crate::model::config_dir()));}
                                 if ui.button(crate::tr!("收集诊断", "Collect Diagnostics")).clicked(){

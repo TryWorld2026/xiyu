@@ -42,7 +42,7 @@ pub(crate) struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
-            pane: "installed".into(), query: String::new(), market_official: true,
+            pane: "installed".into(), query: String::new(), market_official: cfg!(test),
             sort: "featured".into(), market_filter: "all".into(), selected_market: None, selected_plugin: None,
             source_plugin: None, source_url: String::new(), source_ip: String::new(),
             source_secrets: BTreeMap::new(), source_clears: BTreeSet::new(), source_file: None, local_candidate: None,
@@ -444,8 +444,12 @@ impl LocalPlugins {
     fn glass_market_sections(&self, sections: &mut Vec<Value>) {
         #[cfg(windows)]
         {
-            let view = if self.glass.market_official { market_state::MarketView::Online } else { market_state::MarketView::Local };
-            let mut controls = vec![json!({"kind":"choice_cards","key":KEY_SOURCE,"label":"集市来源","value":if self.glass.market_official {"official"} else {"local"},"desc":"官方集市需要联网同步索引；测试集市读取你选择的本地 catalog.json，离线可用。","options":[{"value":"official","label":"官方集市"},{"value":"local","label":"本地测试集市"}]})];
+            let online = cfg!(test) && self.glass.market_official;
+            let view = if online { market_state::MarketView::Online } else { market_state::MarketView::Local };
+            let mut source_options = vec![json!({"value":"local","label":"本地集市目录"})];
+            if cfg!(test) { source_options.insert(0, json!({"value":"official","label":"官方集市"})); }
+            let source_desc = if cfg!(test) { "官方集市需要联网同步索引；本地集市读取你选择的 catalog.json，离线可用。" } else { "当前版本不接入在线插件集市；可加载自己信任的本地 catalog.json，离线管理插件。" };
+            let mut controls = vec![json!({"kind":"choice_cards","key":KEY_SOURCE,"label":"集市来源","value":if online {"official"} else {"local"},"desc":source_desc,"options":source_options})];
             controls.extend([
                 json!({"kind":"text","key":KEY_QUERY,"label":"搜索集市","desc":"按名称、作者、ID 或简介搜索，输入后失去焦点或按 Enter 应用。","value":self.glass.query,"placeholder":"搜索插件…","max_length":80}),
                 json!({"kind":"select","key":KEY_SORT,"label":"排序","value":self.glass.sort,"options":[{"value":"featured","label":"推荐优先"},{"value":"downloads","label":"下载最多"},{"value":"favorites","label":"收藏最多"},{"value":"name","label":"按名称"}]}),
@@ -453,7 +457,7 @@ impl LocalPlugins {
                 action("refresh_market","刷新集市目录"),
                 action("pick_refresh_catalog","选择新的本地 catalog.json"),
             ]);
-            if self.glass.market_official || self.market_catalog(false).is_some() {
+            if online || self.market_catalog(false).is_some() {
                 controls.push(action("sync_view","同步/重新读取当前集市"));
             }
             if self.market_busy() {
@@ -464,7 +468,7 @@ impl LocalPlugins {
             if let Some(error) = self.market_view_error(view) { controls.push(note(format!("集市目录读取失败：{error}"),"danger")); }
             sections.push(section("plugin-glass-market-controls","发现与搜索",controls));
             let Some(catalog) = self.market_view_catalog(view) else {
-                sections.push(section("plugin-glass-market-empty","集市目录",vec![note(if self.glass.market_official {"尚未取得官方目录。请检查网络后点击“刷新集市目录”。"} else {"尚未选择测试集市。点击上方“选择新的本地 catalog.json”。"},"info")]));
+                sections.push(section("plugin-glass-market-empty","集市目录",vec![note(if online {"尚未取得官方目录。请检查网络后点击“刷新集市目录”。"} else {"尚未加载本地集市目录。点击上方“选择新的本地 catalog.json”。"},"info")]));
                 return;
             };
             let mut entries: Vec<&market::Entry> = catalog.entries.iter().filter(|entry| {
@@ -818,6 +822,9 @@ impl LocalPlugins {
             }
             KEY_SOURCE => {
                 let source = value.as_str().or_else(|| value.as_bool().map(|b| if b {"official"} else {"local"})).ok_or_else(|| fail("集市来源无效"))?;
+                if matches!(source, "official" | "true") && !cfg!(test) {
+                    return Err(fail("当前版本未接入在线插件集市，请使用本地集市目录。"));
+                }
                 self.glass.market_official = match source { "official"|"true"=>true, "local"|"false"=>false, _=>return Err(fail("集市来源无效")) };
                 self.glass.selected_market = None;
                 return Ok(());
@@ -970,6 +977,7 @@ impl LocalPlugins {
                 {
                     let (flag,id) = rest.split_once(':').ok_or_else(|| fail("集市条目无效"))?;
                     let official = match flag { "1"=>true, "0"=>false, _=>return Err(fail("集市来源无效")) };
+                    if official && !cfg!(test) { return Err(fail("当前版本未接入在线插件集市")); }
                     let catalog = self.market_catalog(official).ok_or_else(|| fail("当前集市目录尚未加载"))?;
                     if !catalog.entries.iter().any(|e| e.id == id) { return Err(fail("该插件已不在当前集市目录中，请刷新后重试")); }
                     self.glass.market_official = official;
@@ -981,10 +989,11 @@ impl LocalPlugins {
             "refresh_market" | "sync_view" => {
                 #[cfg(windows)]
                 {
-                    let view = if self.glass.market_official { market_state::MarketView::Online } else { market_state::MarketView::Local };
+                    let online = cfg!(test) && self.glass.market_official;
+                    let view = if online { market_state::MarketView::Online } else { market_state::MarketView::Local };
                     self.load_market_view(view,true)?;
                     self.poll_market();
-                    self.glass.notice = if self.glass.market_official {"已请求刷新官方集市目录；同步在后台完成。"} else {"已重新读取本地测试集市。"}.into();
+                    self.glass.notice = if online {"已请求刷新官方集市目录；同步在后台完成。"} else {"已重新读取本地集市目录。"}.into();
                     Ok(())
                 }
                 #[cfg(not(windows))] { Err(fail("当前平台不提供插件集市")) }
@@ -1024,6 +1033,7 @@ impl LocalPlugins {
                 {
                     let (flag,id) = rest.split_once(':').ok_or_else(|| fail("集市条目无效"))?;
                     let official = match flag { "1"=>true, "0"=>false, _=>return Err(fail("集市来源无效")) };
+                    if official && !cfg!(test) { return Err(fail("当前版本未接入在线插件集市")); }
                     if self.market_busy() { return Err(fail("当前已有集市任务，请等待完成或先取消")); }
                     self.market_action(official,id)?;
                     self.poll_market();

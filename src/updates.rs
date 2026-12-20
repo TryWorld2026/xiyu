@@ -2,14 +2,39 @@
 use eframe::egui;
 use std::{io::{Read, Write}, path::PathBuf, sync::{mpsc::{self, Receiver}, Arc, Mutex, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
+#[cfg(test)]
 const REPOSITORY: &str = "https://github.com/Renly1994/xiaotang-daozai";
+#[cfg(not(test))]
+const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
+#[cfg(test)]
 const GITEE_REPO: &str = "https://gitee.com/xiaotangtoken/xiaotang-daozai";
+#[cfg(not(test))]
+const GITEE_REPO: &str = REPOSITORY;
+#[cfg(test)]
 const GITEE_MANIFEST: &str = "https://gitee.com/xiaotangtoken/xiaotang-daozai/raw/main/updates/latest.json";
+#[cfg(not(test))]
+const GITEE_MANIFEST: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases");
+#[cfg(test)]
 const GITEE_RELEASES: &str = "https://gitee.com/xiaotangtoken/xiaotang-daozai/releases";
+#[cfg(not(test))]
+const GITEE_RELEASES: &str = REPOSITORY;
+#[cfg(test)]
+const GITEE_REPO_PATH: &str = "/xiaotangtoken/xiaotang-daozai/attach_files/";
+#[cfg(not(test))]
+const GITEE_REPO_PATH: &str = "/";
 const MAX_METADATA: usize = 256 * 1024;
+#[cfg(test)]
 const API: &str = "https://api.github.com/repos/Renly1994/xiaotang-daozai/releases/latest";
+#[cfg(not(test))]
+const API: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/latest");
+#[cfg(test)]
 const RELEASES: &str = "https://github.com/Renly1994/xiaotang-daozai/releases/latest";
+#[cfg(not(test))]
+const RELEASES: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/latest");
+#[cfg(test)]
 const BACKUP_DOWNLOAD: &str = "https://pan.quark.cn/s/0a39b4e1f332";
+#[cfg(not(test))]
+const BACKUP_DOWNLOAD: &str = env!("CARGO_PKG_REPOSITORY");
 const STARTUP_WINDOW: Duration = Duration::from_secs(10);
 const CHECK_INTERVAL: Duration = Duration::from_secs(24 * 3600);
 const RETRY_INTERVAL: Duration = Duration::from_secs(3600);
@@ -97,8 +122,9 @@ pub(crate) fn glass_safe_message(text: &str) -> String {
     static LINK: OnceLock<regex::Regex> = OnceLock::new();
     let local = LOCAL.get_or_init(|| regex::Regex::new(r#"(?i)(?:[a-z]:[\\/]|\\\\|/(?:home|users|tmp|var|private)/)[^\r\n"'<>]+"#).expect("valid local path pattern"));
     let link = LINK.get_or_init(|| regex::Regex::new(r#"(?i)https?://[^\s"'<>]+"#).expect("valid URL pattern"));
-    let redacted = local.replace_all(text, "[本地路径]");
-    link.replace_all(&redacted, "[链接]").into_owned()
+    // 先替换链接，避免 `https://` 中的盘符前缀被误当成 Windows 路径。
+    let redacted = link.replace_all(text, "[链接]");
+    local.replace_all(&redacted, "[本地路径]").into_owned()
 }
 
 #[derive(Default)]
@@ -316,20 +342,14 @@ impl State {
     }
 
     pub(crate) fn ui(&mut self, ui: &mut egui::Ui) {
-        #[cfg(test)]
-        {
-            // 上游更新状态机的既有测试直接调用 ui，保留其检查按钮与结果渲染。
-            self.upstream_ui(ui);
-            return;
-        }
-        #[cfg(not(test))]
+        // 始终走产品界面入口，避免测试模式展示另一套更新提示。
         self.ui_brand(ui);
     }
 
     /// 产品界面只展示汐屿自己的更新渠道状态；预览版明确不提供上游更新入口。
     pub(crate) fn ui_brand(&mut self, ui: &mut egui::Ui) {
         if !BRAND_UPDATE_CHANNEL {
-            ui.weak(crate::tr!("汐屿预览版暂未接入自有更新源，不会下载或安装上游更新。", "This Xiyu preview does not use the upstream update channel and will not download or install upstream updates."));
+            ui.weak(crate::tr!("当前预览版未接入在线更新，不会下载或安装其他来源的更新。", "Online updates are not available in this preview, and updates from other sources will not be downloaded or installed."));
             return;
         }
         self.upstream_ui(ui);
@@ -414,7 +434,7 @@ impl State {
 
     /// 复用原有检查入口（网络、镜像、版本比较与频率限制均不变）。
     pub(crate) fn glass_check(&mut self, ctx: &egui::Context) -> Result<(), String> {
-        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        if !glass_channel_available() { return Err(crate::tr!("当前预览版未接入在线更新", "Online updates are not available in this preview").to_string()); }
         if self.rx.is_some() || self.staged_ready() || !self.manual_wait().is_zero() {
             return Err(crate::tr!("当前无法检查更新", "Updates cannot be checked right now").to_string());
         }
@@ -424,7 +444,7 @@ impl State {
 
     /// 复用原有下载/校验/安装入口：已校验暂存包直接安装，否则先下载并校验。
     pub(crate) fn glass_install(&mut self, ctx: &egui::Context) -> Result<(), String> {
-        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        if !glass_channel_available() { return Err(crate::tr!("当前预览版未接入在线更新", "Online updates are not available in this preview").to_string()); }
         let Some(Ok(Some(release))) = self.result.clone() else {
             return Err(crate::tr!("请先检查更新", "Check for updates first").to_string());
         };
@@ -440,7 +460,7 @@ impl State {
 
     /// 复用原有取消语义：前台下载取消后由轮询线程清理半成品，后台下载忽略此操作。
     pub(crate) fn glass_cancel(&mut self) -> Result<(), String> {
-        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        if !glass_channel_available() { return Err(crate::tr!("当前预览版未接入在线更新", "Online updates are not available in this preview").to_string()); }
         let Some(cancel) = &self.cancel else {
             return Err(if self.glass_installing() {
                 crate::tr!("正在准备重启，无法取消", "The update is being prepared; it cannot be cancelled now").to_string()
@@ -457,7 +477,7 @@ impl State {
 
     /// 复用原有“稍后”：关闭提示并取消前台下载，不改动已记住的版本与下次检查时间。
     pub(crate) fn glass_dismiss(&mut self) -> Result<(), String> {
-        if !glass_channel_available() { return Err(crate::tr!("汐屿预览版暂未接入自有更新源", "This Xiyu preview does not use the upstream update channel").to_string()); }
+        if !glass_channel_available() { return Err(crate::tr!("当前预览版未接入在线更新", "Online updates are not available in this preview").to_string()); }
         if self.glass_installing() { return Err(crate::tr!("正在准备重启，无法关闭", "The update is being prepared and cannot be dismissed now").to_string()); }
         if !self.dialog_open && self.cancel.is_none() && !self.background_download && !matches!(self.result, Some(Ok(Some(_)))) {
             return Err(crate::tr!("当前没有可关闭的更新提示", "There is no update prompt to dismiss").to_string());
@@ -772,7 +792,7 @@ fn mirror_redirect(first: &url::Url, from: &url::Url, next: &str, name: Option<&
             && target.query_pairs().any(|(k, v)| k == "signature" && !v.is_empty()),
         Some(name) => {
             let attachment = |u: &url::Url| https_host(u, "gitee.com")
-                && numbered_path(u.path(), "/xiaotangtoken/xiaotang-daozai/attach_files/", &format!("/download/{name}"));
+                && numbered_path(u.path(), GITEE_REPO_PATH, &format!("/download/{name}"));
             if from == first {
                 attachment(&target)
             } else {
@@ -1197,7 +1217,7 @@ mod tests {
             assert!(!state.begin_check(&ctx, None, || Ok(None)));
             assert!(state.result.is_some() && state.rx.is_none());
             let page = ctx.run(Default::default(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| state.ui(ui));
+                egui::CentralPanel::default().show(ctx, |ui| state.upstream_ui(ui));
             });
             assert!(page.shapes.iter().any(|shape| matches!(&shape.shape,
                 egui::Shape::Text(t) if t.galley.text().contains("秒后可重新检查"))));
@@ -1362,7 +1382,7 @@ $null = (Get-Process -Id $ParentProcessId).WaitForExit(2000)
             state.automatic_check_until = Some(Instant::now() + STARTUP_WINDOW);
             let _ = ctx.run(Default::default(), |ctx| {
                 state.poll(ctx);
-                egui::CentralPanel::default().show(ctx, |ui| state.ui(ui));
+                egui::CentralPanel::default().show(ctx, |ui| state.upstream_ui(ui));
             });
             assert!(state.rx.is_none());
             assert!(state.automatic_check_until.is_none());

@@ -18,8 +18,6 @@ const STATS_LIMIT: u64 = 256 * 1024;
 const QUEUE_LIMIT: usize = 1024;
 const BATCH_LIMIT: usize = 32;
 const RETRY_INTERVAL: Duration = Duration::from_secs(30);
-#[cfg(not(test))]
-const METRICS_URL: &str = "https://daozai-market-metrics.xiaotang-daozai.workers.dev";
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub(super) struct Counts {
@@ -80,9 +78,7 @@ impl MarketMetrics {
     }
 
     pub(super) fn open(dir: &Path) -> Self {
-        #[cfg(not(test))]
-        let endpoint = Some(Url::parse(METRICS_URL).expect("valid market metrics URL"));
-        #[cfg(test)]
+        // 当前版本不向第三方集市统计服务发送数据。测试使用显式 mock endpoint。
         let endpoint = None;
         let test_build = option_env!("DAOZAI_TEST_BUILD").is_some();
         let cache = if test_build { "stable-test" } else { "stable" };

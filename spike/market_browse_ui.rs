@@ -253,12 +253,9 @@ pub(super) fn show_badge(ui: &mut egui::Ui, official: bool, sample: bool) {
     small_tag(ui, label);
 }
 
-pub(super) fn display_author(author: &str, official: bool) -> &str {
-    if official && author == "汐屿" {
-        "小唐"
-    } else {
-        author
-    }
+pub(super) fn display_author(author: &str, _official: bool) -> &str {
+    // 展示清单中的实际作者，不再把旧维护者昵称映射给任何官方条目。
+    author
 }
 
 fn entry_author<'a>(catalog: &market::Catalog, entry: &'a market::Entry) -> &'a str {
