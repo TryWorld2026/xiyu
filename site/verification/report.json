@@ -1,0 +1,668 @@
+{
+  "project": "汐屿 XIYU 官网 · 暗金互动忠实版",
+  "status": "passed",
+  "checked_at": "2026-12-21T13:13:51+08:00",
+  "browser": "Microsoft Edge 159.0.4402.72 · headless",
+  "duration_seconds": 100.9,
+  "summary": "34/34 checks passed",
+  "scope": {
+    "desktop": "1440 × 1000 · zh-CN · dark",
+    "mobile": "390 × 844 · DPR 2 · touch",
+    "network": "仅本机静态预览，不点击真实发布附件"
+  },
+  "desktop_network": {
+    "requests": 194,
+    "hosts": [
+      "127.0.0.1"
+    ],
+    "http_errors": [],
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "mobile_network": {
+    "requests": 193,
+    "hosts": [
+      "127.0.0.1"
+    ],
+    "http_errors": [],
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "screenshots": [
+    "01-desktop-hero.png",
+    "02-desktop-awards.png",
+    "03-desktop-value.png",
+    "04-desktop-notes.png",
+    "05-desktop-gallery.png",
+    "06-desktop-principles.png",
+    "07-desktop-moment-rest.png",
+    "07-desktop-moment-focus.png",
+    "07-desktop-moment-music.png",
+    "07-desktop-moment-agent.png",
+    "08-desktop-benefits.png",
+    "09-desktop-download.png",
+    "10-desktop-release-dialog.png",
+    "11-desktop-footer.png",
+    "12-mobile-hero.png",
+    "13-mobile-moment-rest.png",
+    "13-mobile-moment-focus.png",
+    "13-mobile-moment-music.png",
+    "13-mobile-moment-agent.png",
+    "14-mobile-notes.png",
+    "15-mobile-benefits.png",
+    "16-mobile-download.png",
+    "17-mobile-release-top.png",
+    "18-mobile-release-bottom.png",
+    "19-mobile-footer.png"
+  ],
+  "checks": [
+    {
+      "id": "D01",
+      "name": "D01 页面身份为汐屿官方站",
+      "passed": true,
+      "detail": "汐屿 XIYU · 给屏幕，留一点空白。"
+    },
+    {
+      "id": "D02",
+      "name": "D02 原暗金视觉引擎仍在运行",
+      "passed": true,
+      "detail": "h1='XIYU1.0一枚安静的桌面小岛', copy='给屏幕，留一点空白。', canvases=24, runningAnimations=4"
+    },
+    {
+      "id": "D03",
+      "name": "D03 导航与下载入口已品牌化",
+      "passed": true,
+      "detail": [
+        "特点",
+        "四种此刻",
+        "设计原则",
+        "如何开始",
+        "下载"
+      ]
+    },
+    {
+      "id": "D04",
+      "name": "D04 Hero CTA 在原页内平滑抵达下载区",
+      "passed": true,
+      "detail": {
+        "y": 14762,
+        "dl": 111.640625,
+        "dialog": false
+      }
+    },
+    {
+      "id": "D05",
+      "name": "D05 文档元信息与索引策略属于正式站",
+      "passed": true,
+      "detail": {
+        "viewport": "width=device-width, initial-scale=1",
+        "description": "汐屿是一款安静、免费开源的 Windows 桌面灵动岛。静息、专注、听歌、天气与待确认的事，在该出现时出现。最新公开预览 v1.0.0-preview.11，支持 Windows 10 / 11 x64。",
+        "theme-color": "#0c0a0b",
+        "og:title": "汐屿 XIYU · 给屏幕，留一点空白。",
+        "og:description": "一枚住在 Windows 桌面顶端的暖象牙小岛。该出现时出现，该安静时安静。",
+        "og:type": "website",
+        "og:locale": "zh_CN",
+        "robots": "index, follow"
+      }
+    },
+    {
+      "id": "D06",
+      "name": "D06 可见文案无旧活动名称或金融话术",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "id": "D07",
+      "name": "D07 可见导航全部为本页锚点",
+      "passed": true,
+      "detail": "24 links"
+    },
+    {
+      "id": "D08",
+      "name": "D08 忠实结构完整：九枚材质奖牌与旧互动骨架保留",
+      "passed": true,
+      "detail": "tracks=5, medals=9, h=16286"
+    },
+    {
+      "id": "D09",
+      "name": "D09 奖牌铭文全部改为设计语言",
+      "passed": true,
+      "detail": [
+        "日常 静息 REST",
+        "日常 专注 FOCUS",
+        "恰到好处 音乐 MUSIC",
+        "恰到好处 天气 WEATHER",
+        "恰到好处 待确认 ASK"
+      ]
+    },
+    {
+      "id": "D10",
+      "name": "D10 保留模块真实运行，奖牌无障碍名称无残留",
+      "passed": true,
+      "detail": {
+        "rect": [
+          240,
+          443,
+          960,
+          1198
+        ],
+        "labels": [
+          "静息状态的设计展示：金属、纹理与光影的小小细节",
+          "静息状态的设计展示：金属、纹理与光影的小小细节",
+          "静息状态的设计展示：金属、纹理与光影的小小细节",
+          "专注状态的设计展示：金属、纹理与光影的小小细节",
+          "专注状态的设计展示：金属、纹理与光影的小小细节",
+          "专注状态的设计展示：金属、纹理与光影的小小细节",
+          "音乐状态的设计展示：金属、纹理与光影的小小细节",
+          "天气状态的设计展示：金属、纹理与光影的小小细节",
+          "待确认状态的设计展示：金属、纹理与光影的小小细节"
+        ]
+      }
+    },
+    {
+      "id": "D11",
+      "name": "D11 画廊仅使用真实程序截图和应用图标",
+      "passed": true,
+      "detail": [
+        [
+          "/official/assets/shot-focus.png",
+          454,
+          141,
+          "汐屿真实程序捕获：奶油色专注运行时界面显示 24:59、红陶圆环与暂停、休息控件"
+        ],
+        [
+          "/official/assets/shot-rest.png",
+          142,
+          31,
+          "汐屿静息状态公开截图：暖象牙小岛显示时间与天气"
+        ],
+        [
+          "/official/assets/shot-settings.png",
+          706,
+          599,
+          "汐屿公开设置窗口截图：外观与多项偏好选项"
+        ],
+        [
+          "/official/assets/xiyu-mark.png",
+          256,
+          256,
+          "汐屿应用图标：蓝色圆角方形中的浅色潮汐线条"
+        ]
+      ]
+    },
+    {
+      "id": "D12",
+      "name": "D12 四种暖象牙灵动岛可交互且完整位于舞台内",
+      "passed": true,
+      "detail": {
+        "rest": {
+          "mode": "rest",
+          "text": "12:39 晴 · 30° 12月21日 · 周一",
+          "sel": [
+            "rest"
+          ],
+          "island": [
+            319,
+            454,
+            781,
+            530
+          ],
+          "stage": [
+            198,
+            298,
+            901,
+            702
+          ],
+          "inside": true
+        },
+        "focus": {
+          "mode": "focus",
+          "text": "24:59 专注 24:59 只记录真实流逝的时间 暂停 休息",
+          "sel": [
+            "focus"
+          ],
+          "island": [
+            302,
+            406,
+            797,
+            578
+          ],
+          "stage": [
+            198,
+            298,
+            901,
+            702
+          ],
+          "inside": true
+        },
+        "music": {
+          "mode": "music",
+          "text": "晚风经过桌面 汐屿电台 · 界面演绎曲目 01:12 04:28 ‹ Ⅱ ›",
+          "sel": [
+            "music"
+          ],
+          "island": [
+            300,
+            413,
+            800,
+            572
+          ],
+          "stage": [
+            198,
+            298,
+            901,
+            702
+          ],
+          "inside": true
+        },
+        "agent": {
+          "mode": "agent",
+          "text": "待确认 · JUST IN TIME 要把这份文档存为新版本吗？ 来自「文档」· 需要你决定，才来问你 保存 暂不",
+          "sel": [
+            "agent"
+          ],
+          "island": [
+            305,
+            399,
+            795,
+            585
+          ],
+          "stage": [
+            198,
+            298,
+            901,
+            702
+          ],
+          "inside": true
+        }
+      }
+    },
+    {
+      "id": "D13",
+      "name": "D13 方向键可切换状态并启动专注计时",
+      "passed": true,
+      "detail": {
+        "state": "focus",
+        "sel": "focus"
+      }
+    },
+    {
+      "id": "D14",
+      "name": "D14 专注显示的是真实倒计时，不是静态图",
+      "passed": true,
+      "detail": "25:00 → 24:58"
+    },
+    {
+      "id": "D15",
+      "name": "D15 End 键到达最后一种待确认状态",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "D16",
+      "name": "D16 暖白权益卡与冻结玻璃头部的明暗切换",
+      "passed": true,
+      "detail": {
+        "light": true,
+        "stage": [
+          120,
+          105,
+          1200,
+          790
+        ]
+      }
+    },
+    {
+      "id": "D17",
+      "name": "D17 进入暖象牙下载场后恢复暗玻璃头部与导航定位",
+      "passed": true,
+      "detail": {
+        "light": false,
+        "top": -0.359375,
+        "rail": "06\n下载"
+      }
+    },
+    {
+      "id": "D18",
+      "name": "D18 原生发布弹窗展示真实版本及两种下载",
+      "passed": true,
+      "detail": [
+        [
+          "下载安装版\n↓",
+          "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-Setup-v1.0.0-preview.11-x64.exe"
+        ],
+        [
+          "下载免安装版\n↓",
+          "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-v1.0.0-preview.11-windows-x64.zip"
+        ]
+      ]
+    },
+    {
+      "id": "D19",
+      "name": "D19 SHA-256 与发布资料逐字一致",
+      "passed": true,
+      "detail": [
+        "查看 SHA-256 校验值eb4f44b9d66d850485ef78232647db91cdfb753c8bc93d78e701913b131f3609",
+        "查看 SHA-256 校验值96ed45cbf5912cfdac7f50307348341bcaa28e28488dc52b37cd986c934a1473"
+      ]
+    },
+    {
+      "id": "D20",
+      "name": "D20 模态弹窗无横向溢出、焦点落在主下载",
+      "passed": true,
+      "detail": [
+        260,
+        72,
+        920,
+        857
+      ]
+    },
+    {
+      "id": "D21",
+      "name": "D21 Escape 关闭并恢复滚动与入口焦点",
+      "passed": true,
+      "detail": {
+        "open": false,
+        "locked": false,
+        "focus": "xy-dl-primary"
+      }
+    },
+    {
+      "id": "D22",
+      "name": "D22 页脚为汐屿自有暗金收束且无横向溢出",
+      "passed": true,
+      "detail": {
+        "footer": [
+          368.140625,
+          1000.390625,
+          1440
+        ],
+        "brand": "汐屿 XIYU 汐屿是一款安静、免费开源的 Windows 桌面灵动岛。静息、专注、听歌、待确认的事，在该出现时出现。",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "bottom": 1000
+      }
+    },
+    {
+      "id": "D23",
+      "name": "D23 桌面全程本地运行，无请求失败或脚本错误",
+      "passed": true,
+      "detail": {
+        "requests": 194,
+        "hosts": [
+          "127.0.0.1"
+        ],
+        "http_errors": [],
+        "pageerrors": [],
+        "console_errors": []
+      }
+    },
+    {
+      "id": "M01",
+      "name": "M01 手机首屏无横向溢出且标题与文案不相撞",
+      "passed": true,
+      "detail": {
+        "title": [
+          49,
+          177,
+          341,
+          258
+        ],
+        "copy": [
+          0,
+          272,
+          390,
+          479
+        ],
+        "headline": [
+          14,
+          299,
+          376,
+          417
+        ],
+        "proof": [
+          24,
+          570,
+          366,
+          601
+        ],
+        "cta": [
+          83,
+          629,
+          307,
+          691
+        ],
+        "h2fs": 49.14,
+        "h2em": "block",
+        "term": "none",
+        "sw": 390
+      }
+    },
+    {
+      "id": "M02",
+      "name": "M02 手机主标题保留编辑感，CTA 与 proof 完整可见",
+      "passed": true,
+      "detail": {
+        "headline": [
+          14,
+          299,
+          376,
+          417
+        ],
+        "CTA": [
+          83,
+          629,
+          307,
+          691
+        ],
+        "proof": [
+          24,
+          570,
+          366,
+          601
+        ]
+      }
+    },
+    {
+      "id": "M03",
+      "name": "M03 手机可见文案无旧品牌或脚本占位",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "id": "M04",
+      "name": "M04 手机四种状态均完整展示、可点击、读屏选中一致",
+      "passed": true,
+      "detail": {
+        "rest": {
+          "mode": "rest",
+          "sel": [
+            "rest"
+          ],
+          "text": "12:39 晴 · 30° 12月21日 · 周一",
+          "inside": true,
+          "rect": [
+            51,
+            385,
+            288,
+            63
+          ]
+        },
+        "focus": {
+          "mode": "focus",
+          "sel": [
+            "focus"
+          ],
+          "text": "24:59 专注 24:59 只记录真实流逝的时间 暂停 休息",
+          "inside": true,
+          "rect": [
+            47,
+            353,
+            295,
+            127
+          ]
+        },
+        "music": {
+          "mode": "music",
+          "sel": [
+            "music"
+          ],
+          "text": "晚风经过桌面 汐屿电台 · 界面演绎曲目 01:12 04:28 ‹ Ⅱ ›",
+          "inside": true,
+          "rect": [
+            47,
+            356,
+            295,
+            122
+          ]
+        },
+        "agent": {
+          "mode": "agent",
+          "sel": [
+            "agent"
+          ],
+          "text": "待确认 · JUST IN TIME 要把这份文档存为新版本吗？ 来自「文档」· 需要你决定，才来问你",
+          "inside": true,
+          "rect": [
+            47,
+            349,
+            295,
+            135
+          ]
+        }
+      }
+    },
+    {
+      "id": "M05",
+      "name": "M05 手机设计笔记左对齐可读，无桌面字号挤压",
+      "passed": true,
+      "detail": {
+        "box": [
+          107,
+          376,
+          254,
+          77
+        ],
+        "h": [
+          "16px",
+          "left",
+          24.796875
+        ],
+        "p": [
+          "12.5px",
+          "left",
+          45.5
+        ],
+        "text": "静息时，不多画一圈边框。"
+      }
+    },
+    {
+      "id": "M06",
+      "name": "M06 白卡叠层说明完整处于舞台内，不压住中央卡片",
+      "passed": true,
+      "detail": {
+        "note": [
+          28,
+          714,
+          362,
+          760
+        ],
+        "stage": [
+          16,
+          74,
+          374,
+          760
+        ],
+        "card": [
+          39,
+          237,
+          341,
+          710
+        ],
+        "noteFont": "10.5px",
+        "light": true,
+        "text": "设计与体验说明来源：汐屿公开项目与最新公开预览。页面为交互演绎，点击「获取汐屿」选择版本。"
+      }
+    },
+    {
+      "id": "M07",
+      "name": "M07 手机下载场为暗金背景，原头部恢复深色玻璃",
+      "passed": true,
+      "detail": {
+        "light": false,
+        "top": -0.0,
+        "sw": 390
+      }
+    },
+    {
+      "id": "M08",
+      "name": "M08 手机发布弹窗完整入屏，无装饰横向溢出",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "box": [
+          11,
+          10,
+          368,
+          824
+        ],
+        "cw": 366,
+        "sw": 366,
+        "vw": 390,
+        "vh": 844,
+        "sha": "eb4f44b9d66d850485ef78232647db91cdfb753c8bc93d78e701913b131f3609"
+      }
+    },
+    {
+      "id": "M09",
+      "name": "M09 手机关闭发布弹窗后返回下载入口",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "M10",
+      "name": "M10 手机页脚三列齐全、内容居中，整页可滚到底",
+      "passed": true,
+      "detail": {
+        "footer": [
+          0,
+          390,
+          390
+        ],
+        "cols": [
+          [
+            23,
+            186,
+            "center"
+          ],
+          [
+            205,
+            367,
+            "center"
+          ],
+          [
+            23,
+            367,
+            "center"
+          ]
+        ],
+        "sw": 390,
+        "bottom": 844
+      }
+    },
+    {
+      "id": "M11",
+      "name": "M11 手机全程仅本机请求，无失败资源或运行错误",
+      "passed": true,
+      "detail": {
+        "requests": 193,
+        "hosts": [
+          "127.0.0.1"
+        ],
+        "http_errors": [],
+        "pageerrors": [],
+        "console_errors": []
+      }
+    }
+  ]
+}

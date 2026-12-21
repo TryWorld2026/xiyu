@@ -1,67 +1,52 @@
-"""打包汐屿官网本地完整交付：只收最终文件，排除草稿、旧备份与压缩包自身。"""
+"""Package the faithful XIYU edition without drafts, caches or prior archives."""
 from __future__ import annotations
-
 import hashlib
-import os
 import shutil
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-BASE = Path(__file__).resolve().parents[1]
-DIST = BASE / "dist"
-NAME = "xiyu-official-site-v1.0.zip"
-EXCLUDED_DIRS = {"dist", "_work", "__pycache__"}
-EXCLUDED_FILES = {"_baseline_hero.png"}
-EXCLUDED_SUFFIXES = {".pyc", ".tmp"}
-ROOT_IN_ZIP = "xiyu-official-site"
-
-
-def included(path: Path) -> bool:
-    rel = path.relative_to(BASE)
-    return (path.is_file() and not any(p in EXCLUDED_DIRS for p in rel.parts[:-1])
-            and path.name not in EXCLUDED_FILES and path.suffix.lower() not in EXCLUDED_SUFFIXES)
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+ARCHIVE = DIST / "xiyu-official-faithful-v1.0.zip"
+PREFIX = "xiyu-official-faithful-v1.0"
+DIRECTORIES = ("official", "vendor", "offline", "_astro", "next", "tools", "verification")
+ROOT_FILES = ("index.html", "README.md", "一键启动.cmd")
+EXCLUDED_PARTS = {"__pycache__", "dist", "_work", ".git"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo"}
 
 
-def main() -> None:
-    DIST.mkdir(exist_ok=True)
-    tmp = DIST / (NAME + ".building")
-    files = sorted(p for p in BASE.rglob("*") if included(p))
-    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for p in files:
-            arc = (Path(ROOT_IN_ZIP) / p.relative_to(BASE)).as_posix()
-            zf.write(p, arc)
-    with zipfile.ZipFile(tmp) as zf:
-        bad = zf.testzip()
-        if bad:
-            raise SystemExit(f"压缩包校验失败：{bad}")
-        names = zf.namelist()
-        if len(names) != len(files) or any("/_work/" in n or "/dist/" in n for n in names):
-            raise SystemExit("压缩包成员清单与预期不一致。")
-    target = DIST / NAME
-    os.replace(tmp, target)
-
-    digest = hashlib.sha256()
-    with target.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
-    hexdigest = digest.hexdigest()
-    (DIST / "SHA256SUMS.txt").write_text(f"{hexdigest}  {NAME}\n", encoding="ascii")
-
-    # 两张验收总览板同时放到交付目录，方便直接打开；它们已经在 ZIP 的 verification/ 内。
-    copied = []
-    for src_name, dst_name in [("preview-desktop.jpg", "效果总览-桌面.jpg"), ("preview-mobile.jpg", "效果总览-移动.jpg")]:
-        src, dst = BASE / "verification" / src_name, DIST / dst_name
-        shutil.copyfile(src, dst)
-        copied.append(dst)
-
-    print(f"{target}\n{sizes(target):.2f} MiB · {len(files)} 个文件 · SHA-256 {hexdigest}")
-    for p in copied:
-        print(f"{p} · {sizes(p):.2f} MiB")
+def files():
+    for name in ROOT_FILES:
+        yield ROOT / name
+    for folder in DIRECTORIES:
+        for path in sorted((ROOT / folder).rglob("*")):
+            if path.is_file() and not (set(path.relative_to(ROOT).parts) & EXCLUDED_PARTS) and path.suffix not in EXCLUDED_SUFFIXES:
+                yield path
 
 
-def sizes(path: Path) -> float:
-    return path.stat().st_size / 1024 / 1024
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 if __name__ == "__main__":
-    main()
+    DIST.mkdir(exist_ok=True)
+    count = 0
+    with zipfile.ZipFile(ARCHIVE, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for path in files():
+            relative = path.relative_to(ROOT)
+            arcname = str(PurePosixPath(PREFIX, *relative.parts))
+            archive.write(path, arcname)
+            count += 1
+    for name in ("overview-desktop-1.jpg", "overview-desktop-2.jpg", "overview-mobile-1.jpg", "overview-mobile-2.jpg"):
+        shutil.copyfile(ROOT / "verification" / name, DIST / name)
+    with zipfile.ZipFile(ARCHIVE) as archive:
+        bad = archive.testzip()
+        if bad:
+            raise SystemExit(f"Corrupt archive member: {bad}")
+    checksum = digest(ARCHIVE)
+    (DIST / "SHA256SUMS.txt").write_text(f"{checksum}  {ARCHIVE.name}\n", encoding="utf-8")
+    print(f"{count} files; {ARCHIVE.stat().st_size:,} bytes; SHA-256 {checksum}")
