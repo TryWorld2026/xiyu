@@ -2,21 +2,31 @@
   "site": "汐屿 XIYU · 暗金忠实重制版官网",
   "domain": "https://xiyu.tryworld.com.cn/",
   "cloudflare_worker": "xiyu-site",
-  "cloudflare_version_id": "4778bbea-04ad-4671-ad73-31017ad428c7",
-  "git_commit": "b9866aa169ab23eaa0a3359d6d9fe9d53f9cfa5e",
+  "cloudflare_version_id": "0370227d-053d-41be-95a1-1d0e12425978",
+  "git_commit": "da34d5fcd96c4d6ce48185e726a3d6a6ce14efec",
   "git_branch": "main",
-  "published_at": "2026-12-21T13:20:13+08:00",
+  "published_at": "2026-12-21T23:01:37+08:00",
   "static_runtime_files": 330,
-  "deployment_assets_uploaded": 5,
-  "deployment_assets_already_present": 325,
+  "deployment_assets_uploaded": 2,
+  "deployment_assets_already_present": 328,
   "local_acceptance": {
     "report": "verification/report.json",
     "result": "34/34",
-    "checked_at": "2026-12-21T13:13:51+08:00"
+    "checked_at": "2026-12-21T23:04:51+08:00"
   },
   "production_acceptance": {
     "report": "verification/production/live-production-report.json",
     "result": "20/20",
-    "checked_at": "2026-12-21T13:24:22+08:00"
-  }
+    "checked_at": "2026-12-21T23:12:35+08:00"
+  },
+  "boot_guard_acceptance": {
+    "local": {"report": "verification/boot_guard_report.json", "result": "8/8"},
+    "production": {"report": "verification/live-boot-guard-report.json", "result": "8/8", "checked_at": "2026-12-21T23:13:20+08:00"}
+  },
+  "runtime_integrity": {
+    "index.html": "524dba2d1cafba7ebddab42e25ce282dc68d850668910482de772904aaa6e4a5",
+    "official/xiyu-faithful.js": "e062b815902d8cc66311509d0f4c61ca61e994fcd17720d08c1cb7103b305d84",
+    "official/xiyu-faithful.css": "a121ee43b51bb3b28582462e3b0b700bec57ed1e891a594f9ac7e727638957dc"
+  },
+  "release_notes": "Inline boot guard and Hero visibility; preserve archived RacePartners targets; stabilize XIYU metadata against late legacy theme writes."
 }

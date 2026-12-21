@@ -2,7 +2,7 @@
 
 > 以已逆向复刻的 Payathon 暗金舞台为底，保留核心视觉引擎，改写为汐屿官方产品站。
 
-- **线上站点**：<https://xiyu.tryworld.com.cn/> · Cloudflare Worker `xiyu-site` 版本 `0370227d-053d-41be-95a1-1d0e12425978` · 正式源码位于汐屿仓库 `site/`，本轮提交与验收对应关系见 [`verification/deployment.json`](verification/deployment.json)
+- **线上站点**：<https://xiyu.tryworld.com.cn/> · Cloudflare Worker `xiyu-site` 版本 `0370227d-053d-41be-95a1-1d0e12425978` · 稳定性修复提交 `da34d5fcd96c4d6ce48185e726a3d6a6ce14efec` · 正式源码位于汐屿仓库 `site/`，提交与验收对应关系见 [`verification/deployment.json`](verification/deployment.json)
 - **本地预览**：<http://127.0.0.1:8793/>；在工程根目录运行 `python tools\serve.py`，或双击 [`一键启动.cmd`](一键启动.cmd)。
 - **当前公开展示版本**：汐屿 **v1.0.0-preview.11**，Windows 10 / 11 x64，公开预览 · 未签名 · MIT Open Source。
 - **自动化验收**：Edge 1440×1000 桌面 + 390×844 DPR2 移动触控，本地 **34 / 34**、公网 **20 / 20**；入场与品牌遮挡检查本地、公网均 **8 / 8**。报告见 [`本地报告`](verification/report.json)、[`公网报告`](verification/production/live-production-report.json)，逐项日志见 [`本地日志`](verification/verification_console.txt)、[`公网日志`](verification/production-verify.log)。
