@@ -63,6 +63,9 @@
 .xy-terminal .xy-term-key{color:#ffc09f}
 .xy-terminal .xy-term-ok{color:#c5d49b}
 .xiyu-official .xy-nav-cursor{display:inline-block;margin-left:1px;color:inherit;font-style:normal;animation:xy-cursor-blink .85s steps(1) infinite}
+/* The archived intro toggles visibility only after its heavy gallery assets
+   finish loading. Release our own hero as soon as the brand layer is composed. */
+.xiyu-official .payathon-hero .payathon-overview{visibility:visible!important}
 /* Primary hero action: original black-hole canvas stays visible behind it. */
 .xiyu-official .overview-blackhole{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .xiyu-official .xy-download-trigger{visibility:visible!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:62px!important;padding:16px 32px!important;border:1px solid rgba(255,255,255,.68)!important;border-radius:999px!important;background:linear-gradient(135deg,#fff5e8 0%,#ffc5a1 100%)!important;color:#2a1710!important;font:800 22px/1.2 var(--xy-sans)!important;letter-spacing:.08em;box-shadow:0 15px 44px rgba(255,145,105,.23),inset 0 1px 0 rgba(255,255,255,.78);cursor:pointer;transform:translateY(168px);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,filter .28s}
@@ -370,6 +373,8 @@ html.xiyu-official body{background:#0e0c0b!important;color:#fff5eb;overflow-x:hi
 
 /* ── 00 · the original floating glass brand pill becomes a quiet band ─────── */
 .xiyu-official .xy-race-rewrite{position:relative!important;height:auto!important;min-height:330px!important;max-height:none!important;padding:98px 0 104px!important;background:radial-gradient(900px 240px at 50% 52%,rgba(255,162,119,.085),transparent 72%),#0e0c0b!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:27px;border-top:1px solid rgba(255,225,205,.055)}
+.xiyu-official .xy-race-rewrite>:not(.xy-band-content){display:none!important}
+.xiyu-official .xy-race-rewrite>.xy-band-content{display:flex;width:100%;flex-direction:column;align-items:center;gap:27px}
 .xiyu-official .xy-band-eyebrow{display:flex;align-items:center;gap:16px;font-size:12px;color:#c5b4a6;letter-spacing:.22em}
 .xiyu-official .xy-band-eyebrow i{width:5px;height:5px;background:#ffb18d;border-radius:50%;box-shadow:0 0 14px #ffb18d}
 .xiyu-official .xy-band-window{width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent);mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent)}

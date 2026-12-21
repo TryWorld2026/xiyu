@@ -2,10 +2,10 @@
 
 > 以已逆向复刻的 Payathon 暗金舞台为底，保留核心视觉引擎，改写为汐屿官方产品站。
 
-- **线上站点**：<https://xiyu.tryworld.com.cn/> · Cloudflare Worker `xiyu-site` 版本 `4778bbea-04ad-4671-ad73-31017ad428c7` · 官网重制提交 `b9866aa169ab23eaa0a3359d6d9fe9d53f9cfa5e`
+- **线上站点**：<https://xiyu.tryworld.com.cn/> · Cloudflare Worker `xiyu-site` 版本 `0370227d-053d-41be-95a1-1d0e12425978` · 正式源码位于汐屿仓库 `site/`，本轮提交与验收对应关系见 [`verification/deployment.json`](verification/deployment.json)
 - **本地预览**：<http://127.0.0.1:8793/>；在工程根目录运行 `python tools\serve.py`，或双击 [`一键启动.cmd`](一键启动.cmd)。
 - **当前公开展示版本**：汐屿 **v1.0.0-preview.11**，Windows 10 / 11 x64，公开预览 · 未签名 · MIT Open Source。
-- **自动化验收**：Edge 1440×1000 桌面 + 390×844 DPR2 移动触控，本地 **34 / 34**、公网 **20 / 20** 通过。报告见 [`本地报告`](verification/report.json)、[`公网报告`](verification/production/live-production-report.json)，逐项日志见 [`本地日志`](verification/verification_console.txt)、[`公网日志`](verification/production-verify.log)。
+- **自动化验收**：Edge 1440×1000 桌面 + 390×844 DPR2 移动触控，本地 **34 / 34**、公网 **20 / 20**；入场与品牌遮挡检查本地、公网均 **8 / 8**。报告见 [`本地报告`](verification/report.json)、[`公网报告`](verification/production/live-production-report.json)，逐项日志见 [`本地日志`](verification/verification_console.txt)、[`公网日志`](verification/production-verify.log)。
 
 ## 01 · 这一版改了什么
 
@@ -31,9 +31,19 @@
 
 这是基于 Payathon 原项目的**视觉语法与交互引擎重制**，不是逐 DOM、逐分区原样克隆。没有把旧活动词藏起来后继续当成汐屿内容展示；可见文案、标题、无障碍标签、文档元信息与页面身份都已改写。原始逆向底稿与 5 种随机配色仍留在开发参考目录，不在交付物内。
 
+### 上线后的可见性与稳定性修正
+
+公网首次反馈“只剩一片黑、偶尔闪出 XIYU”，检查后是两个仅在真实慢网下叠在一起的问题，而不是把验收阈值放松了事：
+
+- 归档舞台的入场文字原本等待 `window.load`；数百个历史资源在公网冷访问时下载很慢，导致入场一直不完成或只露出零碎品牌字。现在由 HTML 内的经典同步首屏守卫先显示暖桃 XIYU 字标，品牌脚本执行完即交还控制并淡出；不等待归档资源或 `window.load`。`official/xiyu-faithful.css` 同时在品牌 boot 后明确显示汐屿自己的 Hero 内容，不让它继续等旧舞台的完成标记。
+- 品牌字带此前替换了整个 `.race-partners` 内部结构，遗留 RacePartners 模块晚到时找不到自己的节点并报 `Cannot read properties of null (reading 'querySelector')`，随机打断后续初始化。现在仅在原容器中追加可见的汐屿字带，保留被吸收模块的 DOM 目标；原模块可以安全初始化，但旧内容不显示。
+- 原配色辅助脚本晚到会把 `theme-color` 改回 `#151719`。现在持续守住本站的 `#0c0a0b` 和 `index, follow`；本地、公网均实际校验，且仍然没有脚本异常或失败资源。
+
+入口在发版前必须由 `tools/build_inline.py` 重建：它从干净模板写入唯一的内联品牌/发布数据段，检查标记数量、嵌入安全性与字节哈希。直接改 `index.html` 或只改 `official/xiyu-faithful.js` 而不重建，都不是可发布状态。`_work` 中的 `index.inline-candidate.html` 只是构建产物，不进入交付归档。
+
 ## 02 · 汐屿内容如何落在各章节
 
-1. **Hero / XIYU 1.0** — 保留 24 个运行中的 Canvas / ASCII 粒子层次与金属 chrome 字标；中文主标题分两行排成编辑式大标题。暖桃金 CTA 实际平滑滚动到下载终章；桌面展示自写终端打字，手机端不显示终端、CTA 与平台证明完整可见。
+1. **Hero / XIYU 1.0** — 保留原版 Canvas / ASCII 粒子层次与金属 chrome 字标，本地完整预热验收观测到 24 个 Canvas；公网首拍只计到已初始化的 8 个，其余模块继续流式加载，标题、文案、CTA 与证明已立即显示。中文主标题分两行排成编辑式大标题。暖桃金 CTA 实际平滑滚动到下载终章；桌面展示自写终端打字，手机端不显示终端、CTA 与平台证明完整可见。
 2. **品牌流动字带** — 用 XIYU / 给屏幕留一点空白 / 暖象牙纸感等暗金轮廓大字替代原赛事滚动带，是原版的节奏过渡。
 3. **产品立场** — 黑金三卡：静息、专注、待确认三种态度。
 4. **材质章节 · 九枚体验奖牌** — 保留原蓝银挂带、金属圆盘、镂空与拖动揭示。五个主题簇改为 `日常 静息 REST`、`日常 专注 FOCUS`、`恰到好处 音乐 MUSIC`、`恰到好处 天气 WEATHER`、`恰到好处 待确认 ASK`；九枚铭文化作 `NO OUTLINE / 12:39 / CLEAR / TRUE TIME / BREATHE / YOUR PACE / REST / FOCUS / ASK`。屏幕上的金属笔画由原 WebGL 实时着色，不是贴图伪造。
@@ -70,39 +80,43 @@ official/
 vendor/, _astro/, next/     离线运行的原逆向引擎与本地字体/脚本别名
 offline/                    离线辅助文件
 tools/serve.py              仅本机标准库静态服务器；/_astro 与 /next 别名兜底
+tools/build_inline.py       重建并校验 index.html 内的同步入场/发布数据段
+tools/check_boot_guard.py   在慢资源到达前后检查首屏守卫、真实可见性和恢复
 tools/verify_faithful.py    可重复的真实浏览器验收，自动启停预览并输出报告
+tools/verify_live_faithful.py 只读访问已发布域名，独立验收桌面与手机；不点击安装包
 tools/make_preview.py       把最终截图排成概览板
 tools/package_delivery.py   交付归档（排除 _work、缓存与 dist）
-verification/               最终报告、逐项日志、25 张截图及概览
+verification/               最终报告、逐项日志、本地 25 张截图、公网证据及概览
 一键启动.cmd                启动本地预览
 ```
 
 - **仅预览**：`python tools\serve.py --open`；默认 `127.0.0.1:8793`，可用 `--port N`。静态站无服务端接口、无数据库、无运行秘密。
 - **重新验收**：先确保 Python 可调用 Playwright 与已安装 Microsoft Edge，然后 `python tools\verify_faithful.py`。脚本随机找空闲端口、启动隔离预览、真实滚动与点击、保存桌面/手机证据；最终 `verification/report.json`。
+- **重新发布后**：在正式源码更新并重建内联入口、部署后运行 `python tools\check_boot_guard.py --live` 与 `python tools\verify_live_faithful.py`。公网脚本等待的是本站 `data-xiyu-booted` 而不是归档资源触发的 load；只看真实可见 Hero、互动、请求错误和截图，不把慢网等待时间算成页面故障。Windows 控制台建议设置 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`，避免中文日志在重定向时被 GBK 截断。
 - **不要直接双击 index.html 当发布站**：原引擎通过历史绝对路径的站内重写加载本地 vendor；预览脚本和线上资产都提供 `/vendor/` 与根别名。
-- `official/release-data.js` 内仓库路径是公开 Release 地址，与其他本地资源不同；页面 CSP 只为真实附件导航放行，不加载远端 SDK。公网由 Cloudflare 边缘托管时，平台可能自动注入自己的 RUM 探针；本地验收记录的 194 / 193 个请求全部在 `127.0.0.1`。公网实测桌面 194、手机 188 个请求，除 `xiyu.tryworld.com.cn` 外均只有 Cloudflare 平台探针 `static.cloudflareinsights.com`（各 1 个）；没有业务第三方请求、失败请求、页面异常或 console error。
+- `official/release-data.js` 内仓库路径是公开 Release 地址，与其他本地资源不同；页面 CSP 只为真实附件导航放行，不加载远端 SDK。公网由 Cloudflare 边缘托管时，平台可能自动注入自己的 RUM 探针；最终本地验收记录桌面 190、手机 189 个请求，全部在 `127.0.0.1`。最终公网实测桌面 190、手机 169 个请求，除 `xiyu.tryworld.com.cn` 外均只有 Cloudflare 平台探针 `static.cloudflareinsights.com`（各 1 个）；没有业务第三方请求、失败请求、页面异常或 console error。请求数是某次运行的实际记录，会随懒渲染与流式加载略有变化。
 
 ## 05 · 最终验收与证据
 
-本地正式回归（以 [`verification/report.json`](verification/report.json) 的 `checked_at` 为准）为 Edge 159.0.4402.72 headless，约 101 秒。
+最终本地回归（以 [`verification/report.json`](verification/report.json) 的 `checked_at` 为准）为 Edge 159.0.4402.72 headless，约 113 秒。另有独立的 [`本地首屏守卫报告`](verification/boot_guard_report.json) 与 [`公网首屏守卫报告`](verification/live-boot-guard-report.json)，各 8 / 8：同步守卫先于原运行时、加载中只见汐屿字标、无旧蓝屏、Hero 真实可见、释放后无未捕获异常。
 
 | 范围 | 验证内容 |
 | --- | --- |
-| D01–D07 身份与可见性 | 正确汐屿标题/描述；XIYU 1.0 + 中文主文案；24 个运行中 canvas、4 个进行中的 WebAnimation；可见旧活动词/占位/金融话术零命中；元信息无旧第三方追踪名；24 个可见链接均为本页锚点 |
+| D01–D07 身份与可见性 | 正确汐屿标题/描述；XIYU 1.0 + 中文主文案；完整预热后 24 个 canvas、5 个进行中的 WebAnimation；可见旧活动词/占位/金融话术零命中；元信息无旧第三方追踪名；主题色稳定为 `#0c0a0b`、索引策略 `index, follow`；24 个可见链接均为本页锚点 |
 | D08–D11 忠实引擎与内容 | 九枚奖牌、五个分组、八条笔记、十六张细节卡、四张真实图片全部就位；九枚铭文是设计词；无障碍名称与可见字同步；图片真实解码尺寸与说明匹配 |
 | D12–D15 四种此刻 | 四态逐个真实点击，岛体与选中态/面板一致且完全位于舞台与视口；方向键切换；专注计时实际从 25:00 到 24:58；End 到末态 |
 | D16–D17 镜头与明暗切换 | 暖白固定卡舞台实际停留、头部 `is-light-nav`；暖区镜头内滚动锁、下载场与导航同步 |
 | D18–D21 站内发布中心 | 原生 `dialog` 展示真实版本与两套下载文件、两个 SHA-256 完整匹配；焦点在主下载；无横向溢出；Esc 关闭恢复滚动与入口焦点 |
-| D22–D23 收束与网络 | 暗金页脚品牌/链接完整、不横向溢出；桌面 194 个请求全为本地静态资源，无失败请求、页面异常或 console error |
-| M01–M11 移动端 | 390×844 DPR2 真实触控；标题/CTA/proof 不重叠不溢出；四态实测并完整入屏；笔记不挤字；白卡说明不遮中央卡；下载场暗金与头部一致；模态可滚且两附件/hash真实；关闭回焦；页脚三列；193 请求全本地无报错 |
+| D22–D23 收束与网络 | 暗金页脚品牌/链接完整、不横向溢出；桌面 190 个请求全为本地静态资源，无失败请求、页面异常或 console error |
+| M01–M11 移动端 | 390×844 DPR2 真实触控；标题/CTA/proof 不重叠不溢出；四态实测并完整入屏；笔记不挤字；白卡说明不遮中央卡；下载场暗金与头部一致；模态可滚且两附件/hash真实；关闭回焦；页脚三列；189 请求全本地无报错 |
 
 **证据索引**：[概览图](verification/overview-desktop-1.jpg) · [更多桌面](verification/overview-desktop-2.jpg) · [移动概览一](verification/overview-mobile-1.jpg) · [移动概览二](verification/overview-mobile-2.jpg)；原始截图在 [`verification/screens`](verification/screens)。
 
-公网正式验收时间 **2026-12-21 13:24:22 +08:00**，直接访问真实域名。除上述本地项目外，还实测了九枚奖牌的 3 个复用 WebGL 画布、真实按钮滚到暖区、金色环节切换、两套真实附件名与 SHA-256、模态焦点/关闭、手机触控切到听歌状态及移动发布中心。线上截图见 [`verification/production`](verification/production)。
+最终公网正式验收时间 **2026-12-21 23:12:35 +08:00**，直接访问真实域名，耗时约 104 秒、**20 / 20**。实测了 Hero 标题/文案真实可见、元信息正确、九枚奖牌的 3 个复用 WebGL 画布、品牌按钮滚入站内下载场、专注从 25:00 减到 24:58、暖白细节卡片与深色头部、两套真实附件名与 SHA-256、模态焦点/关闭、手机触控切到听歌状态及移动发布中心；桌面 190、手机 169 个请求，除官网与 Cloudflare 平台探针外无其他主机，失败请求、HTTP 错误、页面异常与 console error 均为零。最终线上截图见 [`verification/production`](verification/production)，其中 `live-desktop-hero.png` 与 `live-mobile-hero.png` 即最终版本正常公网可达后的首屏。
 
 ## 06 · 发布、备份和回滚
 
-- 正式源码副本在汐屿仓库 `site/`；发布为 Cloudflare Static Assets Worker `xiyu-site`，自定义域 `xiyu.tryworld.com.cn`。上一稿的部署版本与归档不再代表本版；以仓库当前提交、Cloudflare 版本列表与本目录公网报告为准。
+- 正式源码副本在汐屿仓库 `site/`；发布为 Cloudflare Static Assets Worker `xiyu-site`，自定义域 `xiyu.tryworld.com.cn`。最终发布版本 `0370227d-053d-41be-95a1-1d0e12425978`，已修正的生产资源只有内联入口、品牌脚本和样式；安装附件未被重新打包、重签名或改写。旧归档、旧版本截屏和先前提交的发布记录不再代表当前线上。
 - 旧自建奶油版、活动底稿与旧公开站资源不作为当前线上站点的一部分；旧草稿工作目录与 `_work` 不进入最终归档。汐屿应用本身源码、设计系统与发布资产不受官网改版影响。
 - 回滚优先使用 Cloudflare 版本回滚或 Git 历史恢复 `site/` 先前提交；本地回滚可用当前最终交付归档解压并重新启动预览。绝不改写已发布标签，也不覆盖汐屿应用发布附件。
 

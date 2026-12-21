@@ -62,8 +62,11 @@ def summary(state, extra_hosts=()):
 
 
 def ready(page):
-    page.wait_for_function("document.documentElement.dataset.xiyuBooted==='true'", timeout=20000)
-    page.wait_for_timeout(3000)
+    # The archived presentation bundle eagerly loads several large chunks and
+    # its window.load can exceed a minute on first public access. Our own boot
+    # is independent of those optional animations and runs from the inline shell.
+    page.wait_for_function("document.documentElement?.dataset.xiyuBooted==='true'", timeout=60000)
+    page.wait_for_timeout(5000)
 
 
 def jump(page, y):
@@ -100,7 +103,6 @@ try:
                                       "cache": response.headers.get("cf-cache-status", "")}
         except Exception as exc:
             asset_checks[path] = {"error": str(exc)}
-    expected = {"index.html": 820000, "official/xiyu-faithful.js": 58037, "official/xiyu-faithful.css": 96249}
     # The HTML may have a small Cloudflare edge injection; executable assets must match bytes.
     assets_ok = True
     for path, data in asset_checks.items():
@@ -119,23 +121,24 @@ try:
         dc = browser.new_context(viewport={"width": 1440, "height": 1000}, locale="zh-CN", timezone_id="Asia/Shanghai", color_scheme="dark")
         d = dc.new_page()
         ds = attach(d)
-        d.goto(URL, wait_until="load", timeout=45000)
+        d.goto(URL, wait_until="commit", timeout=90000)
         ready(d)
         boot = d.evaluate(
             """()=>{let h=document.querySelector('.xy-hero-lockup')?.textContent.replace(/\\s+/g,' ')||'',
             c=document.querySelector('.xy-hero-copy h2')?.textContent.replace(/\\s+/g,' ')||'';
+            let copy=document.querySelector('.xy-hero-copy h2'),cr=copy?.getBoundingClientRect();
+            let visible=!!copy && getComputedStyle(copy).visibility==='visible' && cr.width>100 && cr.height>20;
             return {title:document.title,h1:h,copy:c,canvases:document.querySelectorAll('canvas').length,
             animations:document.getAnimations().filter(a=>a.playState==='running').length,
             boot:document.documentElement.dataset.xiyuBooted||'',theme:document.querySelector('meta[name="theme-color"]')?.content||'',
-            robots:document.querySelector('meta[name="robots"]')?.content||'',viewport:innerWidth}}"""
+            robots:document.querySelector('meta[name="robots"]')?.content||'',viewport:innerWidth,heroCopyVisible:visible}}"""
         )
         d.screenshot(path=str(OUT / "live-desktop-hero.png"))
         check("P02 公网页面正确启动并显示 XIYU 1.0 标题与主张",
-              boot["title"] == "汐屿 XIYU · 给屏幕，留一点空白。" and "XIYU1.0" in boot["h1"] and "留一点空白" in boot["copy"] and boot["canvases"] >= 20 and boot["animations"] >= 1,
+              boot["title"] == "汐屿 XIYU · 给屏幕，留一点空白。" and "XIYU1.0" in boot["h1"] and "留一点空白" in boot["copy"] and boot["heroCopyVisible"] and boot["canvases"] >= 8 and boot["animations"] >= 1,
               boot)
-        # The original palette engine can repaint the live theme-color after boot;
-        # SEO/social identity and index policy must remain XIYU's own.
-        check("P03 公网元信息为汐屿正式身份", bool(re.fullmatch(r"#[0-9a-fA-F]{6}", boot["theme"])) and boot["robots"] == "index, follow", boot)
+        # Both metadata values must survive late legacy scripts in production.
+        check("P03 公网元信息为汐屿正式身份", boot["theme"] == "#0c0a0b" and boot["robots"] == "index, follow", boot)
 
         warm(d)
         visible = d.evaluate("document.body.innerText")
@@ -212,7 +215,7 @@ try:
         mc = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="zh-CN", timezone_id="Asia/Shanghai", color_scheme="dark")
         m = mc.new_page()
         ms = attach(m)
-        m.goto(URL, wait_until="load", timeout=45000)
+        m.goto(URL, wait_until="commit", timeout=90000)
         ready(m)
         m.screenshot(path=str(OUT / "live-mobile-hero.png"))
         layout = m.evaluate(

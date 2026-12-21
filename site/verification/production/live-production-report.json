@@ -1,8 +1,8 @@
 {
   "project": "汐屿 XIYU · 暗金忠实重制版官网",
   "url": "https://xiyu.tryworld.com.cn/",
-  "checked_at": "2026-12-21T13:24:22+08:00",
-  "duration_seconds": 99.9,
+  "checked_at": "2026-12-21T23:12:35+08:00",
+  "duration_seconds": 104.3,
   "browser": "159.0.4402.72",
   "status": "passed",
   "summary": "20/20 checks passed",
@@ -13,17 +13,17 @@
       "detail": {
         "index.html": {
           "status": 200,
-          "bytes": 803503,
+          "bytes": 863493,
           "cache": "HIT"
         },
         "official/xiyu-faithful.js": {
           "status": 200,
-          "bytes": 58037,
+          "bytes": 59223,
           "cache": "HIT"
         },
         "official/xiyu-faithful.css": {
           "status": 200,
-          "bytes": 96249,
+          "bytes": 96691,
           "cache": "HIT"
         },
         "official/release-data.js": {
@@ -50,12 +50,13 @@
         "title": "汐屿 XIYU · 给屏幕，留一点空白。",
         "h1": "XIYU1.0一枚安静的桌面小岛",
         "copy": "给屏幕，留一点空白。",
-        "canvases": 24,
-        "animations": 4,
+        "canvases": 8,
+        "animations": 26,
         "boot": "true",
         "theme": "#0c0a0b",
         "robots": "index, follow",
-        "viewport": 1440
+        "viewport": 1440,
+        "heroCopyVisible": true
       }
     },
     {
@@ -65,12 +66,13 @@
         "title": "汐屿 XIYU · 给屏幕，留一点空白。",
         "h1": "XIYU1.0一枚安静的桌面小岛",
         "copy": "给屏幕，留一点空白。",
-        "canvases": 24,
-        "animations": 4,
+        "canvases": 8,
+        "animations": 26,
         "boot": "true",
         "theme": "#0c0a0b",
         "robots": "index, follow",
-        "viewport": 1440
+        "viewport": 1440,
+        "heroCopyVisible": true
       }
     },
     {
@@ -115,7 +117,7 @@
     {
       "name": "P07 仅滚动不离开站点、尚未自动下载附件",
       "passed": true,
-      "detail": 194
+      "detail": 188
     },
     {
       "name": "P08 公网保留九枚实时渲染的立体奖牌引擎",
@@ -194,9 +196,9 @@
       "name": "P15 公网桌面运行无资源失败或脚本错误，仅官网与 Cloudflare 平台探针域名",
       "passed": true,
       "detail": {
-        "requests": 194,
+        "requests": 190,
         "request_hosts": {
-          "xiyu.tryworld.com.cn": 193,
+          "xiyu.tryworld.com.cn": 189,
           "static.cloudflareinsights.com": 1
         },
         "http_errors": [],
@@ -214,7 +216,7 @@
         "iw": 390,
         "title": [
           49,
-          177,
+          178,
           292,
           80
         ],
@@ -226,13 +228,13 @@
         ],
         "cta": [
           83,
-          629,
+          630,
           224,
           62
         ],
         "proof": [
           24,
-          570,
+          571,
           342,
           31
         ]
@@ -276,9 +278,9 @@
       "name": "P20 公网手机运行无失败资源、脚本错误或非平台第三方域名",
       "passed": true,
       "detail": {
-        "requests": 188,
+        "requests": 169,
         "request_hosts": {
-          "xiyu.tryworld.com.cn": 187,
+          "xiyu.tryworld.com.cn": 168,
           "static.cloudflareinsights.com": 1
         },
         "http_errors": [],

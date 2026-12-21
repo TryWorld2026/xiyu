@@ -21,7 +21,7 @@
     }
     el.setAttribute("content", value);
   }
-function patchDocument(){document.documentElement.classList.add("xiyu-official");document.body.classList.add("xiyu-official");document.documentElement.lang="zh-CN";document.documentElement.dataset.themeLock="dark";document.documentElement.dataset.xiyuBrand="official";document.documentElement.style.setProperty("--payathon-accent","#ffb18d");document.documentElement.dataset.payathonPalette="9";document.title="汐屿 XIYU · 给屏幕，留一点空白。";setMeta("name","description","汐屿是一款安静、免费开源的 Windows 桌面灵动岛。静息、专注、听歌、天气与待确认的事，在该出现时出现。最新公开预览 v1.0.0-preview.11，支持 Windows 10 / 11 x64。");setMeta("name","theme-color","#0b0a09");setMeta("property","og:title","汐屿 XIYU · 给屏幕，留一点空白。");setMeta("property","og:description","一枚住在 Windows 桌面顶端的暖象牙小岛。该出现时出现，该安静时安静。");setMeta("property","og:type","website");let icon=document.querySelector('link[rel="icon"]');if(icon){icon.setAttribute("href","/official/assets/xiyu-mark.png");}}
+function patchDocument(){document.documentElement.classList.add("xiyu-official");document.body.classList.add("xiyu-official");document.documentElement.lang="zh-CN";document.documentElement.dataset.themeLock="dark";document.documentElement.dataset.xiyuBrand="official";document.documentElement.style.setProperty("--payathon-accent","#ffb18d");document.documentElement.dataset.payathonPalette="9";document.title="汐屿 XIYU · 给屏幕，留一点空白。";setMeta("name","description","汐屿是一款安静、免费开源的 Windows 桌面灵动岛。静息、专注、听歌、天气与待确认的事，在该出现时出现。最新公开预览 v1.0.0-preview.11，支持 Windows 10 / 11 x64。");setMeta("name","theme-color","#0c0a0b");setMeta("property","og:title","汐屿 XIYU · 给屏幕，留一点空白。");setMeta("property","og:description","一枚住在 Windows 桌面顶端的暖象牙小岛。该出现时出现，该安静时安静。");setMeta("property","og:type","website");let icon=document.querySelector('link[rel="icon"]');if(icon){icon.setAttribute("href","/official/assets/xiyu-mark.png");}}
 function patchHeader(){const brand=document.querySelector(".siteMenuBrand .brand");if(brand){brand.innerHTML=lockup("");brand.setAttribute("href","#top");brand.setAttribute("aria-label","汐屿 XIYU 首页");}const links=document.querySelector(".siteMenuLinks");if(links&&!links.dataset.xiyuPatched){links.dataset.xiyuPatched="true";links.innerHTML=[["特点","#value"],["四种此刻","#tracks"],["设计原则","#showcase"],["如何开始","#guide"],["下载","#download"]].map(([label,href])=>'<a class="xy-header-link" href="'+href+'">'+label+'</a>').join("");}const actions=document.querySelector(".navActions");if(actions&&!actions.dataset.xiyuPatched){actions.dataset.xiyuPatched="true";actions.innerHTML='<a class="navButton navButtonDark xy-nav-download" href="#download"><span>免费下载</span><i class="xy-nav-arrow" aria-hidden="true">→</i></a>';}}
   function glyphs(text) {
     return Array.from(text).map((ch) => '<span class="interactive-glyph">' + (ch === " " ? "&nbsp;" : ch) + "</span>").join("");
@@ -361,12 +361,18 @@ let releaseTrigger = null;
   function patchRaceBand() {
     const sec = document.getElementById("race-partners");
     if (!sec) return;
+    if (sec.querySelector(".xy-band-content")) return;
     const words = ["静息 REST", "专注 FOCUS", "听歌 MUSIC", "待确认 ASK", "暖象牙 IVORY", "小米粒 TERRA", "免费开源 OPEN SOURCE", "WINDOWS 10 / 11 x64"];
     const set = words.map((w, i) => '<span class="xy-band-word">' + w + '<sup>0' + ((i % 4) + 1) + '</sup></span>').join('<i class="xy-band-star" aria-hidden="true">✦</i>');
     sec.classList.add("xy-absorbed", "xy-race-rewrite");
-    sec.innerHTML =
+    /* Keep the archived children mounted: the original RacePartners module
+       initializes from them even when its network code arrives after boot. */
+    const band = document.createElement("div");
+    band.className = "xy-band-content";
+    band.innerHTML =
       '<div class="xy-band-eyebrow"><i></i><span>一枚小岛，几种刚刚好的在场</span><i></i></div>' +
       '<div class="xy-band-window" aria-label="汐屿关键词：静息、专注、听歌、待确认、暖象牙、免费开源、Windows 10 与 11 x64"><div class="xy-band-track">' + set + '<i class="xy-band-star" aria-hidden="true">✦</i>' + set + '<i class="xy-band-star" aria-hidden="true">✦</i></div></div>';
+    sec.appendChild(band);
   }
 
   function buildMoments() {
@@ -717,8 +723,8 @@ let releaseTrigger = null;
     /* The archived presentation shell carried analytics attributes and a scraper
        robots policy. They are not part of the new official site. */
     Array.from(document.querySelectorAll("meta")).filter((n) => /^(data-|yuyan|bm_sprint|robots$)/i.test(n.getAttribute("name") || "")).forEach((n) => n.remove());
-    const robots = document.createElement("meta"); robots.name = "robots"; robots.content = "index, follow"; document.head.appendChild(robots);
-    const theme = document.querySelector('meta[name="theme-color"]'); if (theme) theme.content = "#0c0a0b";
+    let robots = document.querySelector('meta[name="robots"]'); if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); } if (robots.content !== "index, follow") robots.content = "index, follow";
+    const theme = document.querySelector('meta[name="theme-color"]'); if (theme && theme.content !== "#0c0a0b") theme.content = "#0c0a0b";
     const ogLocale = document.querySelector('meta[property="og:locale"]'); if (!ogLocale) { const m = document.createElement("meta"); m.setAttribute("property", "og:locale"); m.content = "zh_CN"; document.head.appendChild(m); }
     document.querySelectorAll("html,body").forEach((el) => { for (const a of Array.from(el.attributes)) { if (/^(data-aspm|data-biz|data-yuyan)/i.test(a.name)) el.removeAttribute(a.name); } });
   }
@@ -732,7 +738,6 @@ let releaseTrigger = null;
 
   function bootFaithful() {
     if (document.documentElement.dataset.xiyuBooted) return;
-    document.documentElement.dataset.xiyuBooted = "true";
     patchDocument();
     cleanLegacyMetadata();
     patchHeader();
@@ -751,11 +756,22 @@ let releaseTrigger = null;
     buildFaithfulFooter();
     buildFaithfulRail();
     setupFaithfulReveal();
+    /* Reveal only after the stock document has been rebranded and rebuilt. The
+       inline critical curtain in index.html covers this script's download and
+       execution window, so no pre-write Payathon frame can reach the screen. */
+    document.documentElement.dataset.xiyuBooted = "true";
     if (dialog && !dialog.open) { /* dialog is native modal; never force-open on load. */ }
     setTimeout(refreshFaithfulState, 1300);
     setTimeout(() => patchHeader(), 2800);
+    /* The archived theme helper can repaint theme-color when its late scripts
+       arrive. Keep our document identity stable for crawlers and browser chrome. */
+    setInterval(cleanLegacyMetadata, 1200);
   }
 
+  /* The official page embeds this layer at the end of <body> so branding never
+     depends on a separate network fetch. The wrapper calls bootFaithful as soon
+     as the final inline script is parsed; DCL remains the fallback. */
+  window.xiyuBootNow = bootFaithful;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootFaithful, { once: true });
   else bootFaithful();
 

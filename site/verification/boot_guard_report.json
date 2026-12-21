@@ -1,0 +1,198 @@
+{
+  "checked_at": "2026-12-21T23:14:18+08:00",
+  "target": "http://127.0.0.1:56024/",
+  "status": "passed",
+  "passed": 8,
+  "total": 8,
+  "checks": [
+    {
+      "name": "guard is inline and precedes archived runtime",
+      "passed": true,
+      "detail": {
+        "guard_at": 598,
+        "first_runtime": 1864
+      }
+    },
+    {
+      "name": "guard paints a full-screen brand curtain before boot",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "boot curtain is active while the brand script is loading",
+      "passed": true,
+      "detail": {
+        "position": "fixed",
+        "inset": "0px",
+        "opacity": "1",
+        "visibility": "visible",
+        "zIndex": "2147483647",
+        "pointerEvents": "none"
+      }
+    },
+    {
+      "name": "official XIYU wordmark is the only foreground during loading",
+      "passed": true,
+      "detail": {
+        "content": "\"XIYU\"",
+        "color": "rgb(255, 231, 209)",
+        "opacity": "1",
+        "visibility": "visible",
+        "position": "fixed",
+        "zIndex": "2147483647"
+      }
+    },
+    {
+      "name": "first-paint pixels show pale wordmark on dark field, without legacy blue",
+      "passed": true,
+      "detail": {
+        "size": [
+          959,
+          942
+        ],
+        "bright_pale_pixels": 1733,
+        "bright_blue_pixels": 0,
+        "corners_rgb": [
+          [
+            11,
+            10,
+            9
+          ],
+          [
+            11,
+            10,
+            9
+          ],
+          [
+            11,
+            10,
+            9
+          ],
+          [
+            11,
+            10,
+            9
+          ]
+        ]
+      }
+    },
+    {
+      "name": "curtain fades away after the official page is fully composed",
+      "passed": true,
+      "detail": {
+        "booted": "true",
+        "title": "汐屿 XIYU · 给屏幕，留一点空白。",
+        "curtain": [
+          "0",
+          "hidden",
+          "0",
+          "hidden"
+        ],
+        "heroTitle": "给屏幕，留一点空白。",
+        "heroVisible": "visible",
+        "overflow": "clip visible"
+      }
+    },
+    {
+      "name": "visitor reaches the official hero, not archived content",
+      "passed": true,
+      "detail": {
+        "title": "汐屿 XIYU · 给屏幕，留一点空白。",
+        "heroTitle": "给屏幕，留一点空白。",
+        "heroVisible": "visible"
+      }
+    },
+    {
+      "name": "no uncaught browser errors after inline boot release",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "metrics": {
+    "held_runtime": {
+      "booted": null,
+      "screen": [
+        959,
+        942
+      ],
+      "backdrop": {
+        "position": "fixed",
+        "inset": "0px",
+        "opacity": "1",
+        "visibility": "visible",
+        "zIndex": "2147483647",
+        "pointerEvents": "none"
+      },
+      "wordmark": {
+        "content": "\"XIYU\"",
+        "color": "rgb(255, 231, 209)",
+        "opacity": "1",
+        "visibility": "visible",
+        "position": "fixed",
+        "zIndex": "2147483647"
+      },
+      "overflow": "hidden",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 959,
+        "height": 942
+      }
+    },
+    "loading_frame": {
+      "size": [
+        959,
+        942
+      ],
+      "bright_pale_pixels": 1733,
+      "bright_blue_pixels": 0,
+      "corners_rgb": [
+        [
+          11,
+          10,
+          9
+        ],
+        [
+          11,
+          10,
+          9
+        ],
+        [
+          11,
+          10,
+          9
+        ],
+        [
+          11,
+          10,
+          9
+        ]
+      ]
+    },
+    "release_to_hero_visible_seconds": 0.08,
+    "loaded": {
+      "booted": "true",
+      "title": "汐屿 XIYU · 给屏幕，留一点空白。",
+      "curtain": [
+        "0",
+        "hidden",
+        "0",
+        "hidden"
+      ],
+      "heroTitle": "给屏幕，留一点空白。",
+      "heroVisible": "visible",
+      "overflow": "clip visible"
+    },
+    "browser_errors": [],
+    "held_then_released": {
+      "held_function": true,
+      "called": true,
+      "booted": "true"
+    },
+    "browser": "159.0.4402.72"
+  },
+  "screenshots": [
+    "boot/loading-curtain.png",
+    "boot/loaded-959.png"
+  ]
+}
