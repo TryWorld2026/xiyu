@@ -1,0 +1,21 @@
+const m=Object.freeze({restHeight:36,edgeWidth:24.92,height:10.63,slant:1.42,radius:1.68,normalization:26.34});function _(s=0,f=0,M=!1,y=1,o=0,l=0,b=0,F=1,A=0,D=0,J=1,K=1){const x=Math.max(0,Math.min(1,y)),I=M?.5:11.14,c=n=>I+(n-I)*x*K+(M?0:o),$=o*m.slant/m.height,h=s-$,i=Math.max(0,l),B=Math.min(1,i/2),P=(n,t)=>n+(t-n)*B,E=Math.max(0,Math.min(1,b)),a=(n,t)=>n+(t-n)*E,r=n=>6.5+(n-6.5)*J+f,d=(n,t,z=0)=>r(a(n,t))+A*z,p=Math.max(.08,F),e=c(14.1)+Math.max(-1.8,l),u=11.14+o,V=Math.max(-.16,Math.min(1,D)),G=(n,t)=>n+(t-n)*V,v=(26+s)/2+(26+s)*.14,Z=10.64,q=13.235+s/2,N=11.14+o,L=n=>{const t=n*Math.PI/180;return[q+v*Math.cos(t),N-Z*Math.sin(t)]},j=(n,t)=>{const z=n*Math.PI/180,W=t*Math.PI/180,g=4/3*Math.tan((z-W)/4),U=L(n),Q=L(t);return[U[0]+g*v*Math.sin(z),U[1]+g*Z*Math.cos(z),Q[0]-g*v*Math.sin(W),Q[1]-g*Z*Math.cos(W),...Q]},w=(n,t)=>"C"+n.map((z,W)=>G(z,t[W])).join(" "),X=(n,t)=>[n[0]+(t[0]-n[0])/3,n[1]+(t[1]-n[1])/3,n[0]+(t[0]-n[0])*2/3,n[1]+(t[1]-n[1])*2/3,...t],S=L(6),O=L(174),Y=1.68;return M?`M${3.14003+$} .5 H${r(4.71992)}
+      L${r(8.19992)} ${c(-2.8809)} C${r(8.40992)} ${c(-3.0909)} ${r(8.76992)} ${c(-2.9109)} ${r(8.72992)} ${c(-2.6109)}
+      L${r(8.27992)} .5 H${24.29+s}
+      C${25.3+s} .5 ${26.09+s} 1.39 ${25.95+s} 2.4
+      L${24.98+h} ${9.68+o} C${24.87+h} ${10.51+o} ${24.16+h} ${11.14+o} ${23.32+h} ${11.14+o}
+      H2.18003 C1.17003 ${11.14+o} .380029 ${10.25+o} .520029 ${9.24+o}
+      L.510029 ${9.23+o} L${1.48003+$} 1.96 C${1.59003+$} 1.13 ${2.30003+$} .5 ${3.14003+$} .5 Z`:`M${G(3.14003+$,L(150)[0])} ${G(.5,L(150)[1])}
+    ${w(X([3.14003+$,.5],[24.29+s,.5]),j(150,30))}
+    ${w([25.3+s,.5,26.09+s,1.39,25.95+s,2.4],j(30,18))}
+    ${w(X([25.95+s,2.4],[24.98+h,9.68+o]),j(18,6))}
+    ${w([24.87+h,10.51+o,24.16+h,11.14+o,23.32+h,11.14+o],[S[0]+v*Math.sin(Math.PI/30)*.05,S[1]+Z*Math.cos(Math.PI/30)*.05,q+v-Y+1.1,N,q+v-Y,N])}
+    H${d(8.27992,7.95)}
+    C${d(P(7.11992,5.3),7.1)} ${a(c(12.2669667)+i*.22,u)} ${d(P(5.95992,4.79992),6.5+p,.72)} ${a(c(13.3939333)+i*.72,e-1.2)} ${d(4.79992,6.5+p,1)} ${a(c(14.5209)+i,e)}
+    C${d(4.58992,6.5+p,1)} ${a(c(14.7309)+i,e+p*1.33)} ${d(4.22992,6.5-p,1)} ${a(c(14.5509)+i,e+p*1.33)} ${d(4.26992,6.5-p,1)} ${a(c(14.2509)+i,e)}
+    C${d(P(4.41992,4.26992),6.5-p,.72)} ${a(c(13.2139333)+i*.72,e-1.2)} ${d(P(4.56992,4.4),5.9)} ${a(c(12.1769667)+i*.22,u)} ${d(4.71992,5.05)} ${u}
+    H${G(2.18003,q-v+Y)}
+    ${w([1.17003,11.14+o,.380029,10.25+o,.520029,9.24+o],[q-v+Y-1.1,N,O[0]-v*Math.sin(Math.PI/30)*.05,O[1]+Z*Math.cos(Math.PI/30)*.05,...O])}
+    ${w(X([.520029,9.24+o],[.510029,9.23+o]),j(174,173.9))}
+    ${w(X([.510029,9.23+o],[1.48003+$,1.96]),j(173.9,162))}
+    ${w([1.59003+$,1.13,2.30003+$,.5,3.14003+$,.5],j(162,150))} Z`}function T(s=0,f=0,M=!1,y=1,o=0,l=0,b=0,F=1,A=0,D=0,J=1,K=1){const x=_(s,f,M,y,o,l,b,F,A,D,J,K).match(/[MHLCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi),I=[];let c={x:0,y:0},$=0,h=0;const i=()=>Number(x[$++]);for(;$<x.length;){const B=x[$++];if(B==="Z")break;if(B==="C"){const P={x:i(),y:i()},E={x:i(),y:i()},a={x:i(),y:i()},r=c,d=!M&&h===0?48:12;h++;for(let p=1;p<=d;p++){const e=p/d,u=1-e;I.push({x:u**3*r.x+3*u*u*e*P.x+3*u*e*e*E.x+e**3*a.x,y:u**3*r.y+3*u*u*e*P.y+3*u*e*e*E.y+e**3*a.y})}c=a}else c=B==="H"?{x:i(),y:c.y}:{x:i(),y:i()},I.push(c)}return I.pop(),I}`${m.normalization.toFixed(8)}${(m.slant/m.height).toFixed(10)}${m.radius.toFixed(8)}${(m.height/2).toFixed(8)}${(m.edgeWidth/2).toFixed(8)}${m.normalization.toFixed(8)}`;const C=[[3.14003,.5],[24.29,.5]];function k(s,f,M){const y=C[C.length-1];for(let o=1;o<=12;o++){const l=o/12,b=1-l;C.push([0,1].map(F=>b*b*b*y[F]+3*b*b*l*s[F]+3*b*l*l*f[F]+l*l*l*M[F]))}}k([25.3,.5],[26.09,1.39],[25.95,2.4]);C.push([24.98,9.68]);k([24.87,10.51],[24.16,11.14],[23.32,11.14]);C.push([8.27992,11.14],[4.79992,14.5209]);k([4.58992,14.7309],[4.22992,14.5509],[4.26992,14.2509]);C.push([4.71992,11.14],[2.18003,11.14]);k([1.17003,11.14],[.380029,10.25],[.520029,9.24]);C.push([.510029,9.23],[1.48003,1.96]);k([1.59003,1.13],[2.30003,.5],[3.14003,.5]);C.pop();const R=C.map(([s,f])=>[s-13.235,f-5.82]);`${m.normalization.toFixed(8)}${R.map((s,f)=>{const M=R[(f+1)%R.length];return`outlineEdge(p,vec2(${s.map(y=>y.toFixed(8)).join(",")}),vec2(${M.map(y=>y.toFixed(8)).join(",")}),d,inside);`}).join(`
+`)}${m.normalization.toFixed(8)}`;export{_ as a,T as b,m as c};

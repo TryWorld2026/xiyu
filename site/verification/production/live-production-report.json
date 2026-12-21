@@ -1,0 +1,192 @@
+{
+  "url": "https://xiyu.tryworld.com.cn/",
+  "host": "xiyu.tryworld.com.cn",
+  "checked_at": "2026-12-21T11:16:29+08:00",
+  "browser": "Microsoft Edge headless",
+  "checks": {
+    "desktop_booted": true,
+    "desktop_identity": true,
+    "desktop_hero_engine": true,
+    "desktop_no_overflow": true,
+    "official_fonts_loaded": true,
+    "desktop_warm_finale": true,
+    "desktop_release_dialog": true,
+    "desktop_release_content": true,
+    "desktop_real_links_and_hashes": true,
+    "desktop_dialog_escape_restores": true,
+    "desktop_runtime_clean": true,
+    "mobile_booted": true,
+    "mobile_no_document_overflow": true,
+    "mobile_release_dialog": true,
+    "mobile_real_links_and_hashes": true,
+    "mobile_close_restores": true,
+    "mobile_runtime_clean": true,
+    "runtime_only_domain_and_platform_beacon": true
+  },
+  "runtime": {
+    "desktop": {
+      "requests": 188,
+      "hosts": [
+        "static.cloudflareinsights.com",
+        "xiyu.tryworld.com.cn"
+      ],
+      "failed": [],
+      "errors": [],
+      "http_errors": []
+    },
+    "mobile": {
+      "requests": 187,
+      "hosts": [
+        "static.cloudflareinsights.com",
+        "xiyu.tryworld.com.cn"
+      ],
+      "failed": [],
+      "errors": [],
+      "http_errors": []
+    }
+  },
+  "desktop": {
+    "identity": {
+      "title": "汐屿 · 给屏幕，留一点空白。",
+      "lang": "zh-CN",
+      "hero": "XIYU 1.0 一枚安静的桌面小岛",
+      "canvasCount": 25,
+      "heroHeroPresent": true,
+      "booted": "true",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 8801,
+      "fonts": [
+        "Xiyu Display",
+        "Xiyu Sans"
+      ],
+      "visibleForbidden": 0
+    },
+    "warm": {
+      "downloadBg": "rgb(244, 238, 230)",
+      "headerClass": "payathon-site-header",
+      "headerBg": "rgba(0, 0, 0, 0)"
+    },
+    "dialog": {
+      "open": true,
+      "modal": true,
+      "title": "选一个版本， 把桌面留白一点。",
+      "rect": [
+        252,
+        72,
+        1174,
+        928
+      ],
+      "bg": "radial-gradient(at 104% -8%, rgba(255, 174, 132, 0.52), rgba(0, 0, 0, 0) 39%), radial-gradient(at -8% 105%, rgba(230, 164, 125, 0.26), rgba(0, 0, 0, 0) 34%), linear-gradient(148deg, rgb(255, 250, 243) 0%, rgb(249, 235, 218) 55%, rgb(244, 220, 198) 100%)",
+      "overflowX": 0,
+      "focused": "xy-release-download xy-release-download--installer",
+      "downloads": [
+        {
+          "text": "下载安装版 ↓",
+          "href": "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-Setup-v1.0.0-preview.11-x64.exe",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "text": "下载免安装版 ↓",
+          "href": "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-v1.0.0-preview.11-windows-x64.zip",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "checksum": [
+        {
+          "href": "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/SHA256SUMS.txt",
+          "text": "SHA256SUMS.txt\n↗"
+        }
+      ],
+      "hashes": [
+        "eb4f44b9d66d850485ef78232647db91cdfb753c8bc93d78e701913b131f3609",
+        "96ed45cbf5912cfdac7f50307348341bcaa28e28488dc52b37cd986c934a1473"
+      ]
+    },
+    "closed": {
+      "open": false,
+      "locked": false,
+      "focused": "xy-btn-primary",
+      "y": 6666
+    },
+    "external_targets": [
+      {
+        "host": "github.com",
+        "path": "/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-Setup-v1.0.0-preview.11-x64.exe"
+      },
+      {
+        "host": "github.com",
+        "path": "/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-v1.0.0-preview.11-windows-x64.zip"
+      }
+    ]
+  },
+  "mobile": {
+    "doc": {
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 10186
+    },
+    "dialog": {
+      "open": true,
+      "modal": true,
+      "title": "选一个版本， 把桌面留白一点。",
+      "rect": [
+        10,
+        9,
+        380,
+        835
+      ],
+      "bg": "radial-gradient(at 104% -8%, rgba(255, 174, 132, 0.52), rgba(0, 0, 0, 0) 39%), radial-gradient(at -8% 105%, rgba(230, 164, 125, 0.26), rgba(0, 0, 0, 0) 34%), linear-gradient(148deg, rgb(255, 250, 243) 0%, rgb(249, 235, 218) 55%, rgb(244, 220, 198) 100%)",
+      "overflowX": 0,
+      "focused": "xy-release-download xy-release-download--installer",
+      "downloads": [
+        {
+          "text": "下载安装版 ↓",
+          "href": "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-Setup-v1.0.0-preview.11-x64.exe",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "text": "下载免安装版 ↓",
+          "href": "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-v1.0.0-preview.11-windows-x64.zip",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "checksum": [
+        {
+          "href": "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/SHA256SUMS.txt",
+          "text": "SHA256SUMS.txt\n↗"
+        }
+      ],
+      "hashes": [
+        "eb4f44b9d66d850485ef78232647db91cdfb753c8bc93d78e701913b131f3609",
+        "96ed45cbf5912cfdac7f50307348341bcaa28e28488dc52b37cd986c934a1473"
+      ]
+    },
+    "closed": {
+      "open": false,
+      "locked": false,
+      "focused": "xy-btn-primary"
+    },
+    "external_targets": [
+      {
+        "host": "github.com",
+        "path": "/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-Setup-v1.0.0-preview.11-x64.exe"
+      },
+      {
+        "host": "github.com",
+        "path": "/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-v1.0.0-preview.11-windows-x64.zip"
+      }
+    ]
+  },
+  "external_runtime_hosts": [
+    "static.cloudflareinsights.com"
+  ],
+  "platform_note": "Cloudflare 边缘可能自动向真实浏览器的 HTML 注入 Web Analytics 探针；此项仅允许这两个托管方分析域。",
+  "status": "passed",
+  "passed": 18,
+  "total": 18
+}

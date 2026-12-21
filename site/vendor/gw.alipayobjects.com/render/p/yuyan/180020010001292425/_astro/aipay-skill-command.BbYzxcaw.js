@@ -1,0 +1,1 @@
+function l(a,i=""){const t=new URLSearchParams(a).get("chinfo"),o=e=>`'${e.replace(/'/g,"'\\''")}'`;let n="npx -y @alipay/alipay-aipay@latest install";return t&&(n+=` --chinfo ${o(t)}`),i&&(n+=` --vid ${o(i)}`),n}function c(a=l("")){return window.__aipaySkillCommand(a)}export{c as w};
