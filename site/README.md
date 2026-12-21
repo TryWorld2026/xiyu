@@ -4,7 +4,7 @@
 
 - **线上官网**：<https://xiyu.tryworld.com.cn/> · Cloudflare Worker `xiyu-site` · 当前静态版本 `7707390a-e00c-4e70-8a37-5e2a6da829c9`
 - **本地预览**：<http://127.0.0.1:8793/>；在工程根目录执行 `python tools\serve.py`，或双击 `一键启动.cmd`
-- **公开展示版本**：汐屿 `v1.0.0-preview.11`，Windows 10 / 11 x64，公开预览、未签名、MIT Open Source
+- **公开展示版本**：汐屿 `v1.0.0-preview.11`，Windows 10 / 11 x64，公开预览、未签名、MIT Open Source；本次官网性能代码提交 `8bf5f838`。
 - **性能证据**：[`verification/performance-report.md`](verification/performance-report.md) · [`summary.json`](verification/performance/summary.json) · [`deployment.json`](verification/deployment.json)
 
 ## 01 · 这次性能优化做了什么
