@@ -62,11 +62,11 @@ def summary(state, extra_hosts=()):
 
 
 def ready(page):
-    # The archived presentation bundle eagerly loads several large chunks and
-    # its window.load can exceed a minute on first public access. Our own boot
-    # is independent of those optional animations and runs from the inline shell.
+    # The inline brand layer paints first; only the retained visual scenes are
+    # imported afterwards. Wait for both, rather than relying on window.load.
     page.wait_for_function("document.documentElement?.dataset.xiyuBooted==='true'", timeout=60000)
-    page.wait_for_timeout(5000)
+    page.wait_for_function("document.documentElement?.dataset.xiyuEnhanced==='ready'", timeout=60000)
+    page.wait_for_timeout(2600)
 
 
 def jump(page, y):
@@ -209,7 +209,7 @@ try:
         foot = d.evaluate("({brand:document.querySelector('.xy-footer-brand')?.innerText||'',sw:document.documentElement.scrollWidth,w:innerWidth,bottom:document.documentElement.scrollHeight-scrollY})")
         check("P14 公网暗金页脚完整、无横向滚动", "汐屿" in foot["brand"] and "XIYU" in foot["brand"] and foot["sw"] == foot["w"] and foot["bottom"] <= 1001, foot)
         dsum = summary(ds)
-        check("P15 公网桌面运行无资源失败或脚本错误，仅官网与 Cloudflare 平台探针域名", bool(dsum["requests"] > 100 and not dsum["http_errors"] and not dsum["failed_requests"] and not dsum["pageerrors"] and not dsum["console_errors"] and not dsum["unexpected_hosts"]), dsum)
+        check("P15 公网桌面运行无资源失败或脚本错误，仅官网与 Cloudflare 平台探针域名", bool(dsum["requests"] >= 20 and not dsum["http_errors"] and not dsum["failed_requests"] and not dsum["pageerrors"] and not dsum["console_errors"] and not dsum["unexpected_hosts"]), dsum)
         dc.close()
 
         mc = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="zh-CN", timezone_id="Asia/Shanghai", color_scheme="dark")
@@ -244,7 +244,7 @@ try:
         closed_m = m.evaluate("!document.getElementById('xy-release-dialog').open && !document.documentElement.classList.contains('xy-release-open')")
         check("P19 公网手机可关闭发布中心并解除滚动锁", closed_m)
         msum = summary(ms)
-        check("P20 公网手机运行无失败资源、脚本错误或非平台第三方域名", bool(msum["requests"] > 100 and not msum["http_errors"] and not msum["failed_requests"] and not msum["pageerrors"] and not msum["console_errors"] and not msum["unexpected_hosts"]), msum)
+        check("P20 公网手机运行无失败资源、脚本错误或非平台第三方域名", bool(msum["requests"] >= 20 and not msum["http_errors"] and not msum["failed_requests"] and not msum["pageerrors"] and not msum["console_errors"] and not msum["unexpected_hosts"]), msum)
         mc.close()
         browser.close()
 except Exception as exc:

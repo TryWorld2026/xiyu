@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import mimetypes
 import os
 import pathlib
@@ -18,6 +19,11 @@ import threading
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
+
+try:
+    import brotli
+except ImportError:  # stdlib gzip remains available
+    brotli = None
 
 BASE = pathlib.Path(__file__).resolve().parents[1]
 ROOT = BASE
@@ -30,6 +36,22 @@ for ext, mime in {
     ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".ico": "image/x-icon",
 }.items():
     mimetypes.add_type(mime, ext)
+
+
+_CACHE = {}
+_COMPRESSIBLE = {".html", ".css", ".js", ".json", ".svg", ".txt", ".xml"}
+
+
+def encoded_file(path, encoding):
+    """Small in-memory cache; never changes the source files on disk."""
+    stat = os.stat(path)
+    key = (path, stat.st_mtime_ns, stat.st_size, encoding)
+    data = _CACHE.get(key)
+    if data is None:
+        raw = pathlib.Path(path).read_bytes()
+        data = brotli.compress(raw, quality=6) if encoding == "br" else gzip.compress(raw, 6, mtime=0)
+        _CACHE[key] = data
+    return data
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
@@ -79,10 +101,31 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         route = urlsplit(self.path).path
-        if route == "/community/events/payathon-2026" or route == "/community/events/payathon-2026/":
+        if route in ("/", "/index.html", "/community/events/payathon-2026", "/community/events/payathon-2026/"):
             self.path = "/index.html"
         elif route.startswith("/_astro/") or route.startswith("/next/"):
             self.path = "/vendor/aipay.alipay.com" + route
+        fs = self.translate_path(self.path)
+        if os.path.isfile(fs) and pathlib.Path(fs).suffix.lower() in _COMPRESSIBLE and not self.headers.get("Range"):
+            accepted = self.headers.get("Accept-Encoding", "")
+            encoding = None
+            def accepts(token):
+                match = re.search(r"(?:^|,)\s*" + token + r"\s*(?:;\s*q=([0-9.]+))?\s*(?:,|$)", accepted)
+                return bool(match and float(match.group(1) or 1) > 0)
+            if brotli and accepts("br"):
+                encoding = "br"
+            elif accepts("gzip"):
+                encoding = "gzip"
+            if encoding:
+                body = encoded_file(fs, encoding)
+                self.send_response(200)
+                self.send_header("Content-Type", self.guess_type(fs))
+                self.send_header("Content-Encoding", encoding)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Vary", "Accept-Encoding")
+                self.end_headers()
+                self.wfile.write(body)
+                return
         return super().do_GET()
 
     def log_message(self, fmt, *args):

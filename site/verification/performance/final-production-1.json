@@ -1,0 +1,799 @@
+{
+  "url": "https://xiyu.tryworld.com.cn/",
+  "throttle": null,
+  "viewport": [
+    1440,
+    1000
+  ],
+  "cache": "fresh browser context",
+  "edge": "159.0.4402.72",
+  "samples": [
+    {
+      "now": 748,
+      "readyState": "loading",
+      "booted": "",
+      "heroVisible": false,
+      "fcp": null,
+      "canvases": 0,
+      "images": 0,
+      "imagesComplete": 0,
+      "fontsStatus": "loaded",
+      "wallMs": 766
+    },
+    {
+      "now": 1405,
+      "readyState": "interactive",
+      "booted": "true",
+      "heroVisible": true,
+      "fcp": null,
+      "canvases": 0,
+      "images": 4,
+      "imagesComplete": 0,
+      "fontsStatus": "loading",
+      "wallMs": 1672
+    },
+    {
+      "now": 1926,
+      "readyState": "complete",
+      "booted": "true",
+      "heroVisible": true,
+      "fcp": 1424,
+      "canvases": 0,
+      "images": 4,
+      "imagesComplete": 0,
+      "fontsStatus": "loading",
+      "wallMs": 1954
+    }
+  ],
+  "requests": [
+    {
+      "type": "document",
+      "url": "https://xiyu.tryworld.com.cn/"
+    },
+    {
+      "type": "other",
+      "url": "https://xiyu.tryworld.com.cn/cdn-cgi/speculation"
+    },
+    {
+      "type": "stylesheet",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/top-bar.1ZSEheQc.css"
+    },
+    {
+      "type": "stylesheet",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-header.rWHuu9ke.css"
+    },
+    {
+      "type": "stylesheet",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.aOPJgi7B.css"
+    },
+    {
+      "type": "stylesheet",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/WatchaAssets.BkK0cBOE.css"
+    },
+    {
+      "type": "stylesheet",
+      "url": "https://xiyu.tryworld.com.cn/official/xiyu-faithful.css"
+    },
+    {
+      "type": "stylesheet",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/compact-navigation.Xa-u3LJw.css"
+    },
+    {
+      "type": "script",
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+    },
+    {
+      "type": "font",
+      "url": "https://xiyu.tryworld.com.cn/official/fonts/xiyu-display.woff2"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/RewardMedals.astro_astro_type_script_index_0_lang.BGPMbVG5.js"
+    },
+    {
+      "type": "xhr",
+      "url": "https://xiyu.tryworld.com.cn/cdn-cgi/rum?"
+    },
+    {
+      "type": "other",
+      "url": "https://xiyu.tryworld.com.cn/official/assets/xiyu-mark.webp"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-strap.CD0M9goO.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-activity.D_OqE3WT.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/CriteriaCreature.astro_astro_type_script_index_0_lang.BTYAJOZ2.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/leopard-gait.D8dQhf8l.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/PartnerBenefits.astro_astro_type_script_index_0_lang.C_J4BMTD.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/telemetry.Dp3YHhX7.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/spm.config.CdGy2U5C.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/service.r7_cUT8B.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/preload-helper.CVfkMyKi.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/openbridge-env.fdC39NDE.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/work-contract.Bk12hZOU.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_0_lang.C3hTXqh2.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_1_lang.EbDZdt4D.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-intro.2241mNzE.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-jellyfish-dark.45DFZMsY.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_2_lang.B3oKKMO-.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_3_lang.HlAHQrSO.js"
+    },
+    {
+      "type": "script",
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_4_lang.C1TE7XxF.js"
+    }
+  ],
+  "responses": [],
+  "wallMs": 6297,
+  "totalWallMs": 7468,
+  "final": {
+    "now": 6267,
+    "timeOrigin": 1797873401432.9,
+    "readyState": "complete",
+    "booted": "true",
+    "title": "汐屿 XIYU · 给屏幕，留一点空白。",
+    "fcp": 1424,
+    "guardPresent": true,
+    "heroVisible": true,
+    "lockupVisible": true,
+    "canvases": 13,
+    "images": 4,
+    "imagesComplete": 0,
+    "fontsStatus": "loaded",
+    "nav": {
+      "responseStart": 705,
+      "domInteractive": 1398,
+      "domContentLoadedEnd": 1665,
+      "loadEventEnd": 1885,
+      "transferSize": 42950,
+      "encodedBodySize": 42650
+    },
+    "observer": {
+      "lcp": 5260,
+      "cls": 0.046075817901234564,
+      "longtasks": [
+        {
+          "t": 1304.3999999761581,
+          "d": 93
+        },
+        {
+          "t": 2166.099999964237,
+          "d": 286
+        },
+        {
+          "t": 2932.2999999523163,
+          "d": 87
+        },
+        {
+          "t": 5150.599999964237,
+          "d": 80
+        }
+      ],
+      "shifts": [
+        {
+          "t": 1648.2999999523163,
+          "v": 0.013190277777777778
+        },
+        {
+          "t": 3848.2999999523163,
+          "v": 0.00012246913580246912
+        },
+        {
+          "t": 4204.699999988079,
+          "v": 7.025462962962963e-06
+        },
+        {
+          "t": 4278.899999976158,
+          "v": 0.00018370370370370372
+        },
+        {
+          "t": 4711.799999952316,
+          "v": 0.0006123456790123457
+        },
+        {
+          "t": 5232.099999964237,
+          "v": 0.03195999614197531
+        }
+      ],
+      "paint": {
+        "first-paint": 1424,
+        "first-contentful-paint": 1424
+      }
+    },
+    "resources": [
+      {
+        "name": "https://xiyu.tryworld.com.cn/cdn-cgi/speculation",
+        "initiatorType": "other",
+        "transferSize": 451,
+        "encodedBodySize": 151,
+        "decodedBodySize": 151,
+        "duration": 216,
+        "start": 715
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/top-bar.1ZSEheQc.css",
+        "initiatorType": "link",
+        "transferSize": 6269,
+        "encodedBodySize": 5969,
+        "decodedBodySize": 24323,
+        "duration": 269,
+        "start": 755
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.aOPJgi7B.css",
+        "initiatorType": "link",
+        "transferSize": 22055,
+        "encodedBodySize": 21755,
+        "decodedBodySize": 106587,
+        "duration": 260,
+        "start": 755
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-header.rWHuu9ke.css",
+        "initiatorType": "link",
+        "transferSize": 1035,
+        "encodedBodySize": 735,
+        "decodedBodySize": 2850,
+        "duration": 261,
+        "start": 755
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/WatchaAssets.BkK0cBOE.css",
+        "initiatorType": "link",
+        "transferSize": 7667,
+        "encodedBodySize": 7367,
+        "decodedBodySize": 34100,
+        "duration": 238,
+        "start": 756
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/official/xiyu-faithful.css",
+        "initiatorType": "link",
+        "transferSize": 22232,
+        "encodedBodySize": 21932,
+        "decodedBodySize": 92449,
+        "duration": 273,
+        "start": 1027
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/compact-navigation.Xa-u3LJw.css",
+        "initiatorType": "link",
+        "transferSize": 9254,
+        "encodedBodySize": 8954,
+        "decodedBodySize": 42342,
+        "duration": 221,
+        "start": 1027
+      },
+      {
+        "name": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "initiatorType": "script",
+        "transferSize": 0,
+        "encodedBodySize": 0,
+        "decodedBodySize": 0,
+        "duration": 274,
+        "start": 1304
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/official/fonts/xiyu-display.woff2",
+        "initiatorType": "css",
+        "transferSize": 19572,
+        "encodedBodySize": 19272,
+        "decodedBodySize": 19272,
+        "duration": 462,
+        "start": 1418
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/RewardMedals.astro_astro_type_script_index_0_lang.BGPMbVG5.js",
+        "initiatorType": "script",
+        "transferSize": 22574,
+        "encodedBodySize": 22274,
+        "decodedBodySize": 54235,
+        "duration": 271,
+        "start": 1654
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/cdn-cgi/rum?",
+        "initiatorType": "xmlhttprequest",
+        "transferSize": 300,
+        "encodedBodySize": 0,
+        "decodedBodySize": 0,
+        "duration": 208,
+        "start": 1916
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/official/assets/xiyu-mark.webp",
+        "initiatorType": "other",
+        "transferSize": 7716,
+        "encodedBodySize": 7416,
+        "decodedBodySize": 7416,
+        "duration": 222,
+        "start": 1935
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-strap.CD0M9goO.js",
+        "initiatorType": "script",
+        "transferSize": 1502,
+        "encodedBodySize": 1202,
+        "decodedBodySize": 2271,
+        "duration": 226,
+        "start": 1935
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-activity.D_OqE3WT.js",
+        "initiatorType": "script",
+        "transferSize": 756,
+        "encodedBodySize": 456,
+        "decodedBodySize": 788,
+        "duration": 228,
+        "start": 1936
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/CriteriaCreature.astro_astro_type_script_index_0_lang.BTYAJOZ2.js",
+        "initiatorType": "script",
+        "transferSize": 5124,
+        "encodedBodySize": 4824,
+        "decodedBodySize": 10301,
+        "duration": 256,
+        "start": 2453
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/leopard-gait.D8dQhf8l.js",
+        "initiatorType": "script",
+        "transferSize": 2197,
+        "encodedBodySize": 1897,
+        "decodedBodySize": 3584,
+        "duration": 217,
+        "start": 2714
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/PartnerBenefits.astro_astro_type_script_index_0_lang.C_J4BMTD.js",
+        "initiatorType": "script",
+        "transferSize": 3319,
+        "encodedBodySize": 3019,
+        "decodedBodySize": 6911,
+        "duration": 219,
+        "start": 3020
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/telemetry.Dp3YHhX7.js",
+        "initiatorType": "script",
+        "transferSize": 1567,
+        "encodedBodySize": 1267,
+        "decodedBodySize": 2668,
+        "duration": 217,
+        "start": 3249
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/spm.config.CdGy2U5C.js",
+        "initiatorType": "script",
+        "transferSize": 2325,
+        "encodedBodySize": 2025,
+        "decodedBodySize": 5425,
+        "duration": 262,
+        "start": 3477
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/service.r7_cUT8B.js",
+        "initiatorType": "script",
+        "transferSize": 6553,
+        "encodedBodySize": 6253,
+        "decodedBodySize": 14264,
+        "duration": 236,
+        "start": 3478
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/preload-helper.CVfkMyKi.js",
+        "initiatorType": "script",
+        "transferSize": 1023,
+        "encodedBodySize": 723,
+        "decodedBodySize": 1254,
+        "duration": 215,
+        "start": 3716
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/work-contract.Bk12hZOU.js",
+        "initiatorType": "script",
+        "transferSize": 5642,
+        "encodedBodySize": 5342,
+        "decodedBodySize": 12142,
+        "duration": 236,
+        "start": 3716
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/openbridge-env.fdC39NDE.js",
+        "initiatorType": "script",
+        "transferSize": 1587,
+        "encodedBodySize": 1287,
+        "decodedBodySize": 2808,
+        "duration": 251,
+        "start": 3716
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_0_lang.C3hTXqh2.js",
+        "initiatorType": "script",
+        "transferSize": 4504,
+        "encodedBodySize": 4204,
+        "decodedBodySize": 12057,
+        "duration": 219,
+        "start": 3970
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_1_lang.EbDZdt4D.js",
+        "initiatorType": "script",
+        "transferSize": 2149,
+        "encodedBodySize": 1849,
+        "decodedBodySize": 4511,
+        "duration": 244,
+        "start": 4202
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-intro.2241mNzE.js",
+        "initiatorType": "script",
+        "transferSize": 619,
+        "encodedBodySize": 319,
+        "decodedBodySize": 494,
+        "duration": 216,
+        "start": 4448
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-jellyfish-dark.45DFZMsY.js",
+        "initiatorType": "script",
+        "transferSize": 23773,
+        "encodedBodySize": 23473,
+        "decodedBodySize": 52378,
+        "duration": 478,
+        "start": 4666
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_2_lang.B3oKKMO-.js",
+        "initiatorType": "script",
+        "transferSize": 1638,
+        "encodedBodySize": 1338,
+        "decodedBodySize": 3122,
+        "duration": 216,
+        "start": 4666
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_3_lang.HlAHQrSO.js",
+        "initiatorType": "script",
+        "transferSize": 1051,
+        "encodedBodySize": 751,
+        "decodedBodySize": 1269,
+        "duration": 261,
+        "start": 4885
+      },
+      {
+        "name": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_4_lang.C1TE7XxF.js",
+        "initiatorType": "script",
+        "transferSize": 3541,
+        "encodedBodySize": 3241,
+        "decodedBodySize": 7735,
+        "duration": 250,
+        "start": 5149
+      }
+    ]
+  },
+  "request_failed": [],
+  "http_errors": [],
+  "pageerrors": [],
+  "resource_count": 30,
+  "request_count": 31,
+  "transfer_bytes": 187995,
+  "encoded_body_bytes": 179295,
+  "decoded_body_bytes": 527707,
+  "by_request_type": {
+    "document": {
+      "count": 1,
+      "transfer": 0,
+      "decoded": 0
+    },
+    "font": {
+      "count": 1,
+      "transfer": 0,
+      "decoded": 0
+    },
+    "other": {
+      "count": 2,
+      "transfer": 8167,
+      "decoded": 7567
+    },
+    "script": {
+      "count": 20,
+      "transfer": 91444,
+      "decoded": 198217
+    },
+    "stylesheet": {
+      "count": 6,
+      "transfer": 0,
+      "decoded": 0
+    },
+    "xhr": {
+      "count": 1,
+      "transfer": 0,
+      "decoded": 0
+    }
+  },
+  "by_path_group": {
+    "document-or-other": {
+      "count": 3,
+      "transfer": 751,
+      "decoded": 151,
+      "duration": [
+        216,
+        274,
+        208
+      ],
+      "p95Duration": 320.4
+    },
+    "/vendor/": {
+      "count": 24,
+      "transfer": 137724,
+      "decoded": 408419,
+      "duration": [
+        269,
+        260,
+        261,
+        238,
+        221,
+        271,
+        226,
+        228,
+        256,
+        217,
+        219,
+        217,
+        262,
+        236,
+        215,
+        236,
+        251,
+        219,
+        244,
+        216,
+        478,
+        216,
+        261,
+        250
+      ],
+      "p95Duration": 426.2
+    },
+    "/official/": {
+      "count": 3,
+      "transfer": 49520,
+      "decoded": 119137,
+      "duration": [
+        273,
+        462,
+        222
+      ],
+      "p95Duration": 613.2
+    }
+  },
+  "top_transfer": [
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-jellyfish-dark.45DFZMsY.js",
+      "initiator": "script",
+      "transfer": 23773,
+      "decoded": 52378,
+      "start": 4666,
+      "duration": 478
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/RewardMedals.astro_astro_type_script_index_0_lang.BGPMbVG5.js",
+      "initiator": "script",
+      "transfer": 22574,
+      "decoded": 54235,
+      "start": 1654,
+      "duration": 271
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/official/xiyu-faithful.css",
+      "initiator": "link",
+      "transfer": 22232,
+      "decoded": 92449,
+      "start": 1027,
+      "duration": 273
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.aOPJgi7B.css",
+      "initiator": "link",
+      "transfer": 22055,
+      "decoded": 106587,
+      "start": 755,
+      "duration": 260
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/official/fonts/xiyu-display.woff2",
+      "initiator": "css",
+      "transfer": 19572,
+      "decoded": 19272,
+      "start": 1418,
+      "duration": 462
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/compact-navigation.Xa-u3LJw.css",
+      "initiator": "link",
+      "transfer": 9254,
+      "decoded": 42342,
+      "start": 1027,
+      "duration": 221
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/official/assets/xiyu-mark.webp",
+      "initiator": "other",
+      "transfer": 7716,
+      "decoded": 7416,
+      "start": 1935,
+      "duration": 222
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/WatchaAssets.BkK0cBOE.css",
+      "initiator": "link",
+      "transfer": 7667,
+      "decoded": 34100,
+      "start": 756,
+      "duration": 238
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/service.r7_cUT8B.js",
+      "initiator": "script",
+      "transfer": 6553,
+      "decoded": 14264,
+      "start": 3478,
+      "duration": 236
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/top-bar.1ZSEheQc.css",
+      "initiator": "link",
+      "transfer": 6269,
+      "decoded": 24323,
+      "start": 755,
+      "duration": 269
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/work-contract.Bk12hZOU.js",
+      "initiator": "script",
+      "transfer": 5642,
+      "decoded": 12142,
+      "start": 3716,
+      "duration": 236
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/CriteriaCreature.astro_astro_type_script_index_0_lang.BTYAJOZ2.js",
+      "initiator": "script",
+      "transfer": 5124,
+      "decoded": 10301,
+      "start": 2453,
+      "duration": 256
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_0_lang.C3hTXqh2.js",
+      "initiator": "script",
+      "transfer": 4504,
+      "decoded": 12057,
+      "start": 3970,
+      "duration": 219
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_4_lang.C1TE7XxF.js",
+      "initiator": "script",
+      "transfer": 3541,
+      "decoded": 7735,
+      "start": 5149,
+      "duration": 250
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/PartnerBenefits.astro_astro_type_script_index_0_lang.C_J4BMTD.js",
+      "initiator": "script",
+      "transfer": 3319,
+      "decoded": 6911,
+      "start": 3020,
+      "duration": 219
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/spm.config.CdGy2U5C.js",
+      "initiator": "script",
+      "transfer": 2325,
+      "decoded": 5425,
+      "start": 3477,
+      "duration": 262
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/leopard-gait.D8dQhf8l.js",
+      "initiator": "script",
+      "transfer": 2197,
+      "decoded": 3584,
+      "start": 2714,
+      "duration": 217
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_1_lang.EbDZdt4D.js",
+      "initiator": "script",
+      "transfer": 2149,
+      "decoded": 4511,
+      "start": 4202,
+      "duration": 244
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/payathon-2026.astro_astro_type_script_index_2_lang.B3oKKMO-.js",
+      "initiator": "script",
+      "transfer": 1638,
+      "decoded": 3122,
+      "start": 4666,
+      "duration": 216
+    },
+    {
+      "url": "https://xiyu.tryworld.com.cn/vendor/gw.alipayobjects.com/render/p/yuyan/180020010001292425/_astro/openbridge-env.fdC39NDE.js",
+      "initiator": "script",
+      "transfer": 1587,
+      "decoded": 2808,
+      "start": 3716,
+      "duration": 251
+    }
+  ],
+  "metrics": {
+    "fcpMs": 1424,
+    "lcpMs": 5260,
+    "cls": 0.04608,
+    "longTaskCount": 4,
+    "longTaskMs": 546,
+    "domContentLoadedMs": 1665,
+    "loadMs": 1885,
+    "firstHeroObservedWallMs": 1672,
+    "firstGuardObservedWallMs": 1672,
+    "requests": 31,
+    "transferBytes": 187995,
+    "decodedBytes": 527707,
+    "browserErrors": 0
+  },
+  "label": "final-production-1",
+  "measured_at": "2026-12-22T01:16:48+08:00"
+}

@@ -1,0 +1,455 @@
+{
+  "title": "汐屿官网性能实测",
+  "generated_at": "2026-12-22T01:18:09+08:00",
+  "method": {
+    "browser": "Microsoft Edge 159 headless via Playwright",
+    "local": "同一台电脑，127.0.0.1 上的静态服务，1440×1000，zh-CN，fresh browser context，无CPU/网络节流；优化前1次、后3次取中位数。",
+    "production": "https://xiyu.tryworld.com.cn/，同一视口、fresh browser context、无额外节流；优化前1次、优化后3次取中位数，公网时延与CDN调度有波动。",
+    "wire_bytes": "各资源 transferSize 加导航文档 transferSize；decoded 为解压后字节与文档编码体。优化后本地服务及生产均使用 Brotli/gzip 与资源缓存策略。",
+    "baseline_caveat": "本地优化前采样有1个非致命归档脚本 ERR_NO_BUFFER_SPACE；生产优化前基线无失败。所有原始报表保留。"
+  },
+  "local": {
+    "before": {
+      "label": "baseline-local-desktop",
+      "measured_at": "2026-12-21T23:28:40+08:00",
+      "url": "http://127.0.0.1:8794/",
+      "browser_edge": "159.0.4402.72",
+      "cache": "fresh browser context",
+      "throttle": null,
+      "viewport": [
+        1440,
+        1000
+      ],
+      "sample_wall_ms": 4797,
+      "fcp_ms": 484,
+      "lcp_ms": 3168,
+      "cls": 0.05278,
+      "dom_content_loaded_ms": 2592,
+      "load_ms": 3140,
+      "long_task_count": 8,
+      "long_task_total_ms": 2034,
+      "browser_requests": 183,
+      "resource_entries": 185,
+      "resource_wire_bytes": 21734963,
+      "document_wire_bytes": 863426,
+      "total_wire_bytes": 22598389,
+      "decoded_bytes_including_document": 22542889,
+      "browser_errors": 1,
+      "failed_requests": 1,
+      "http_errors": 0,
+      "page_errors": 0,
+      "canvases_at_exit": 24,
+      "fonts_at_exit": "loaded",
+      "raw_report": "verification/performance/baseline-local-desktop.json"
+    },
+    "after_median": {
+      "sample_wall_ms": 3860,
+      "fcp_ms": 468,
+      "lcp_ms": 468,
+      "cls": 0.04608,
+      "dom_content_loaded_ms": 126,
+      "load_ms": 144,
+      "long_task_count": 5,
+      "long_task_total_ms": 1142,
+      "browser_requests": 29,
+      "resource_entries": 28,
+      "resource_wire_bytes": 188524,
+      "document_wire_bytes": 36028,
+      "total_wire_bytes": 224552,
+      "decoded_bytes_including_document": 583797,
+      "browser_errors": 0,
+      "failed_requests": 0,
+      "http_errors": 0,
+      "page_errors": 0,
+      "sample_count": 3,
+      "runs": [
+        {
+          "label": "final-local-1",
+          "measured_at": "2026-12-22T01:16:17+08:00",
+          "url": "http://127.0.0.1:8794/",
+          "browser_edge": "159.0.4402.72",
+          "cache": "fresh browser context",
+          "throttle": null,
+          "viewport": [
+            1440,
+            1000
+          ],
+          "sample_wall_ms": 3781,
+          "fcp_ms": 468,
+          "lcp_ms": 468,
+          "cls": 0.04601,
+          "dom_content_loaded_ms": 147,
+          "load_ms": 165,
+          "long_task_count": 5,
+          "long_task_total_ms": 1142,
+          "browser_requests": 29,
+          "resource_entries": 28,
+          "resource_wire_bytes": 188524,
+          "document_wire_bytes": 36028,
+          "total_wire_bytes": 224552,
+          "decoded_bytes_including_document": 583797,
+          "browser_errors": 0,
+          "failed_requests": 0,
+          "http_errors": 0,
+          "page_errors": 0,
+          "canvases_at_exit": 13,
+          "fonts_at_exit": "loaded",
+          "raw_report": "verification/performance/final-local-1.json"
+        },
+        {
+          "label": "final-local-2",
+          "measured_at": "2026-12-22T01:16:23+08:00",
+          "url": "http://127.0.0.1:8794/",
+          "browser_edge": "159.0.4402.72",
+          "cache": "fresh browser context",
+          "throttle": null,
+          "viewport": [
+            1440,
+            1000
+          ],
+          "sample_wall_ms": 3922,
+          "fcp_ms": 468,
+          "lcp_ms": 468,
+          "cls": 0.04608,
+          "dom_content_loaded_ms": 126,
+          "load_ms": 144,
+          "long_task_count": 4,
+          "long_task_total_ms": 962,
+          "browser_requests": 29,
+          "resource_entries": 28,
+          "resource_wire_bytes": 188524,
+          "document_wire_bytes": 36028,
+          "total_wire_bytes": 224552,
+          "decoded_bytes_including_document": 583797,
+          "browser_errors": 0,
+          "failed_requests": 0,
+          "http_errors": 0,
+          "page_errors": 0,
+          "canvases_at_exit": 13,
+          "fonts_at_exit": "loaded",
+          "raw_report": "verification/performance/final-local-2.json"
+        },
+        {
+          "label": "final-local-3",
+          "measured_at": "2026-12-22T01:16:29+08:00",
+          "url": "http://127.0.0.1:8794/",
+          "browser_edge": "159.0.4402.72",
+          "cache": "fresh browser context",
+          "throttle": null,
+          "viewport": [
+            1440,
+            1000
+          ],
+          "sample_wall_ms": 3860,
+          "fcp_ms": 476,
+          "lcp_ms": 476,
+          "cls": 0.04608,
+          "dom_content_loaded_ms": 113,
+          "load_ms": 130,
+          "long_task_count": 5,
+          "long_task_total_ms": 1434,
+          "browser_requests": 29,
+          "resource_entries": 28,
+          "resource_wire_bytes": 188524,
+          "document_wire_bytes": 36028,
+          "total_wire_bytes": 224552,
+          "decoded_bytes_including_document": 583797,
+          "browser_errors": 0,
+          "failed_requests": 0,
+          "http_errors": 0,
+          "page_errors": 0,
+          "canvases_at_exit": 13,
+          "fonts_at_exit": "loaded",
+          "raw_report": "verification/performance/final-local-3.json"
+        }
+      ],
+      "measured_at": "2026-12-22T01:16:29+08:00",
+      "url": "http://127.0.0.1:8794/",
+      "browser_edge": "159.0.4402.72"
+    },
+    "change": {
+      "fcp_ms": {
+        "before": 484,
+        "after": 468,
+        "after_over_before": 0.9669,
+        "improvement_x": 1.03
+      },
+      "lcp_ms": {
+        "before": 3168,
+        "after": 468,
+        "after_over_before": 0.1477,
+        "improvement_x": 6.77
+      },
+      "cls": {
+        "before": 0.05278,
+        "after": 0.04608,
+        "after_over_before": 0.8731,
+        "improvement_x": 1.15
+      },
+      "dom_content_loaded_ms": {
+        "before": 2592,
+        "after": 126,
+        "after_over_before": 0.0486,
+        "improvement_x": 20.57
+      },
+      "load_ms": {
+        "before": 3140,
+        "after": 144,
+        "after_over_before": 0.0459,
+        "improvement_x": 21.81
+      },
+      "long_task_count": {
+        "before": 8,
+        "after": 5,
+        "after_over_before": 0.625,
+        "improvement_x": 1.6
+      },
+      "long_task_total_ms": {
+        "before": 2034,
+        "after": 1142,
+        "after_over_before": 0.5615,
+        "improvement_x": 1.78
+      },
+      "browser_requests": {
+        "before": 183,
+        "after": 29,
+        "after_over_before": 0.1585,
+        "improvement_x": 6.31
+      },
+      "total_wire_bytes": {
+        "before": 22598389,
+        "after": 224552,
+        "after_over_before": 0.0099,
+        "improvement_x": 100.64
+      },
+      "decoded_bytes_including_document": {
+        "before": 22542889,
+        "after": 583797,
+        "after_over_before": 0.0259,
+        "improvement_x": 38.61
+      }
+    }
+  },
+  "production": {
+    "before": {
+      "label": "baseline-production-before",
+      "measured_at": "2026-12-22T01:06:16+08:00",
+      "url": "https://xiyu.tryworld.com.cn/",
+      "browser_edge": "159.0.4402.72",
+      "cache": "fresh browser context",
+      "throttle": null,
+      "viewport": [
+        1440,
+        1000
+      ],
+      "sample_wall_ms": 12921,
+      "fcp_ms": 3876,
+      "lcp_ms": 9524,
+      "cls": 0.05279,
+      "dom_content_loaded_ms": 8991,
+      "load_ms": 11042,
+      "long_task_count": 19,
+      "long_task_total_ms": 3255,
+      "browser_requests": 186,
+      "resource_entries": 185,
+      "resource_wire_bytes": 6462367,
+      "document_wire_bytes": 116168,
+      "total_wire_bytes": 6578535,
+      "decoded_bytes_including_document": 20696082,
+      "browser_errors": 0,
+      "failed_requests": 0,
+      "http_errors": 0,
+      "page_errors": 0,
+      "canvases_at_exit": 24,
+      "fonts_at_exit": "loaded",
+      "raw_report": "verification/performance/baseline-production-before.json"
+    },
+    "after_median": {
+      "sample_wall_ms": 7391,
+      "fcp_ms": 1424,
+      "lcp_ms": 6200,
+      "cls": 0.04604,
+      "dom_content_loaded_ms": 1924,
+      "load_ms": 2160,
+      "long_task_count": 5,
+      "long_task_total_ms": 695,
+      "browser_requests": 31,
+      "resource_entries": 30,
+      "resource_wire_bytes": 187995,
+      "document_wire_bytes": 42950,
+      "total_wire_bytes": 230945,
+      "decoded_bytes_including_document": 570357,
+      "browser_errors": 0,
+      "failed_requests": 0,
+      "http_errors": 0,
+      "page_errors": 0,
+      "sample_count": 3,
+      "runs": [
+        {
+          "label": "final-production-1",
+          "measured_at": "2026-12-22T01:16:48+08:00",
+          "url": "https://xiyu.tryworld.com.cn/",
+          "browser_edge": "159.0.4402.72",
+          "cache": "fresh browser context",
+          "throttle": null,
+          "viewport": [
+            1440,
+            1000
+          ],
+          "sample_wall_ms": 6297,
+          "fcp_ms": 1424,
+          "lcp_ms": 5260,
+          "cls": 0.04608,
+          "dom_content_loaded_ms": 1665,
+          "load_ms": 1885,
+          "long_task_count": 4,
+          "long_task_total_ms": 546,
+          "browser_requests": 31,
+          "resource_entries": 30,
+          "resource_wire_bytes": 187995,
+          "document_wire_bytes": 42950,
+          "total_wire_bytes": 230945,
+          "decoded_bytes_including_document": 570357,
+          "browser_errors": 0,
+          "failed_requests": 0,
+          "http_errors": 0,
+          "page_errors": 0,
+          "canvases_at_exit": 13,
+          "fonts_at_exit": "loaded",
+          "raw_report": "verification/performance/final-production-1.json"
+        },
+        {
+          "label": "final-production-2",
+          "measured_at": "2026-12-22T01:16:57+08:00",
+          "url": "https://xiyu.tryworld.com.cn/",
+          "browser_edge": "159.0.4402.72",
+          "cache": "fresh browser context",
+          "throttle": null,
+          "viewport": [
+            1440,
+            1000
+          ],
+          "sample_wall_ms": 7735,
+          "fcp_ms": 1620,
+          "lcp_ms": 6436,
+          "cls": 0.046,
+          "dom_content_loaded_ms": 2227,
+          "load_ms": 2449,
+          "long_task_count": 5,
+          "long_task_total_ms": 916,
+          "browser_requests": 31,
+          "resource_entries": 30,
+          "resource_wire_bytes": 187939,
+          "document_wire_bytes": 42950,
+          "total_wire_bytes": 230889,
+          "decoded_bytes_including_document": 570357,
+          "browser_errors": 0,
+          "failed_requests": 0,
+          "http_errors": 0,
+          "page_errors": 0,
+          "canvases_at_exit": 13,
+          "fonts_at_exit": "loaded",
+          "raw_report": "verification/performance/final-production-2.json"
+        },
+        {
+          "label": "final-production-3",
+          "measured_at": "2026-12-22T01:17:06+08:00",
+          "url": "https://xiyu.tryworld.com.cn/",
+          "browser_edge": "159.0.4402.72",
+          "cache": "fresh browser context",
+          "throttle": null,
+          "viewport": [
+            1440,
+            1000
+          ],
+          "sample_wall_ms": 7391,
+          "fcp_ms": 1416,
+          "lcp_ms": 6200,
+          "cls": 0.04604,
+          "dom_content_loaded_ms": 1924,
+          "load_ms": 2160,
+          "long_task_count": 5,
+          "long_task_total_ms": 695,
+          "browser_requests": 31,
+          "resource_entries": 30,
+          "resource_wire_bytes": 188129,
+          "document_wire_bytes": 42831,
+          "total_wire_bytes": 230960,
+          "decoded_bytes_including_document": 570238,
+          "browser_errors": 0,
+          "failed_requests": 0,
+          "http_errors": 0,
+          "page_errors": 0,
+          "canvases_at_exit": 13,
+          "fonts_at_exit": "loaded",
+          "raw_report": "verification/performance/final-production-3.json"
+        }
+      ],
+      "measured_at": "2026-12-22T01:17:06+08:00",
+      "url": "https://xiyu.tryworld.com.cn/",
+      "browser_edge": "159.0.4402.72"
+    },
+    "change": {
+      "fcp_ms": {
+        "before": 3876,
+        "after": 1424,
+        "after_over_before": 0.3674,
+        "improvement_x": 2.72
+      },
+      "lcp_ms": {
+        "before": 9524,
+        "after": 6200,
+        "after_over_before": 0.651,
+        "improvement_x": 1.54
+      },
+      "cls": {
+        "before": 0.05279,
+        "after": 0.04604,
+        "after_over_before": 0.8721,
+        "improvement_x": 1.15
+      },
+      "dom_content_loaded_ms": {
+        "before": 8991,
+        "after": 1924,
+        "after_over_before": 0.214,
+        "improvement_x": 4.67
+      },
+      "load_ms": {
+        "before": 11042,
+        "after": 2160,
+        "after_over_before": 0.1956,
+        "improvement_x": 5.11
+      },
+      "long_task_count": {
+        "before": 19,
+        "after": 5,
+        "after_over_before": 0.2632,
+        "improvement_x": 3.8
+      },
+      "long_task_total_ms": {
+        "before": 3255,
+        "after": 695,
+        "after_over_before": 0.2135,
+        "improvement_x": 4.68
+      },
+      "browser_requests": {
+        "before": 186,
+        "after": 31,
+        "after_over_before": 0.1667,
+        "improvement_x": 6.0
+      },
+      "total_wire_bytes": {
+        "before": 6578535,
+        "after": 230945,
+        "after_over_before": 0.0351,
+        "improvement_x": 28.49
+      },
+      "decoded_bytes_including_document": {
+        "before": 20696082,
+        "after": 570357,
+        "after_over_before": 0.0276,
+        "improvement_x": 36.29
+      }
+    }
+  }
+}

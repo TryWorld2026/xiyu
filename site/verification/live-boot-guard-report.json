@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-21T23:13:20+08:00",
+  "checked_at": "2026-12-22T01:12:01+08:00",
   "target": "https://xiyu.tryworld.com.cn/",
   "status": "passed",
   "passed": 8,
@@ -9,8 +9,8 @@
       "name": "guard is inline and precedes archived runtime",
       "passed": true,
       "detail": {
-        "guard_at": 598,
-        "first_runtime": 1864
+        "guard_at": 599,
+        "first_runtime": 1865
       }
     },
     {
@@ -50,7 +50,7 @@
           959,
           942
         ],
-        "bright_pale_pixels": 1735,
+        "bright_pale_pixels": 1738,
         "bright_blue_pixels": 0,
         "corners_rgb": [
           [
@@ -144,7 +144,7 @@
         959,
         942
       ],
-      "bright_pale_pixels": 1735,
+      "bright_pale_pixels": 1738,
       "bright_blue_pixels": 0,
       "corners_rgb": [
         [
@@ -169,7 +169,7 @@
         ]
       ]
     },
-    "release_to_hero_visible_seconds": 0.02,
+    "release_to_hero_visible_seconds": 0.66,
     "loaded": {
       "booted": "true",
       "title": "汐屿 XIYU · 给屏幕，留一点空白。",
@@ -187,7 +187,7 @@
     "held_then_released": {
       "held_function": true,
       "called": true,
-      "booted": "true"
+      "booted": null
     },
     "browser": "159.0.4402.72"
   },

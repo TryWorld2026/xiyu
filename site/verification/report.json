@@ -1,9 +1,9 @@
 {
   "project": "汐屿 XIYU 官网 · 暗金互动忠实版",
   "status": "passed",
-  "checked_at": "2026-12-21T23:04:51+08:00",
+  "checked_at": "2026-12-22T01:03:46+08:00",
   "browser": "Microsoft Edge 159.0.4402.72 · headless",
-  "duration_seconds": 112.5,
+  "duration_seconds": 110.1,
   "summary": "34/34 checks passed",
   "scope": {
     "desktop": "1440 × 1000 · zh-CN · dark",
@@ -11,7 +11,7 @@
     "network": "仅本机静态预览，不点击真实发布附件"
   },
   "desktop_network": {
-    "requests": 190,
+    "requests": 32,
     "hosts": [
       "127.0.0.1"
     ],
@@ -20,7 +20,7 @@
     "console_errors": []
   },
   "mobile_network": {
-    "requests": 189,
+    "requests": 33,
     "hosts": [
       "127.0.0.1"
     ],
@@ -64,9 +64,9 @@
     },
     {
       "id": "D02",
-      "name": "D02 原暗金视觉引擎仍在运行",
+      "name": "D02 原暗金视觉引擎按需加载并仍在运行",
       "passed": true,
-      "detail": "h1='XIYU1.0一枚安静的桌面小岛', copy='给屏幕，留一点空白。', canvases=24, runningAnimations=5"
+      "detail": "h1='XIYU1.0一枚安静的桌面小岛', copy='给屏幕，留一点空白。', canvases=13, runningAnimations=4, enhanced=ready"
     },
     {
       "id": "D03",
@@ -121,7 +121,7 @@
       "id": "D08",
       "name": "D08 忠实结构完整：九枚材质奖牌与旧互动骨架保留",
       "passed": true,
-      "detail": "tracks=5, medals=9, h=16286"
+      "detail": "tracks=5, medals=9, h=16284"
     },
     {
       "id": "D09",
@@ -183,7 +183,7 @@
           "汐屿公开设置窗口截图：外观与多项偏好选项"
         ],
         [
-          "/official/assets/xiyu-mark.png",
+          "/official/assets/xiyu-mark.webp",
           256,
           256,
           "汐屿应用图标：蓝色圆角方形中的浅色潮汐线条"
@@ -354,7 +354,7 @@
         260,
         72,
         920,
-        857
+        856
       ]
     },
     {
@@ -388,7 +388,7 @@
       "name": "D23 桌面全程本地运行，无请求失败或脚本错误",
       "passed": true,
       "detail": {
-        "requests": 190,
+        "requests": 32,
         "hosts": [
           "127.0.0.1"
         ],
@@ -404,9 +404,9 @@
       "detail": {
         "title": [
           49,
-          177,
+          178,
           341,
-          258
+          259
         ],
         "copy": [
           0,
@@ -422,15 +422,15 @@
         ],
         "proof": [
           24,
-          570,
+          571,
           366,
-          601
+          602
         ],
         "cta": [
           83,
-          629,
+          630,
           307,
-          691
+          692
         ],
         "h2fs": 49.14,
         "h2em": "block",
@@ -451,15 +451,15 @@
         ],
         "CTA": [
           83,
-          629,
+          630,
           307,
-          691
+          692
         ],
         "proof": [
           24,
-          570,
+          571,
           366,
-          601
+          602
         ]
       }
     },
@@ -563,21 +563,21 @@
       "detail": {
         "note": [
           28,
-          714,
+          716,
           362,
-          760
+          762
         ],
         "stage": [
           16,
-          74,
+          76,
           374,
-          760
+          762
         ],
         "card": [
-          39,
-          237,
-          341,
-          710
+          37,
+          239,
+          339,
+          712
         ],
         "noteFont": "10.5px",
         "light": true,
@@ -655,7 +655,7 @@
       "name": "M11 手机全程仅本机请求，无失败资源或运行错误",
       "passed": true,
       "detail": {
-        "requests": 189,
+        "requests": 33,
         "hosts": [
           "127.0.0.1"
         ],

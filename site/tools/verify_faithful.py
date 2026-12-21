@@ -132,6 +132,7 @@ def network_summary(state):
 
 def wait_ready(pg):
     pg.wait_for_function("document.documentElement.dataset.xiyuBooted==='true'", timeout=15000)
+    pg.wait_for_function("document.documentElement.dataset.xiyuEnhanced==='ready'", timeout=20000)
     pg.wait_for_timeout(3400)
 
 
@@ -164,11 +165,12 @@ try:
              links:[...document.querySelectorAll('.xy-header-link')].map(e=>e.innerText.trim()),
              canvases:document.querySelectorAll('canvas').length,
              animations:document.getAnimations().filter(a=>a.playState==='running').length,
+             enhanced:document.documentElement.dataset.xiyuEnhanced||'',
              release:window.XIYU_RELEASE?.version||'',
              heroFont:getComputedStyle(document.querySelector('.payathon-title-frame')).fontFamily})"""
         )
         check("D01 页面身份为汐屿官方站", "汐屿 XIYU" in boot["title"] and boot["lang"] == "zh-CN" and "v1.0.0-preview.11" in boot["release"], boot["title"])
-        check("D02 原暗金视觉引擎仍在运行", ("XIYU1.0" in boot["h1"] or "XIYU 1.0" in boot["h1"]) and "一枚安静" in boot["h1"] and "留一点空白" in boot["copy"] and boot["canvases"] >= 20 and boot["animations"] >= 1, f"h1={boot['h1']!r}, copy={boot['copy']!r}, canvases={boot['canvases']}, runningAnimations={boot['animations']}")
+        check("D02 原暗金视觉引擎按需加载并仍在运行", ("XIYU1.0" in boot["h1"] or "XIYU 1.0" in boot["h1"]) and "一枚安静" in boot["h1"] and "留一点空白" in boot["copy"] and boot["enhanced"] == "ready" and boot["canvases"] >= 13 and boot["animations"] >= 1, f"h1={boot['h1']!r}, copy={boot['copy']!r}, canvases={boot['canvases']}, runningAnimations={boot['animations']}, enhanced={boot['enhanced']}")
         check("D03 导航与下载入口已品牌化", boot["links"] == ["特点", "四种此刻", "设计原则", "如何开始", "下载"] and "立即下载" in boot["cta"] and "汐屿状态演示终端" in (d.locator(".xy-terminal").get_attribute("aria-label") or ""), boot["links"])
 
         # The actual original black-hole button is controlled by the wrapper.

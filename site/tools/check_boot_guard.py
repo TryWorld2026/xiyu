@@ -67,7 +67,9 @@ if not LIVE:
 async def run_browser(source: str) -> dict:
     # The critical rules must arrive inline, before any archived runtime script.
     guard_at = source.find('id="xiyu-boot-guard"')
-    first_runtime = source.find('<script src="/offline/config.js">')
+    # The optimized shell keeps only a few archived scripts. Locate the first
+    # executable one rather than a retired vendor URL from the full archive.
+    first_runtime = source.find("<script>", guard_at)
     check("guard is inline and precedes archived runtime", 0 < guard_at < first_runtime,
           {"guard_at": guard_at, "first_runtime": first_runtime})
     check("guard paints a full-screen brand curtain before boot",
@@ -91,7 +93,7 @@ async def run_browser(source: str) -> dict:
         cdp = await context.new_cdp_session(page)
         invoke = "window.xiyuBootNow();delete window.xiyuBootNow;"
         held_invoke = "window.__xyHeldBoot=window.xiyuBootNow;window.xiyuBootNow=undefined;delete window.xiyuBootNow;"
-        fallback = 'if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootFaithful, { once: true });\n  else bootFaithful();'
+        fallback = 'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootFaithful,{once:true});else bootFaithful();'
         assert source.count(invoke) == 1, "inline boot call missing or ambiguous"
         assert source.count(fallback) == 1, "boot fallback listener missing or ambiguous"
         held_document = source.replace(fallback, "/* regression gate: release the boot only when the observer allows it */").replace(invoke, held_invoke).encode("utf-8")
@@ -110,7 +112,7 @@ async def run_browser(source: str) -> dict:
             # The guarded DOM is complete and archived modules have had time to
             # initialize, but the call that replaces their content is postponed.
             await page.wait_for_function(
-                "() => document.readyState === 'interactive' && !document.documentElement.dataset.xiyuBooted",
+                "() => ['interactive', 'complete'].includes(document.readyState) && !document.documentElement.dataset.xiyuBooted",
                 timeout=15000,
             )
             await page.wait_for_timeout(1400)

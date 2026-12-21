@@ -1,0 +1,691 @@
+/* 汐屿 XIYU · Payathon 2026 reverse-engineered edition | faithful thin adaptation layer */
+@font-face{font-family:"Xiyu Display";src:url("/official/fonts/xiyu-display.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+/* Body Chinese uses the operating system UI face; only the expressive display face is shipped. */
+
+.xiyu-official{
+  --xy-bg:#0b0a09;--xy-panel:#14110f;--xy-panel2:#1b1613;--xy-ink:#fff5eb;--xy-muted:#b9aea4;
+  --xy-peach:#ffb18d;--xy-orange:#ff8d68;--xy-cream:#f6e8d6;--xy-cocoa:#3a241a;--xy-line:rgba(255,232,214,.14);
+  --xy-sans:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif;--xy-display:"Xiyu Display","Microsoft YaHei UI",sans-serif;
+  background:var(--xy-bg);color:var(--xy-ink);font-family:var(--xy-sans)
+}
+/* ── Header: keep the original glass pill and mobile toggle ─────────────── */
+.xiyu-official .siteMenuLinks{gap:0!important}
+.xiyu-official .siteMenuLinks>.xy-header-link{display:inline-flex;align-items:center;height:100%;padding:0 17px;color:inherit;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:.04em;transition:color .25s,opacity .25s;background:none!important}
+.xiyu-official .siteMenuLinks>.xy-header-link:hover{color:var(--xy-peach)!important}
+.xiyu-official .xy-nav-download{gap:8px!important;background:#fff5eb!important;color:#1a1411!important;transition:transform .25s,background .25s!important}
+.xiyu-official .xy-nav-download:hover{transform:translateY(-2px);background:#ffd5bd!important}
+.xiyu-official .xy-nav-download .xy-nav-arrow{font-size:16px;line-height:1;transform:rotate(-45deg);display:inline-block}
+/* Header remains legible when it floats over the single warm-ivory section. */
+.xiyu-official .payathon-site-header.is-light-nav .xy-brand-lockup{color:#3a241a!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-brand-en{color:#a45c43!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-nav-download{background:#2e211c!important;color:#fff1e3!important;box-shadow:0 8px 22px rgba(67,39,23,.16)}
+.xiyu-official .payathon-site-header.is-light-nav .xy-nav-download:hover{background:#422c22!important}
+.xiyu-official .payathon-site-header.is-light-nav{background:rgba(255,246,235,.84)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important;backdrop-filter:blur(18px) saturate(1.1)!important;border-bottom:1px solid rgba(92,55,35,.08)!important;box-shadow:0 10px 30px rgba(86,52,34,.05)!important}
+.xiyu-official .xy-brand-lockup{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff8ef;white-space:nowrap;line-height:1}
+.xiyu-official .xy-brand-isle{position:relative;display:inline-block;width:42px;height:25px;border-radius:15px;background:linear-gradient(135deg,#fff7e8 0%,#ffd2b4 55%,#ff9873 100%);box-shadow:0 5px 18px rgba(255,150,110,.28),inset 0 1px 0 rgba(255,255,255,.8);overflow:hidden;flex:none}
+.xiyu-official .xy-brand-isle::before{content:"";position:absolute;left:9px;top:10px;width:4px;height:4px;border-radius:50%;background:#42251a;box-shadow:15px 0 0 #42251a}
+.xiyu-official .xy-brand-isle::after{content:"";position:absolute;right:6px;top:4px;width:13px;height:4px;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(2px)}
+.xiyu-official .xy-brand-cn{font-family:var(--xy-display);font-size:29px;letter-spacing:.03em;font-weight:400}
+.xiyu-official .xy-brand-en{font-size:10px;font-weight:700;letter-spacing:.28em;color:#ffc6a4;writing-mode:vertical-rl;transform:rotate(180deg);line-height:1.1;opacity:.9}
+
+/* ── Hero: original canvas, satellite particles, black hole and typography ─ */
+.xiyu-official .payathon-title-frame{gap:0!important}
+.xiyu-official .payathon-title-frame>.payathon-aipay-logo,.xiyu-official .payathon-title-frame>.payathon-name,.xiyu-official .payathon-title-frame>.payathon-subtitle{display:none!important}
+.xiyu-official #payathon-title{transform:none!important;left:0!important;right:0!important;top:126px!important;width:100%!important}
+.xiyu-official .overview-slogan,.xiyu-official .overview-description,.xiyu-official #overview-title{display:none!important}
+.xy-hero-copy{position:absolute;left:0;right:0;top:111px;z-index:4;text-align:center;pointer-events:none;animation:xy-copy-in 1.15s cubic-bezier(.17,.84,.3,1) 1.15s both}
+.xy-hero-eyebrow{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 19px!important;color:#e3ae8e;font:10px/1.3 Consolas,"Xiyu Sans",monospace;letter-spacing:.28em;text-indent:.28em;text-shadow:0 1px 8px #0b0908,0 0 16px #0b0908}
+.xy-hero-eyebrow span{display:block;width:31px;height:1px;background:linear-gradient(90deg,transparent,#e3ae8e)}
+.xy-hero-eyebrow span:last-child{transform:scaleX(-1)}
+.xy-hero-copy h2{margin:0!important;color:#fff5eb!important;font-family:var(--xy-display)!important;font-weight:400!important;font-size:clamp(50px,5.7vw,84px)!important;line-height:1.16!important;letter-spacing:.035em!important;text-shadow:0 11px 38px rgba(0,0,0,.42)}
+.xy-hero-copy h2 em{font-style:normal;color:#ffb18d;background:linear-gradient(95deg,#ffd5b5 0%,#ffad86 46%,#ff8f6d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.xy-hero-sub{margin:19px auto 0!important;color:#ead9cd;font-size:14px;line-height:1.95;letter-spacing:.075em;max-width:650px;text-shadow:0 2px 8px #0b0908,0 0 18px rgba(11,9,8,.96)}
+.xy-hero-sub span{display:block;color:#c9b8ac;font-size:12px;letter-spacing:.095em}
+@keyframes xy-copy-in{from{opacity:0;transform:translateY(19px);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+.xy-hero-lockup{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;will-change:transform,opacity;animation:xy-lockup-in 1.15s cubic-bezier(.17,.84,.3,1) .95s both}
+.xy-wordmark{position:relative;display:flex;align-items:baseline;justify-content:center;gap:13px;white-space:nowrap;line-height:.86;font-weight:900;user-select:none;filter:drop-shadow(0 0 26px rgba(255,150,110,.16))}
+.xy-wordmark::before,.xy-wordmark::after{content:"";position:absolute;top:50%;width:46px;height:1px;background:linear-gradient(90deg,transparent,#ffb18d);opacity:.75}
+.xy-wordmark::before{right:calc(100% + 22px)}
+.xy-wordmark::after{left:calc(100% + 22px);transform:scaleX(-1)}
+.xy-wordmark-main{font-family:"Arial Black","Bahnschrift","Xiyu Display",sans-serif;font-size:clamp(66px,7.1vw,104px);letter-spacing:-.035em;display:inline-block;transform:skew(-3deg) scaleX(1.08);transform-origin:right bottom;background:linear-gradient(180deg,#fffaf2 0%,#ffdfc6 23%,#ffab82 49%,#ff8d67 54%,#fff5e8 62%,#ffc09f 78%,#ff9773 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 rgba(125,48,25,.35))}
+.xy-wordmark-edition{font-family:"Xiyu Display","Arial Narrow",sans-serif;font-style:italic;font-size:clamp(42px,4.7vw,68px);font-weight:400;color:#ffb18d;letter-spacing:-.025em;transform:skew(-8deg);text-shadow:0 0 26px rgba(255,145,105,.28)}
+.xy-hero-tagline{margin:0;padding:0;display:flex;align-items:center;justify-content:center;gap:14px;color:#fff0df;font-family:var(--xy-sans);font-size:clamp(13px,1.1vw,17px);font-weight:600;letter-spacing:.44em;text-indent:.44em;animation:xy-tagline-in .95s ease 1.75s both}
+.xy-hero-tagline::before,.xy-hero-tagline::after{content:"";width:27px;height:1px;background:#ffb18d;opacity:.7}
+.xiyu-official .payathon-overview .xy-proof{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0;padding:0;font-family:var(--xy-sans);text-align:center;animation:xy-proof-in .9s ease 2.55s both}
+.xy-proof-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid rgba(255,187,153,.34);border-radius:999px;background:rgba(24,17,14,.66);backdrop-filter:blur(10px);color:#ffddc8;font-size:13px;font-weight:650;letter-spacing:.12em;box-shadow:0 12px 38px rgba(0,0,0,.22)}
+.xy-proof-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffad86;box-shadow:0 0 0 4px rgba(255,173,134,.12),0 0 12px #ff9e75;animation:xy-live-pulse 2.2s ease-in-out infinite}
+.xy-proof-small{color:#b8aaa0;font-size:12px;letter-spacing:.08em}
+.xy-proof-small b{color:#ffbe9a;font-weight:600}
+.xy-terminal{opacity:1!important;visibility:visible!important}
+.xy-terminal .terminal-line{white-space:pre-wrap}
+.xy-terminal .terminal-cursor{display:inline-block;margin-left:3px;color:#ffb18d;animation:xy-cursor-blink .85s steps(1) infinite}
+.xy-terminal .xy-term-comment{color:#c2b1a4}
+.xy-terminal .xy-term-key{color:#ffc09f}
+.xy-terminal .xy-term-ok{color:#c5d49b}
+.xiyu-official .xy-nav-cursor{display:inline-block;margin-left:1px;color:inherit;font-style:normal;animation:xy-cursor-blink .85s steps(1) infinite}
+/* The archived intro toggles visibility only after its heavy gallery assets
+   finish loading. Release our own hero as soon as the brand layer is composed. */
+.xiyu-official .payathon-hero .payathon-overview{visibility:visible!important}
+/* Primary hero action: original black-hole canvas stays visible behind it. */
+.xiyu-official .overview-blackhole{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.xiyu-official .xy-download-trigger{visibility:visible!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:62px!important;padding:16px 32px!important;border:1px solid rgba(255,255,255,.68)!important;border-radius:999px!important;background:linear-gradient(135deg,#fff5e8 0%,#ffc5a1 100%)!important;color:#2a1710!important;font:800 22px/1.2 var(--xy-sans)!important;letter-spacing:.08em;box-shadow:0 15px 44px rgba(255,145,105,.23),inset 0 1px 0 rgba(255,255,255,.78);cursor:pointer;transform:translateY(168px);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,filter .28s}
+.xiyu-official .xy-download-trigger::before,.xiyu-official .xy-download-trigger::after{display:none!important}
+.xiyu-official .xy-download-trigger>span{display:inline!important;opacity:1!important;color:inherit!important;font:inherit!important;grid-area:auto!important;pointer-events:auto}
+.xiyu-official .xy-download-trigger:hover,.xiyu-official .xy-download-trigger:focus-visible{transform:translateY(164px) scale(1.035);filter:brightness(1.04);box-shadow:0 19px 52px rgba(255,145,105,.3),inset 0 1px 0 rgba(255,255,255,.78);outline:none}
+.xiyu-official .xy-download-trigger:focus-visible{box-shadow:0 0 0 3px #0b0a09,0 0 0 5px #ffb18d,0 19px 52px rgba(255,145,105,.3)}
+.xiyu-official .xy-download-trigger .xy-nav-cursor{color:#2a1710!important;font-size:24px;line-height:1;margin-left:0}
+
+@keyframes xy-lockup-in{0%{opacity:0;transform:translateY(18px) scale(.95);filter:blur(12px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes xy-tagline-in{from{opacity:0;transform:translateY(7px);letter-spacing:.72em}to{opacity:1;transform:none;letter-spacing:.44em}}
+@keyframes xy-proof-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes xy-cursor-blink{0%,45%{opacity:1}50%,95%{opacity:0}}
+@keyframes xy-live-pulse{0%,100%{transform:scale(.86);opacity:.65}50%{transform:scale(1.15);opacity:1}}
+.xiyu-official .siteMenuAgentBadge{display:none!important}
+.xy-mode-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:54px;margin-bottom:18px}
+.xy-mode-tab{position:relative;appearance:none;border:1px solid rgba(255,237,223,.1);background:rgba(255,248,240,.025);color:#b6a99f;border-radius:15px;padding:17px 19px 17px 52px;text-align:left;cursor:pointer;font-family:var(--xy-sans);transition:border-color .3s,background .3s,color .3s,transform .3s;overflow:hidden}
+.xy-mode-tab:hover{border-color:rgba(255,185,151,.28);color:#ffe9dd;transform:translateY(-2px)}
+.xy-mode-tab .xy-tab-no{position:absolute;left:19px;top:50%;transform:translateY(-50%);font:10px Consolas,monospace;color:#8a776c;letter-spacing:.05em}
+.xy-mode-tab strong{display:block;font-size:16px;font-weight:600;letter-spacing:.05em;color:#f1e4d9}
+.xy-mode-tab small{display:block;margin-top:3px;color:#8f8178;font-size:10px;letter-spacing:.14em;font-family:"Consolas",monospace;text-transform:uppercase}
+.xy-mode-tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(255,174,133,.16),rgba(255,234,216,.055));border-color:rgba(255,185,151,.53);box-shadow:0 0 0 1px rgba(255,178,141,.08),0 12px 30px rgba(0,0,0,.2)}
+.xy-mode-tab[aria-selected="true"]::after{content:"";position:absolute;left:19px;right:19px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#ff9f79,#ffe5cf)}
+.xy-mode-tab[aria-selected="true"] .xy-tab-no,.xy-mode-tab[aria-selected="true"] small{color:#ffb895}
+.xy-island-showcase{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.75fr);border:1px solid rgba(255,235,220,.115);border-radius:28px;overflow:hidden;background:rgba(20,16,14,.6);box-shadow:0 34px 80px rgba(0,0,0,.25)}
+.xy-diorama{position:relative;min-height:505px;display:flex;flex-direction:column;align-items:center;padding:0 36px 34px;overflow:hidden;background:radial-gradient(ellipse at 52% 20%,#694739 0%,#36241e 38%,#1a1311 80%);transition:background .7s ease}
+.xy-diorama::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");opacity:.11;mix-blend-mode:soft-light}
+.xy-diorama::after{content:"";position:absolute;left:-15%;right:-15%;bottom:-60%;height:120%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,178,134,.29) 0%,rgba(255,148,110,.09) 36%,transparent 68%);pointer-events:none;transition:background .7s}
+.xy-diorama[data-mode="focus"]{background:radial-gradient(ellipse at 52% 20%,#62423b 0%,#302121 42%,#161111 82%)}
+.xy-diorama[data-mode="music"]{background:radial-gradient(ellipse at 52% 20%,#493c59 0%,#29222f 40%,#161316 82%)}
+.xy-diorama[data-mode="agent"]{background:radial-gradient(ellipse at 52% 20%,#5c3e37 0%,#2c1e1c 44%,#151111 82%)}
+.xy-deskbar{position:relative;z-index:2;width:100%;display:flex;justify-content:space-between;align-items:center;padding:23px 4px 0;color:rgba(255,240,228,.48);font:10px "Consolas",monospace;letter-spacing:.13em}
+.xy-deskbar .xy-desk-dots{display:flex;gap:5px}
+.xy-deskbar .xy-desk-dots i{width:4px;height:4px;border-radius:50%;background:rgba(255,239,225,.44)}
+.xy-deskbar .xy-desk-dots i:first-child{background:#ffb38e}
+.xy-island-area{position:relative;z-index:4;width:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:42px 0 58px}
+.xy-island-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:195px;width:100%}
+.xy-island{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#392319;background:linear-gradient(155deg,#fff4e5 0%,#f8e6d0 50%,#f1d9be 100%);border:1px solid rgba(255,239,216,.9);box-shadow:0 26px 50px rgba(11,5,4,.35),0 3px 0 rgba(89,44,24,.25),inset 0 1px 0 #fffdf7;transition:width .65s cubic-bezier(.2,.8,.2,1),height .65s cubic-bezier(.2,.8,.2,1),border-radius .65s cubic-bezier(.2,.8,.2,1),transform .65s cubic-bezier(.2,.8,.2,1),background .65s,box-shadow .65s,color .65s}
+.xy-island--rest{width:min(462px,100%);height:76px;border-radius:38px;transform:translateY(2px)}
+.xy-island--focus{width:min(495px,100%);height:172px;border-radius:38px;transform:translateY(-5px);background:linear-gradient(150deg,#fff3e5 0%,#ffe6d3 46%,#f7d9ce 100%)}
+.xy-island--music{width:min(500px,100%);height:159px;border-radius:38px;background:linear-gradient(145deg,#261d24 0%,#1e1720 55%,#302334 100%);border-color:rgba(211,183,214,.25);color:#fbf2ed;box-shadow:0 28px 54px rgba(6,3,10,.46),inset 0 1px 0 rgba(255,255,255,.14)}
+.xy-island--agent{width:min(490px,100%);height:186px;border-radius:38px;background:linear-gradient(145deg,#2b1b19 0%,#211514 58%,#2c1d1b 100%);border-color:rgba(255,185,151,.24);color:#fff2e4;box-shadow:0 28px 54px rgba(6,3,3,.48),inset 0 1px 0 rgba(255,235,218,.11)}
+.xy-rest-face{display:flex;align-items:center;justify-content:center;gap:17px;width:100%;height:100%;font-family:var(--xy-sans)}
+.xy-rest-time{font-size:25px;font-weight:800;letter-spacing:.015em;color:#3b2117}
+.xy-rest-rule{width:1px;height:21px;background:rgba(74,41,25,.18)}
+.xy-rest-weather{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:750;color:#5e3828}
+.xy-weather-dot{width:10px;height:10px;border-radius:50%;background:#e59a69;box-shadow:0 0 0 3px rgba(229,154,105,.18)}
+.xy-rest-date{font-size:12px;font-weight:600;color:#7d5847;letter-spacing:.04em}
+.xy-focus-face{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:19px;width:100%;height:100%;padding:0 24px 0 28px;font-family:var(--xy-sans)}
+.xy-focus-ring{position:relative;width:92px;height:92px;border-radius:50%;background:conic-gradient(#e79272 0deg var(--xy-progress,352deg),rgba(92,54,41,.13) var(--xy-progress,352deg) 360deg);display:flex;align-items:center;justify-content:center;justify-content:center;transition:background .4s linear}
+.xy-focus-ring::before{content:"";position:absolute;inset:7px;background:#ffeadb;border-radius:50%;box-shadow:inset 0 1px 2px rgba(110,56,34,.15)}
+.xy-focus-ring span{position:relative;z-index:2;font-family:Consolas,monospace;font-size:10px;letter-spacing:.03em;color:#bd5b43;font-weight:700}
+.xy-focus-center{text-align:center}
+.xy-focus-label{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:750;color:#714434;letter-spacing:.06em}
+.xy-focus-label i{width:6px;height:6px;border-radius:50%;background:#e38d70}
+.xy-focus-time{font-size:43px;line-height:1.08;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:#35201a;margin-top:2px}
+.xy-focus-caption{font-size:11px;color:#916b5c;letter-spacing:.09em;margin-top:2px}
+.xy-focus-side{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.xy-pill-btn{border:0;border-radius:999px;padding:7px 15px;font-family:var(--xy-sans);font-size:11px;font-weight:700;line-height:1.25;letter-spacing:.05em}
+.xy-pill-btn.is-soft{background:#ead2c3;color:#795044}.xy-pill-btn.is-main{background:#e78e76;color:#fff9f2}.xy-pill-btn.is-ghost{background:rgba(132,80,61,.08);color:#845442;box-shadow:inset 0 0 0 1px rgba(122,72,54,.26)}
+.xy-focus-dots{display:flex;gap:5px;justify-content:center;margin-top:13px}
+.xy-focus-dots i{width:4px;height:4px;border-radius:50%;background:rgba(91,49,31,.24)}.xy-focus-dots i.is-on{width:14px;border-radius:4px;background:#714331}
+.xy-music-face{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:16px;width:100%;padding:0 27px}
+.xy-cover{position:relative;width:76px;height:76px;border-radius:21px;background:radial-gradient(circle at 72% 25%,#ffd6ae 0 6%,transparent 7%),linear-gradient(140deg,#876092 0%,#f28b87 45%,#ffbf8c 100%);box-shadow:0 10px 25px rgba(0,0,0,.24);overflow:hidden;flex:none}
+.xy-cover::before{content:"";position:absolute;left:-8px;right:-8px;bottom:9px;height:30px;border-radius:50%;background:rgba(73,47,85,.65);transform:rotate(-12deg)}
+.xy-cover::after{content:"";position:absolute;left:-8px;right:-8px;bottom:20px;height:23px;border-radius:50%;background:rgba(252,171,167,.55);transform:rotate(-12deg)}
+.xy-music-main{min-width:0}
+.xy-track-name{font-size:19px;font-weight:700;letter-spacing:.03em;color:#fff5ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xy-track-artist{font-size:11px;color:#b8a7ba;letter-spacing:.04em;margin-top:3px}
+.xy-progress{margin-top:14px;height:3px;border-radius:3px;background:rgba(255,246,239,.17);overflow:hidden}
+.xy-progress span{display:block;height:100%;width:37%;border-radius:inherit;background:linear-gradient(90deg,#bcb2ff,#ffd9c1)}
+.xy-music-times{display:flex;justify-content:space-between;margin-top:6px;color:#b4a4b6;font:9px Consolas,monospace}
+.xy-music-controls{display:flex;align-items:center;gap:13px;color:#ddcfe2;font-size:13px}
+.xy-music-play{display:flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:50%;background:#fff0ec;color:#372331;font-size:11px;box-shadow:0 5px 13px rgba(15,9,20,.3)}
+.xy-agent-face{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:0 26px;width:100%}
+.xy-diamond-wrap{position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.xy-diamond-wrap::before{content:"";position:absolute;inset:1px;border-radius:50%;border:1px solid rgba(255,175,131,.19);animation:xy-agent-pulse 2.6s ease-out infinite}
+.xy-diamond{width:19px;height:19px;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#ffe2c3,#ff9973);box-shadow:0 0 24px rgba(255,147,106,.54),0 0 5px rgba(255,231,201,.8)}
+.xy-agent-kicker{font-size:10px;letter-spacing:.15em;color:#ffb598;font-weight:700;display:flex;align-items:center;gap:6px}
+.xy-agent-kicker i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#ffb598}
+.xy-agent-title{font-size:17px;font-weight:650;letter-spacing:.02em;color:#fff1e1;margin-top:4px;line-height:1.45}
+.xy-agent-sub{font-size:11px;color:#b9a197;margin-top:4px;letter-spacing:.025em}
+.xy-agent-actions{display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.xy-agent-actions span{font-size:10px;border-radius:999px;padding:6px 14px;text-align:center;white-space:nowrap}
+.xy-agent-actions span:first-child{background:#e8b092;color:#2f1c15;font-weight:700}.xy-agent-actions span:last-child{background:rgba(255,235,220,.09);color:#d8bba9;border:1px solid rgba(255,235,220,.08)}
+@keyframes xy-agent-pulse{0%{transform:scale(.74);opacity:.8}80%,100%{transform:scale(1.34);opacity:0}}
+.xy-diorama-foot{position:relative;z-index:3;width:100%;display:flex;justify-content:space-between;align-items:center;color:rgba(255,235,219,.45);font:9px Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}
+.xy-diorama-foot b{font-weight:500;color:rgba(255,213,184,.7)}
+.xy-mode-info{position:relative;display:flex;flex-direction:column;justify-content:center;padding:45px 36px 42px 39px;background:linear-gradient(158deg,rgba(27,21,18,.96),rgba(17,13,11,.98));border-left:1px solid rgba(255,235,220,.105)}
+.xy-mode-info-no{font:10px Consolas,monospace;color:#ffb18d;letter-spacing:.17em;margin-bottom:28px}
+.xy-mode-info h3{font-family:var(--xy-display);font-size:40px;font-weight:400;line-height:1.15;color:#fff2e4;letter-spacing:.025em}
+.xy-mode-info .xy-mode-en{margin-top:6px;color:#b58c77;font:10px Consolas,monospace;letter-spacing:.2em;text-transform:uppercase}
+.xy-mode-quote{margin-top:26px!important;font-size:15px;line-height:1.85;color:#e1d0c3;letter-spacing:.025em;font-weight:400}
+.xy-mode-facts{display:flex;flex-direction:column;gap:11px;margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,233,216,.1)}
+.xy-mode-fact{display:flex;gap:11px;align-items:flex-start;color:#a99990;font-size:12px;line-height:1.65}
+.xy-mode-fact::before{content:"◆";font-size:6px;color:#ffad86;line-height:2.7}
+.xy-mode-info-foot{margin-top:34px!important;font:9px Consolas,monospace;letter-spacing:.13em;color:#806d62;text-transform:uppercase}
+.xy-state-enter{animation:xy-state-enter .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes xy-state-enter{from{opacity:0;transform:translateY(9px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+@media(max-width:960px){
+ .xy-island-showcase{grid-template-columns:1fr}.xy-mode-info{border-left:0;border-top:1px solid rgba(255,235,220,.105);padding:35px 31px 36px;min-height:300px}.xy-mode-info-no{margin-bottom:19px}.xy-mode-info-foot{margin-top:24px!important}
+ .xy-diorama{min-height:448px;padding:0 24px 28px}.xy-island-stage{min-height:165px}
+}
+@media(max-width:720px){
+ .xy-mode-tabs{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:31px;margin-bottom:12px}.xy-mode-tab{padding:13px 13px 13px 40px;border-radius:12px}.xy-mode-tab .xy-tab-no{left:13px;top:18px;transform:none;font-size:9px}.xy-mode-tab strong{font-size:14px}.xy-mode-tab small{font-size:8px}.xy-mode-tab[aria-selected="true"]::after{left:13px;right:13px}
+ .xy-island-showcase{border-radius:22px}.xy-diorama{min-height:340px;padding:0 16px 23px}.xy-deskbar{padding-top:18px;font-size:8px}.xy-island-area{padding:29px 0 40px}.xy-island-stage{min-height:150px}
+ .xy-island--rest{width:222px;height:50px;border-radius:26px}.xy-rest-time{font-size:20px}.xy-rest-weather{font-size:14px}.xy-rest-date{font-size:10px}.xy-rest-face{gap:11px}
+ .xy-island--focus{width:min(336px,100%);height:141px;border-radius:30px;padding:0}.xy-focus-face{gap:9px;padding:0 14px 0 17px}.xy-focus-ring{width:69px;height:69px}.xy-focus-ring::before{inset:6px}.xy-focus-ring span{font-size:8px}.xy-focus-time{font-size:31px}.xy-focus-label{font-size:10px}.xy-focus-caption{font-size:9px}.xy-focus-side{gap:5px}.xy-pill-btn{padding:5px 10px;font-size:9px}.xy-focus-dots{margin-top:10px}.xy-focus-dots i{width:3px;height:3px}.xy-focus-dots i.is-on{width:10px}
+ .xy-island--music{width:min(338px,100%);height:135px;border-radius:30px}.xy-music-face{grid-template-columns:56px 1fr auto;gap:11px;padding:0 17px}.xy-cover{width:56px;height:56px;border-radius:16px}.xy-track-name{font-size:15px}.xy-track-artist{font-size:9px}.xy-music-controls{gap:8px;font-size:10px}.xy-music-play{width:26px;height:26px;font-size:9px}.xy-progress{margin-top:10px}.xy-music-times{font-size:8px;margin-top:4px}
+ .xy-island--agent{width:min(336px,100%);height:150px;border-radius:30px}.xy-agent-face{gap:9px;padding:0 16px;grid-template-columns:auto 1fr}.xy-diamond-wrap{width:31px;height:31px}.xy-diamond{width:13px;height:13px}.xy-agent-kicker{font-size:8px}.xy-agent-title{font-size:13px}.xy-agent-sub{font-size:9px}.xy-agent-actions{display:none}
+ .xy-diorama-foot{font-size:8px}.xy-mode-info{padding:30px 25px 29px}.xy-mode-info h3{font-size:35px}.xy-mode-quote{margin-top:19px!important;font-size:14px}.xy-mode-facts{margin-top:20px;padding-top:18px;gap:9px}.xy-mode-fact{font-size:11px}.xy-mode-info-foot{margin-top:23px!important}
+}
+@media(max-width:390px){
+.xy-hero-tagline{font-size:10px;letter-spacing:.26em;text-indent:.26em}.xy-island--focus{width:100%}.xy-diorama{padding-left:12px;padding-right:12px}.xy-focus-face{gap:6px;padding:0 11px}.xy-focus-ring{width:61px;height:61px}.xy-focus-time{font-size:28px}.xy-focus-side .xy-pill-btn{padding-left:8px;padding-right:8px}.xy-island--music{width:100%}.xy-island--agent{width:100%}.xy-agent-title{font-size:12px}.xy-principle{padding:17px 14px}.xy-principle h3{font-size:26px}.xy-principle p{font-size:11px}}
+/* ── Mobile composition: one clear focal point at a time ─────────────────── */
+@media(max-width:720px){
+  /* The original header auto-hides while reading; when it returns over warm paper, use dark ink. */
+  .xiyu-official .payathon-site-header.is-light-nav .xy-brand-lockup{color:#3a241a!important}
+  .xiyu-official .payathon-site-header.is-light-nav .xy-nav-download{background:#2e211c!important;color:#fff1e3!important}
+
+  /* Hero: wordmark on top, a deliberate two-line statement, then action. */
+  .xiyu-official #payathon-title{position:relative!important;top:-100px!important;left:0!important;right:0!important;width:100%!important}
+  .xy-hero-lockup{gap:11px!important}
+  .xy-wordmark{gap:5px!important}
+  .xy-wordmark-main{font-size:clamp(82px,24vw,110px)!important}
+  .xy-wordmark-edition{font-size:clamp(40px,11vw,52px)!important}
+  /* The eyebrow and headline below already carry the promise; avoid a third line in the mobile stack. */
+  .xiyu-official .xy-hero-tagline{display:none!important}
+  .xiyu-official .xy-hero-copy{top:272px!important;padding:0 14px;box-sizing:border-box}
+  .xiyu-official .xy-hero-eyebrow{font-size:9px!important;letter-spacing:.24em!important;text-indent:.24em!important;gap:10px!important;margin-bottom:15px!important}
+  .xiyu-official .xy-hero-eyebrow span{width:22px!important}
+  .xiyu-official .xy-hero-copy h2{font-size:clamp(45px,12.6vw,54px)!important;line-height:1.2!important;letter-spacing:.035em!important}
+  .xiyu-official .xy-hero-copy h2 em{display:block}
+  .xiyu-official .xy-hero-sub{margin-top:15px!important;font-size:13.5px!important;line-height:1.9!important;letter-spacing:.05em!important}
+  .xiyu-official .xy-hero-sub span{font-size:11.5px!important;line-height:1.9!important;letter-spacing:.055em!important}
+  .xiyu-official .xy-terminal{display:none!important}
+  .xiyu-official .xy-download-trigger{font-size:20px!important;min-width:210px!important;justify-content:center}
+
+  /* Proof is one concise, centered pill rather than squeezed text on one line. */
+  .xiyu-official .overview-registration.xy-proof{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:0!important;width:100%!important;max-width:342px!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  .xiyu-official .xy-proof-pill{font-size:9.5px!important;line-height:1.2!important;padding:9px 15px!important;white-space:nowrap!important;letter-spacing:.11em!important;gap:8px!important}
+  .xiyu-official .xy-proof-small{display:none!important}
+
+  /* Rest island: let time, weather and date breathe on a single line. */
+  .xiyu-official .xy-island--rest{width:min(320px,100%)!important;height:70px!important;border-radius:35px!important}
+  .xiyu-official .xy-island--rest .xy-rest-face{gap:10px!important;padding:0 10px!important;white-space:nowrap!important}
+  .xiyu-official .xy-island--rest .xy-rest-time{font-size:23px!important;line-height:1.15!important;font-weight:800!important;white-space:nowrap!important}
+  .xiyu-official .xy-island--rest .xy-rest-weather{font-size:14px!important;line-height:1.25!important;white-space:nowrap!important;gap:5px!important}
+  .xiyu-official .xy-island--rest .xy-rest-date{font-size:10px!important;line-height:1.25!important;white-space:nowrap!important;letter-spacing:.02em!important}
+  .xiyu-official .xy-island--rest .xy-rest-rule{flex:none;height:20px!important}
+  .xiyu-official .xy-island--rest .xy-weather-dot{width:8px!important;height:8px!important}
+
+}
+html.xy-release-open{overflow:hidden!important}
+.xiyu-official .xy-btn-primary{border:0;cursor:pointer;font-family:var(--xy-sans)}
+.xy-release-dialog{
+  position:fixed;inset:0;margin:auto;width:min(920px,calc(100vw - 40px));max-width:calc(100vw - 40px);
+  height:fit-content;max-height:calc(100dvh - 32px);padding:0;border:1px solid rgba(104,62,38,.17);border-radius:32px;
+  color:#36231a;background:radial-gradient(ellipse at 104% -8%,rgba(255,174,132,.52),transparent 39%),radial-gradient(ellipse at -8% 105%,rgba(230,164,125,.26),transparent 34%),linear-gradient(148deg,#fffaf3 0%,#f9ebda 55%,#f4dcc6 100%);
+  box-shadow:0 48px 130px rgba(18,8,3,.55),0 2px 0 rgba(255,255,255,.86) inset,0 0 0 1px rgba(255,251,244,.38);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c69c82 transparent;
+  font-family:var(--xy-sans);text-align:left;color-scheme:light;
+}
+.xy-release-dialog::backdrop{background:rgba(15,10,8,.78);-webkit-backdrop-filter:blur(13px) saturate(.8);backdrop-filter:blur(13px) saturate(.8)}
+.xy-release-dialog[open]{animation:xy-release-in .48s cubic-bezier(.16,.84,.3,1) both}
+.xy-release-dialog[open]::backdrop{animation:xy-release-backdrop-in .35s ease both}
+.xy-release-dialog::-webkit-scrollbar{width:8px}
+.xy-release-dialog::-webkit-scrollbar-track{background:transparent}
+.xy-release-dialog::-webkit-scrollbar-thumb{background:#cda98f;border-radius:9px;border:2px solid #f7e8d7}
+.xy-release-shell{position:relative;z-index:1;padding:31px 38px 24px}
+.xy-release-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.xy-release-edition{display:inline-flex;align-items:center;gap:9px;color:#8a614e;font:10px Consolas,"Xiyu Sans",monospace;letter-spacing:.18em;white-space:nowrap}
+.xy-release-edition strong{color:#5c3b2d;font-weight:600;letter-spacing:.06em}
+.xy-release-edition i{width:23px;height:1px;background:rgba(110,68,45,.3)}
+.xy-release-pulse{width:7px;height:7px;border-radius:50%;background:#d87956;box-shadow:0 0 0 4px rgba(216,121,86,.13)}
+.xy-release-close{display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:1px solid rgba(95,57,37,.17);border-radius:50%;cursor:pointer;color:#503428;background:rgba(255,251,244,.5);box-shadow:0 3px 10px rgba(83,48,30,.05);transition:transform .28s cubic-bezier(.2,.7,.2,1),background .25s,color .25s}
+.xy-release-close span{display:block;font:300 25px/1 "Segoe UI",sans-serif;transform:translateY(-1px)}
+.xy-release-close:hover{background:#2e211c;color:#fff0e1;transform:rotate(90deg)}
+.xy-release-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:19px}
+.xy-release-kicker{display:inline-block;color:#a45e45;font:10px Consolas,monospace;letter-spacing:.23em;margin-bottom:13px}
+.xy-release-heading h2{margin:0;color:#342119;font-family:var(--xy-display);font-weight:400;font-size:clamp(37px,4.5vw,54px);line-height:1.13;letter-spacing:.012em;text-wrap:balance}
+.xy-release-heading h2 em{display:block;font-style:normal;color:transparent;background:linear-gradient(92deg,#9a4833 0%,#cb6c50 48%,#a6563c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.xy-release-emblem{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:136px;height:100px;margin-right:8px}
+.xy-release-rainbow{position:absolute;width:132px;height:91px;border-radius:69px 69px 32px 32px;border:10px solid transparent;border-top-color:#ff9c78;border-left-color:#ffc392;border-right-color:#ffb795;transform:rotate(-16deg);opacity:.94;filter:blur(.1px);box-shadow:0 -2px 14px rgba(255,154,115,.12)}
+.xy-release-rainbow::after{content:"";position:absolute;inset:6px 7px 4px;border-radius:50px 50px 25px 25px;border:3px solid rgba(255,244,231,.68);border-bottom-color:transparent}
+.xy-release-isle{position:relative;z-index:1;display:block;width:103px;height:56px;border-radius:30px;background:linear-gradient(150deg,#fffdf6 0%,#fff0dd 48%,#f7caa6 100%);box-shadow:0 24px 31px rgba(104,57,30,.23),0 2px 0 rgba(109,58,30,.19),0 1px 0 #fffef9 inset}
+.xy-release-isle::before{content:"";position:absolute;right:12px;top:8px;width:27px;height:6px;border-radius:50%;background:rgba(255,255,255,.78);filter:blur(2px);transform:rotate(3deg)}
+.xy-release-isle i,.xy-release-isle b{position:absolute;top:28px;width:5px;height:5px;border-radius:50%;background:#4b2a1d}
+.xy-release-isle i{left:32px}.xy-release-isle b{left:47px}
+.xy-release-intro{margin:17px 0 0!important;max-width:650px;color:#735345!important;font-size:13px;line-height:1.85;letter-spacing:.025em}
+.xy-release-nowrap{white-space:nowrap}
+.xy-release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:26px}
+.xy-release-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:25px 25px 22px;border-radius:24px;overflow:hidden}
+.xy-release-card>*{position:relative;z-index:1}
+.xy-release-card.is-featured{color:#fff1e2;background:radial-gradient(ellipse at 100% 0%,rgba(255,151,111,.19),transparent 47%),linear-gradient(152deg,#35231c 0%,#1d1411 78%);border:1px solid rgba(255,212,180,.12);box-shadow:0 24px 46px rgba(50,27,16,.25),0 1px 0 rgba(255,240,218,.1) inset}
+.xy-release-card.is-featured::after{content:"";position:absolute;z-index:0;width:170px;height:170px;right:-77px;bottom:-96px;border-radius:50%;border:1px solid rgba(255,178,139,.14);box-shadow:0 0 0 25px rgba(255,178,139,.025),0 0 0 50px rgba(255,178,139,.018);pointer-events:none}
+.xy-release-card:not(.is-featured){color:#3c271c;background:rgba(255,251,244,.62);border:1px solid rgba(100,61,38,.16);box-shadow:0 16px 33px rgba(91,53,30,.075),0 1px 0 rgba(255,255,255,.8) inset}
+.xy-release-card-top{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.xy-release-index{font:9.5px Consolas,monospace;letter-spacing:.13em;opacity:.64}
+.xy-release-badge{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;font-size:9.5px;font-weight:650;line-height:1;letter-spacing:.045em}
+.is-featured .xy-release-badge{color:#ffd2b8;background:rgba(255,166,123,.12);border:1px solid rgba(255,180,146,.17)}
+.xy-release-card:not(.is-featured) .xy-release-badge{color:#8b553e;background:rgba(218,169,137,.18);border:1px solid rgba(146,91,62,.12)}
+.xy-release-card-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:21px}
+.xy-release-card-title h3{margin:0;font-family:var(--xy-display);font-weight:400;font-size:36px;line-height:1.15;letter-spacing:.03em;color:inherit}
+.xy-release-size{font:11px Consolas,monospace;letter-spacing:.05em;white-space:nowrap}
+.is-featured .xy-release-size{color:#ffbf9d}.xy-release-card:not(.is-featured) .xy-release-size{color:#ad6448}
+.xy-release-detail{margin:11px 0 0!important;min-height:47px;font-size:12.5px;line-height:1.85;letter-spacing:.015em}
+.is-featured .xy-release-detail{color:#cbb2a2}.xy-release-card:not(.is-featured) .xy-release-detail{color:#725344}
+.xy-release-file{display:flex;flex-direction:column;gap:6px;margin-top:17px;padding:11px 13px 12px;border-radius:12px}
+.is-featured .xy-release-file{background:rgba(255,244,229,.055);border:1px solid rgba(255,220,191,.085)}
+.xy-release-card:not(.is-featured) .xy-release-file{background:rgba(103,61,37,.055);border:1px solid rgba(107,65,40,.075)}
+.xy-release-file span{font-size:9px;line-height:1.2;letter-spacing:.11em;text-transform:uppercase;opacity:.62}
+.xy-release-file code{font:11px/1.55 Consolas,monospace;letter-spacing:.005em;overflow-wrap:anywhere;word-break:break-word}
+.is-featured .xy-release-file code{color:#efd0bd}.xy-release-card:not(.is-featured) .xy-release-file code{color:#6f4c3b}
+.xy-release-download{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding:14px 19px;border-radius:999px;text-decoration:none!important;font-family:var(--xy-sans);font-size:13.5px;font-weight:750;line-height:1.25;letter-spacing:.055em;transition:transform .26s cubic-bezier(.2,.7,.2,1),background .25s,box-shadow .25s}
+.xy-release-download span:last-child{font:500 19px/1 Consolas,monospace}
+.xy-release-download--installer{color:#2b180f!important;background:#ffb18d;box-shadow:0 11px 24px rgba(0,0,0,.24),0 1px 0 rgba(255,241,225,.52) inset}
+.xy-release-download--installer:hover{transform:translateY(-2px);background:#ffd0b6;box-shadow:0 15px 28px rgba(0,0,0,.21)}
+.xy-release-download--portable{color:#fff2e4!important;background:#352219;box-shadow:0 10px 21px rgba(66,37,21,.17),0 1px 0 rgba(255,237,217,.12) inset}
+.xy-release-download--portable:hover{transform:translateY(-2px);background:#4c3124}
+.xy-release-download:focus-visible,.xy-release-close:focus-visible,.xy-release-return:focus-visible,.xy-release-checks:focus-visible{outline:2px solid #b96549;outline-offset:4px}
+.xy-release-hash{margin-top:13px;font-size:10.5px;line-height:1.65}
+.xy-release-hash summary{width:max-content;max-width:100%;cursor:pointer;letter-spacing:.03em;list-style-position:inside;transition:opacity .2s}
+.xy-release-hash summary:hover{opacity:.75}
+.is-featured .xy-release-hash summary{color:#c7a997}.xy-release-card:not(.is-featured) .xy-release-hash summary{color:#896654}
+.xy-release-hash code{display:block;margin-top:8px;padding:10px 12px;border-radius:10px;font:10px/1.72 Consolas,monospace;letter-spacing:.015em;overflow-wrap:anywhere;word-break:break-all;user-select:all}
+.is-featured .xy-release-hash code{color:#ffd5bd;background:rgba(0,0,0,.24)}.xy-release-card:not(.is-featured) .xy-release-hash code{color:#704637;background:rgba(89,52,33,.065)}
+.xy-release-foot{display:flex;align-items:center;justify-content:space-between;gap:21px;margin-top:23px;padding-top:20px;border-top:1px solid rgba(86,52,33,.14)}
+.xy-release-provenance{display:flex;align-items:center;gap:11px;min-width:0}
+.xy-release-shield{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:50%;background:rgba(104,64,39,.075);color:#995940;font:600 13px/1 "Segoe UI",sans-serif}
+.xy-release-provenance p{margin:0!important;color:#775749;font-size:11.5px;line-height:1.8;letter-spacing:.018em}
+.xy-release-provenance strong{color:#412c21;font-weight:650}
+.xy-release-checks{display:inline-flex;align-items:center;gap:6px;flex:none;padding-bottom:3px;border-bottom:1px solid rgba(98,62,43,.28);color:#634233!important;text-decoration:none!important;font:10.5px Consolas,monospace;letter-spacing:.02em;transition:color .22s,border-color .22s}
+.xy-release-checks span{font-family:"Segoe UI",sans-serif;font-size:12px;line-height:1}
+.xy-release-checks:hover{color:#a8563c!important;border-color:#a8563c}
+.xy-release-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+.xy-release-return{display:inline-flex;align-items:center;gap:11px;padding:4px 0;border:0;border-radius:3px;background:transparent;cursor:pointer;color:#715040;font-family:var(--xy-sans);font-size:11.5px;font-weight:550;line-height:1.6;letter-spacing:.035em;transition:color .22s,gap .22s}
+.xy-release-return:hover{color:#2f1c14;gap:15px}
+.xy-release-bottom>span{color:#9a7b69;font:8px Consolas,monospace;letter-spacing:.145em;white-space:nowrap}
+@keyframes xy-release-in{from{opacity:0;transform:translateY(19px) scale(.972)}to{opacity:1;transform:none}}
+@keyframes xy-release-backdrop-in{from{opacity:0}to{opacity:1}}
+
+@media(max-width:760px){
+  .xy-release-dialog{width:calc(100vw - 22px);max-width:calc(100vw - 22px);max-height:calc(100dvh - 20px);border-radius:26px}
+  .xy-release-shell{padding:24px 20px 20px}
+  .xy-release-edition{gap:7px;font-size:9px;letter-spacing:.13em}
+  .xy-release-edition i{width:14px}
+  .xy-release-close{width:35px;height:35px}
+  .xy-release-heading{margin-top:18px;align-items:flex-start}
+  .xy-release-kicker{font-size:9px;letter-spacing:.19em;margin-bottom:11px}
+  .xy-release-heading h2{font-size:clamp(33px,9.1vw,41px);line-height:1.16}
+  .xy-release-emblem{display:none}
+  .xy-release-intro{font-size:12px;line-height:1.8;margin-top:15px!important}
+  .xy-release-grid{grid-template-columns:1fr;gap:11px;margin-top:20px}
+  .xy-release-card{padding:21px 20px 19px;border-radius:21px}
+  .xy-release-card-title{margin-top:17px}.xy-release-card-title h3{font-size:32px}
+  .xy-release-detail{min-height:0;font-size:12px;line-height:1.75;margin-top:8px!important}
+  .xy-release-file{margin-top:14px;padding:10px 12px}.xy-release-file code{font-size:10.5px}
+  .xy-release-download{margin-top:14px;padding:13px 17px;font-size:13px}
+  .xy-release-hash{margin-top:11px}
+  .xy-release-foot{align-items:flex-start;flex-direction:column;gap:13px;margin-top:19px;padding-top:17px}
+  .xy-release-provenance{align-items:flex-start;gap:9px}.xy-release-provenance p{font-size:11px;line-height:1.8}
+  .xy-release-checks{margin-left:40px;font-size:10px}
+  .xy-release-bottom{align-items:flex-start;flex-direction:column;gap:9px;margin-top:17px}.xy-release-bottom>span{font-size:8px;letter-spacing:.12em;white-space:normal}
+}
+@media(max-width:360px){.xy-release-shell{padding-left:16px;padding-right:16px}.xy-release-emblem{display:none}.xy-release-card{padding-left:17px;padding-right:17px}}
+@media(prefers-reduced-motion:reduce){.xy-release-dialog[open],.xy-release-dialog[open]::backdrop{animation:none!important}.xy-release-dialog *{transition:none!important}}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   XIYU · FAITHFUL EDITION — additions for the live Payathon engines
+   Dark graphite, peach-gold, original WebGL stages; warm ivory only inside
+   the product itself, its real captures and the download finale.
+   ══════════════════════════════════════════════════════════════════════════ */
+html.xiyu-official{background:#0b0a09!important;scroll-behavior:smooth;scroll-padding-top:112px}
+html.xiyu-official body{background:#0e0c0b!important;color:#fff5eb;overflow-x:hidden;font-family:var(--xy-sans)}
+.xiyu-official *{box-sizing:border-box}
+.xiyu-official ::selection{background:#ffb18d;color:#20130c}
+.xiyu-official .siteMenuAgentBadge,.xiyu-official .bubbleSupportButton,.xiyu-official .event-contents,.xiyu-official .contents-blend-layer,.xiyu-official .tide-footer,.xiyu-official .footerScrollShell,.xiyu-official .siteFooter,.xiyu-official .siteLegalFooter,.xiyu-official .event-english-title,.xiyu-official .xy-absorbed-original,.xiyu-official #schedule,.xiyu-official #partners{display:none!important}
+.xiyu-official .siteMenuLinks{display:flex!important;align-items:center;height:100%;flex-wrap:nowrap}
+.xiyu-official .siteMenuLinks>.xy-header-link{white-space:nowrap;font-family:var(--xy-sans)}
+.xiyu-official .siteMenu{pointer-events:auto}
+.xiyu-official .payathon-site-header{z-index:900!important}
+.xiyu-official .xy-f-rail,.xiyu-official .xy-f-download,.xiyu-official .xy-f-footer{z-index:200}
+.xiyu-official main{position:relative;z-index:1}
+.xiyu-official .english-heading{display:block!important;position:relative!important;width:max-content!important;max-width:100%!important;height:28px!important;line-height:28px!important;margin-left:auto!important;margin-right:auto!important;text-align:center;overflow:visible!important}
+.xiyu-official .xy-metal-words{display:block;height:inherit;line-height:inherit;font-family:Bahnschrift,"Arial Black","Xiyu Display",sans-serif!important;font-weight:900;font-size:54px;letter-spacing:.105em;white-space:nowrap;transform:scaleY(.82);transform-origin:center top;background:linear-gradient(180deg,#9da4b4 0%,#fff5e9 26%,#ffc3a1 44%,#b7a4aa 53%,#f4eef5 63%,#bda9d4 81%,#8c7faa 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 4px 10px rgba(255,170,125,.11));font-style:normal;text-transform:uppercase}
+.xiyu-official .english-heading:has(.xy-metal-words){height:30px!important;line-height:30px!important}
+.xiyu-official .english-heading--3 .xy-metal-words{font-size:41px;letter-spacing:.12em}
+.xiyu-official .english-heading--3{height:24px!important;line-height:24px!important}
+.xiyu-official .xy-f-kicker{display:flex;align-items:center;justify-content:center;gap:12px;font:650 10px/1.5 "Cascadia Mono",Consolas,monospace;letter-spacing:.21em;color:#ffbe9e;text-transform:uppercase;margin-bottom:21px}
+.xiyu-official .xy-f-kicker>i{width:26px;height:1px;background:linear-gradient(90deg,transparent,#ffb18d)}
+.xiyu-official .xy-f-kicker>i:last-child{transform:scaleX(-1)}
+.xiyu-official .xy-f-kicker-dark{color:#a75c3d;justify-content:flex-start}
+.xiyu-official .xy-f-kicker-dark>i{background:linear-gradient(90deg,transparent,#c47958)}
+.xiyu-official .xy-f-kicker-dark>i:last-child{display:none}
+.xiyu-official .xy-f-lead{font-size:16px;line-height:1.9;color:#bfb4aa;letter-spacing:.025em;max-width:630px;margin:17px auto 0;text-align:center}
+.xiyu-official .xy-f-footnote{text-align:center;color:#978b83;font-size:12px;letter-spacing:.07em;margin:32px auto 0;line-height:1.8}
+.xiyu-official .xy-rewritten{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;position:relative!important;padding:156px 24px 164px!important;isolation:isolate}
+.xiyu-official .xy-rewritten>.xy-rw-inner{width:min(1120px,100%);margin:0 auto;position:relative;z-index:2}
+.xiyu-official .xy-rewritten h2{font-family:var(--xy-display);font-weight:400;font-size:clamp(38px,4vw,57px);line-height:1.17;letter-spacing:.015em;text-align:center;color:#fff7ee;margin:0}
+.xiyu-official .xy-rewritten h2 em,.xiyu-official .xy-f-moments h2 em,.xiyu-official .xy-f-download h2 em{font-style:normal;background:linear-gradient(108deg,#ffe8d0 4%,#ffbe9b 44%,#d99576 73%,#ffe3ca 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.xiyu-official .xy-rewritten::selection{background:#ffb18d}
+
+/* ── 00 · the original floating glass brand pill becomes a quiet band ─────── */
+.xiyu-official .xy-race-rewrite{position:relative!important;height:auto!important;min-height:330px!important;max-height:none!important;padding:98px 0 104px!important;background:radial-gradient(900px 240px at 50% 52%,rgba(255,162,119,.085),transparent 72%),#0e0c0b!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:27px;border-top:1px solid rgba(255,225,205,.055)}
+.xiyu-official .xy-race-rewrite>:not(.xy-band-content){display:none!important}
+.xiyu-official .xy-race-rewrite>.xy-band-content{display:flex;width:100%;flex-direction:column;align-items:center;gap:27px}
+.xiyu-official .xy-band-eyebrow{display:flex;align-items:center;gap:16px;font-size:12px;color:#c5b4a6;letter-spacing:.22em}
+.xiyu-official .xy-band-eyebrow i{width:5px;height:5px;background:#ffb18d;border-radius:50%;box-shadow:0 0 14px #ffb18d}
+.xiyu-official .xy-band-window{width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent);mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent)}
+.xiyu-official .xy-band-track{display:flex;width:max-content;align-items:center;gap:46px;padding:7px 0;animation:xyBandRun 34s linear infinite;will-change:transform}
+.xiyu-official .xy-band-word{font-family:Bahnschrift,"Xiyu Display",sans-serif;font-weight:700;font-size:clamp(36px,4.5vw,68px);line-height:1.2;letter-spacing:.035em;color:transparent;-webkit-text-stroke:1px rgba(255,204,173,.56);white-space:nowrap;transition:color .3s,-webkit-text-stroke-color .3s}
+.xiyu-official .xy-band-word:nth-child(3n) {color:#ffe1c8;-webkit-text-stroke-color:transparent;background:linear-gradient(180deg,#fff5e9,#e6bca1);-webkit-background-clip:text;background-clip:text}
+.xiyu-official .xy-band-word sup{font:600 12px "Cascadia Mono",monospace;vertical-align:top;margin-left:12px;color:#ffb18d;-webkit-text-stroke:0;letter-spacing:.02em}
+.xiyu-official .xy-band-star{font-style:normal;font-size:22px;color:#ffb18d;opacity:.8}
+@keyframes xyBandRun{to{transform:translateX(calc(-50% - 23px))}}
+
+/* ── 01 · original value headline + cards, repainted with a Xiyu voice ───── */
+.xiyu-official #value{background:linear-gradient(180deg,#0e0c0b,#11100f 55%,#0d0c0c)!important}
+.xiyu-official #value>.before-decor{display:none!important}
+.xiyu-official #value h2{font-family:var(--xy-display);font-weight:400!important;font-size:clamp(38px,4.05vw,61px)!important;line-height:1.23!important;letter-spacing:.018em!important;text-align:center!important;color:#fff6ed!important;text-shadow:0 2px 40px rgba(255,181,141,.08)}
+.xiyu-official #value h2 .xy-inline-em{font-style:normal;background:linear-gradient(105deg,#ffe8d0,#ffb28e 55%,#e9b697);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.xiyu-official #value .benefit-grid{gap:22px!important;margin-top:64px!important}
+.xiyu-official #value .benefit-grid article{position:relative;padding:39px 32px 38px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(37,31,27,.82),rgba(20,17,15,.92))!important;border:1px solid rgba(255,222,201,.105)!important;box-shadow:0 20px 45px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,244,230,.04);overflow:hidden;transition:transform .4s,border-color .4s,box-shadow .4s}
+.xiyu-official #value .benefit-grid article::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,190,153,.65),transparent);opacity:.7}
+.xiyu-official #value .benefit-grid article::after{content:"";position:absolute;width:190px;height:190px;right:-95px;top:-105px;border-radius:50%;background:radial-gradient(circle,rgba(255,164,123,.11),transparent 68%);pointer-events:none}
+.xiyu-official #value .benefit-grid article:hover{transform:translateY(-6px);border-color:rgba(255,188,148,.29)!important;box-shadow:0 30px 55px rgba(0,0,0,.25),0 0 40px rgba(255,160,117,.05)}
+.xiyu-official #value .benefit-grid h3{font-family:var(--xy-display)!important;font-size:28px!important;font-weight:400!important;color:#ffe3ce!important;letter-spacing:.06em;margin:0 0 16px!important}
+.xiyu-official #value .benefit-grid p{font-size:15px!important;line-height:1.95!important;color:#bdb2a8!important;letter-spacing:.035em}
+
+/* ── 02 · original black hole 3D reward stage, now the XIYU exhibit ──────── */
+.xiyu-official #tracks{background:linear-gradient(180deg,#0d0c0c 0%,#100e0d 25%,#131110 52%,#0e0d0c 100%)!important;overflow:visible!important}
+.xiyu-official #awards{overflow:visible!important}
+.xiyu-official #awards-title{font-family:var(--xy-display);font-weight:400!important;color:#fff5eb!important;letter-spacing:.04em}
+.xiyu-official .reward-total{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;height:auto!important;min-height:192px;margin:21px auto 0!important;padding:0!important;position:relative;font-family:var(--xy-sans)!important;color:#fff!important;text-shadow:none!important}
+.xiyu-official .xy-reward-kicker{font:600 10px/1.6 "Cascadia Mono",Consolas,monospace;letter-spacing:.25em;color:#ffc19f;opacity:.9}
+.xiyu-official .xy-reward-big{display:block;font-family:Bahnschrift,"Arial Narrow",sans-serif;font-weight:800;font-size:clamp(112px,11vw,166px);line-height:.93;letter-spacing:-.035em;background:linear-gradient(180deg,#fff9ed 0%,#ffddbe 31%,#e99b77 62%,#ffe6d2 81%,#b96f59 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 9px 22px rgba(255,147,98,.13))}
+.xiyu-official .xy-reward-unit{font-family:var(--xy-display);font-size:18px;letter-spacing:.22em;color:#e8c7af;margin-top:2px}
+.xiyu-official .xy-f-awards .reward-summary h3{font-family:var(--xy-display);font-weight:400;letter-spacing:.04em}
+.xiyu-official .xy-f-awards .reward-medal-heading span{font-family:var(--xy-display)!important;font-weight:400!important;letter-spacing:.035em}
+.xiyu-official .xy-f-awards .reward-medal-heading small{letter-spacing:.17em!important}
+.xiyu-official .xy-f-awards .reward-medal-track,.xiyu-official .xy-f-awards .reward-summary-bar{--xiyu-accent:#ffb18d}
+.xiyu-official .xy-f-awards .reward-medals{filter:drop-shadow(0 0 18px rgba(255,166,124,.06))}
+.xiyu-official .xy-f-awards .reward-notes{opacity:.68!important;border-top-color:rgba(255,225,205,.1)!important}
+.xiyu-official .xy-f-awards .reward-notes p{font-size:11px!important;letter-spacing:.08em;color:#a99b90!important}
+
+/* ── 03 · the four moments · warm ivory islands in a faithful dark exhibit ─ */
+.xiyu-official .xy-f-moments{position:relative;background:radial-gradient(900px 530px at 50% 56%,rgba(255,166,122,.11),transparent 68%),linear-gradient(180deg,#0e0d0c,#12100f 48%,#0e0c0b);padding:122px 24px 132px;overflow:hidden;border-top:1px solid rgba(255,230,211,.05)}
+.xiyu-official .xy-f-moments::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,215,190,.11) .65px,transparent .8px);background-size:26px 30px;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000,transparent 79%);mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000,transparent 79%);pointer-events:none;opacity:.65}
+.xiyu-official .xy-f-moments .xy-moments-inner{position:relative;z-index:1;width:min(1120px,100%);max-width:1120px!important;margin:0 auto;padding:0!important;display:flex;flex-direction:column;align-items:center}
+.xiyu-official .xy-f-moments h2{font-family:var(--xy-display)!important;font-weight:400!important;font-size:clamp(43px,4.6vw,66px)!important;line-height:1.17!important;letter-spacing:.045em!important;text-align:center!important;color:#fff5eb!important;margin:0!important;text-shadow:0 7px 34px rgba(0,0,0,.27)}
+.xiyu-official .xy-f-moments .xy-mode-tabs{width:min(760px,100%);margin:47px auto 35px!important;padding:6px!important;border-radius:20px!important;background:rgba(31,25,22,.72)!important;border:1px solid rgba(255,221,198,.115)!important;box-shadow:0 16px 36px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,240,229,.035);backdrop-filter:blur(18px)}
+.xiyu-official .xy-f-moments .xy-mode-tab{border-radius:14px!important;padding:13px 9px 11px!important;color:#b9aea5!important;transition:color .25s,background .35s,box-shadow .35s,transform .25s!important}
+.xiyu-official .xy-f-moments .xy-mode-tab>span{font:500 9px "Cascadia Mono",monospace!important;opacity:.63;margin-bottom:3px}
+.xiyu-official .xy-f-moments .xy-mode-tab>b{font-family:var(--xy-display)!important;font-weight:400!important;font-size:18px!important;letter-spacing:.07em}
+.xiyu-official .xy-f-moments .xy-mode-tab>small{font:500 8px "Cascadia Mono",monospace!important;letter-spacing:.17em!important;margin-top:3px}
+.xiyu-official .xy-f-moments .xy-mode-tab:hover{color:#ffe4ce!important;background:rgba(255,225,204,.045)!important}
+.xiyu-official .xy-f-moments .xy-mode-tab.is-active,.xiyu-official .xy-f-moments .xy-mode-tab[aria-selected="true"]{color:#341e13!important;background:linear-gradient(145deg,#fff6e8,#ffd8bd)!important;box-shadow:0 8px 22px rgba(255,159,111,.17),inset 0 1px 0 #fffaf3!important}
+.xiyu-official .xy-f-moments .xy-mode-tab:focus-visible{outline:2px solid #ffe3cf;outline-offset:3px}
+.xiyu-official .xy-f-moments .xy-island-showcase{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(255px,.58fr)!important;gap:23px!important;width:100%!important;align-items:stretch!important;text-align:left!important}
+.xiyu-official .xy-f-moments .xy-diorama{min-height:485px!important;border-radius:27px!important;border:1px solid rgba(255,221,199,.14)!important;box-shadow:0 32px 64px rgba(0,0,0,.33),inset 0 1px 0 rgba(255,243,232,.07)!important;overflow:hidden!important}
+.xiyu-official .xy-f-moments .xy-island-area{min-height:333px!important}
+.xiyu-official .xy-f-moments .xy-mode-info{border-radius:23px!important;padding:31px 27px 29px!important;background:linear-gradient(148deg,rgba(38,31,27,.84),rgba(20,17,15,.92))!important;border:1px solid rgba(255,222,201,.105)!important;box-shadow:0 26px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,242,229,.04)!important;display:flex!important;flex-direction:column;justify-content:center}
+.xiyu-official .xy-f-moments .xy-mode-info *{font-family:var(--xy-sans)}
+.xiyu-official .xy-f-moments .xy-f-demo-note{font-size:11px;letter-spacing:.06em;color:#94877e;line-height:1.8;text-align:center;margin:24px auto 0}
+
+/* ── 04 · design notes · dark editorial ledger ───────────────────────────── */
+.xiyu-official .xy-f-notes{background:linear-gradient(180deg,#0e0c0b,#11100f)!important}
+.xiyu-official .xy-f-notes::before{content:"";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:740px;height:540px;background:radial-gradient(ellipse,rgba(255,165,116,.085),transparent 69%);filter:blur(12px);pointer-events:none;z-index:0}
+.xiyu-official .xy-notes-table{margin-top:58px;border-top:1px solid rgba(255,226,203,.13);border-bottom:1px solid rgba(255,226,203,.11);perspective:900px}
+.xiyu-official .xy-note-row{position:relative;display:grid;grid-template-columns:46px 44px minmax(0,1fr) auto 23px;gap:21px;align-items:center;padding:24px 20px 24px 13px;border-bottom:1px solid rgba(255,226,203,.085);text-decoration:none;isolation:isolate;transition:padding .36s cubic-bezier(.2,.75,.2,1),background .35s,border-color .35s;overflow:hidden}
+.xiyu-official .xy-note-row:last-child{border-bottom:0}
+.xiyu-official .xy-note-row::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,161,117,.085),rgba(255,203,160,.035) 55%,transparent);opacity:0;transition:opacity .36s;z-index:-1}
+.xiyu-official .xy-note-row::after{content:"";position:absolute;left:0;top:22%;bottom:22%;width:2px;background:linear-gradient(#ffd4b4,#e99470);transform:scaleY(0);transition:transform .36s;box-shadow:0 0 13px rgba(255,163,117,.5)}
+.xiyu-official .xy-note-row:hover{padding-left:27px;padding-right:12px;border-color:rgba(255,211,180,.18)}
+.xiyu-official .xy-note-row:hover::before{opacity:1}.xiyu-official .xy-note-row:hover::after{transform:scaleY(1)}
+.xiyu-official .xy-note-no{font:500 11px "Cascadia Mono",Consolas,monospace;letter-spacing:.08em;color:#a3968b}
+.xiyu-official .xy-note-glyph{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;position:relative;background:linear-gradient(145deg,#362a23,#1c1714);border:1px solid rgba(255,217,188,.12);box-shadow:inset 0 1px 0 rgba(255,245,230,.07),0 4px 10px rgba(0,0,0,.2);transition:transform .36s,box-shadow .36s}
+.xiyu-official .xy-note-glyph i{display:block;width:13px;height:13px;border-radius:50%;border:1.4px solid #ffc5a2;box-shadow:0 0 12px rgba(255,164,117,.22)}
+.xiyu-official .xy-note-row[data-tone="1"] .xy-note-glyph i{border-radius:3px;transform:rotate(45deg);width:9px;height:9px}
+.xiyu-official .xy-note-row[data-tone="2"] .xy-note-glyph i{width:15px;height:8px;border-radius:8px;background:linear-gradient(90deg,#ffb18d,#e7bca0)}
+.xiyu-official .xy-note-row[data-tone="3"] .xy-note-glyph i{border-style:dotted;border-width:2px;width:15px;height:15px}
+.xiyu-official .xy-note-row:hover .xy-note-glyph{transform:translateY(-2px) rotate(-4deg);box-shadow:inset 0 1px 0 rgba(255,245,230,.1),0 8px 16px rgba(0,0,0,.25),0 0 16px rgba(255,160,112,.12)}
+.xiyu-official .xy-note-main{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left!important}
+.xiyu-official .xy-note-main h3{font-family:var(--xy-sans);font-size:17px!important;line-height:1.5!important;font-weight:650;letter-spacing:.045em;color:#f5e9df;margin:0!important;transition:color .3s;text-align:left!important;text-wrap:balance}
+.xiyu-official .xy-note-main p{font-size:13px!important;line-height:1.8!important;color:#b0a297;margin:0!important;letter-spacing:.025em;text-align:left!important;text-wrap:pretty}
+.xiyu-official .xy-note-row:hover h3{color:#ffe0c7}
+.xiyu-official .xy-note-tag{font:500 9px "Cascadia Mono",Consolas,monospace;letter-spacing:.13em;color:#d9baa5;border:1px solid rgba(255,211,177,.19);padding:7px 11px;border-radius:6px;white-space:nowrap;background:rgba(255,207,171,.035)}
+.xiyu-official .xy-note-arrow{font-size:16px;color:#a59488;transition:transform .35s,color .35s}
+.xiyu-official .xy-note-row:hover .xy-note-arrow{transform:translate(3px,-3px);color:#ffc4a1}
+
+/* ── 05 · official captures · gallery for the real app ──────────────────── */
+.xiyu-official .xy-f-gallery{background:radial-gradient(850px 480px at 18% 30%,rgba(255,155,105,.07),transparent 70%),#0c0b0a!important}
+.xiyu-official .xy-f-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;gap:18px;margin-top:56px}
+.xiyu-official .xy-f-shot{margin:0;border-radius:23px;overflow:hidden;background:linear-gradient(150deg,#1a1614,#100e0d);border:1px solid rgba(255,224,202,.115);box-shadow:0 26px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,243,233,.04);display:flex;flex-direction:column;opacity:0;transform:translateY(25px);transition:opacity .8s var(--d),transform .8s var(--d) cubic-bezier(.16,.72,.2,1),border-color .35s,box-shadow .35s;min-width:0}
+.xiyu-official .xy-f-shot.xy-in{opacity:1;transform:none}
+.xiyu-official .xy-f-shot:hover{border-color:rgba(255,213,179,.3);box-shadow:0 34px 65px rgba(0,0,0,.34),0 0 30px rgba(255,170,118,.045)}
+.xiyu-official .xy-f-focus{grid-column:span 7}.xiyu-official .xy-f-rest{grid-column:span 5}.xiyu-official .xy-f-settings{grid-column:span 5}.xiyu-official .xy-f-brand{grid-column:span 7}
+.xiyu-official .xy-shot-view{position:relative;min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#161311}
+.xiyu-official .xy-shot-top{position:absolute;z-index:3;left:21px;right:21px;top:18px;display:flex;align-items:center;gap:10px;font:650 9px "Cascadia Mono",Consolas,monospace;letter-spacing:.15em;color:#cbb4a4;text-transform:uppercase}
+.xiyu-official .xy-shot-top i{width:4px;height:4px;border-radius:50%;background:#ffb18d;box-shadow:0 0 8px rgba(255,177,141,.6)}
+.xiyu-official .xy-shot-top b{margin-left:auto;font-weight:500;color:#97867a}
+.xiyu-official .xy-f-focus .xy-shot-view{background:radial-gradient(ellipse at 50% 54%,rgba(234,158,117,.2),transparent 66%),#1a1512;min-height:293px}
+.xiyu-official .xy-f-focus .xy-real-shot{width:min(420px,84%);height:auto;border-radius:23px;box-shadow:0 23px 42px rgba(0,0,0,.35),0 0 0 1px rgba(255,220,190,.12);transition:transform .6s cubic-bezier(.2,.72,.2,1);position:relative;z-index:2}
+.xiyu-official .xy-f-focus:hover .xy-real-shot{transform:translateY(-4px) scale(1.022)}
+.xiyu-official .xy-f-rest .xy-shot-view{background:radial-gradient(ellipse at 50% 52%,rgba(239,190,155,.14),transparent 66%),#191512;min-height:293px}
+.xiyu-official .xy-f-rest .xy-real-shot{width:min(302px,72%);height:auto;position:relative;z-index:2;border-radius:999px;border:1px solid rgba(255,238,221,.2);box-shadow:0 19px 36px rgba(0,0,0,.4),0 0 0 7px rgba(255,224,198,.03);transition:transform .55s cubic-bezier(.2,.72,.2,1)}
+.xiyu-official .xy-f-rest:hover .xy-real-shot{transform:translateY(-5px) scale(1.035)}
+.xiyu-official .xy-f-settings .xy-shot-view{min-height:357px;background:radial-gradient(ellipse at 50% 56%,rgba(180,165,225,.11),transparent 65%),#161416;align-items:flex-end;padding-top:47px}
+.xiyu-official .xy-f-settings .xy-real-shot{display:block;width:74%;max-width:385px;height:auto;border-radius:10px 10px 0 0;box-shadow:0 0 0 1px rgba(224,215,237,.15),0 -6px 46px rgba(153,144,193,.09);transform:translateY(10px);transition:transform .55s cubic-bezier(.2,.72,.2,1)}
+.xiyu-official .xy-f-settings:hover .xy-real-shot{transform:translateY(0) scale(1.015)}
+.xiyu-official .xy-f-brand .xy-shot-view{background:radial-gradient(ellipse at 48% 56%,rgba(107,147,195,.16),transparent 64%),linear-gradient(135deg,#151518,#0f1115);min-height:357px}
+.xiyu-official .xy-f-brand-art{display:flex;align-items:center;gap:26px;padding:30px 37px 0;position:relative;z-index:2}
+.xiyu-official .xy-f-brand-art img{width:115px;height:115px;border-radius:27px;box-shadow:0 23px 43px rgba(0,0,0,.38),0 0 42px rgba(124,170,224,.13);border:1px solid rgba(224,240,255,.15)}
+.xiyu-official .xy-f-brand-art>div{display:flex;flex-direction:column;gap:11px}
+.xiyu-official .xy-f-brand-art b{font:800 44px/1 Bahnschrift,"Arial Black",sans-serif;letter-spacing:.08em;background:linear-gradient(180deg,#fff8ee,#b8c5e0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xiyu-official .xy-f-brand-art span:not(.xy-brand-glow){font-size:12px;letter-spacing:.115em;color:#aeb9cb;line-height:1.6}
+.xiyu-official .xy-shot-copy{padding:24px 27px 27px;border-top:1px solid rgba(255,227,207,.075);background:linear-gradient(180deg,rgba(17,14,13,.3),rgba(13,12,11,.6));display:flex;flex-direction:column;flex:1}
+.xiyu-official .xy-shot-copy small{font:600 9px "Cascadia Mono",Consolas,monospace;letter-spacing:.16em;color:#dfa786;margin-bottom:9px}
+.xiyu-official .xy-shot-copy h3{font-family:var(--xy-display);font-weight:400;font-size:23px;line-height:1.4;letter-spacing:.035em;color:#f8eade;margin:0 0 8px}
+.xiyu-official .xy-shot-copy p{font-size:13px;line-height:1.85;color:#a69b93;letter-spacing:.025em;margin:0}
+
+/* ── 06–08 · original editorial canvases & rules, re-voiced ─────────────── */
+.xiyu-official .xy-f-editorial{background-color:#0d0c0b!important}
+.xiyu-official .xy-f-editorial h2,.xiyu-official .xy-f-editorial h3{font-family:var(--xy-display)!important;letter-spacing:.04em!important}
+.xiyu-official .xy-f-editorial h2{color:#fff5eb!important;text-shadow:0 4px 28px rgba(255,168,120,.07)}
+.xiyu-official #guide{background:linear-gradient(180deg,#0e0c0b,#12100f 45%,#0e0c0b)!important}
+.xiyu-official #selection{background:radial-gradient(900px 580px at 50% 43%,rgba(255,167,118,.07),transparent 67%),#0d0c0b!important}
+.xiyu-official #rules{background:linear-gradient(180deg,#0f0d0c,#12100f40)!important}
+.xiyu-official #rules h2,.xiyu-official #rules h3{font-weight:400!important}
+
+/* ── 09 · original white partner-benefit carousel · XIYU restrained cards ── */
+.xiyu-official .xy-f-benefits-sec{background:linear-gradient(180deg,#f6f0e9 0%,#eee7de 100%)!important;color:#33261f!important;height:auto!important;min-height:100vh;overflow:visible!important;padding:132px 0 126px!important;position:relative!important;isolation:isolate}
+.xiyu-official .xy-f-benefits-sec>.event-section-content,.xiyu-official .xy-f-benefits-sec>div:first-child{position:relative!important;z-index:2}
+.xiyu-official .xy-f-benefits-sec h2.english-heading{color:transparent!important}
+.xiyu-official .xy-f-benefits-sec h2:not(.english-heading){font-family:var(--xy-display)!important;color:#31231c!important;font-weight:400!important;letter-spacing:.075em!important;text-align:center!important;margin-bottom:21px!important;text-shadow:none!important}
+.xiyu-official .xy-f-benefits-sec .xy-metal-words{background:linear-gradient(180deg,#a09589 0%,#514236 30%,#c2b0a0 48%,#514237 63%,#9e9388 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(255,255,255,.8));font-size:44px}
+.xiyu-official .xy-f-benefits-sec .partner-benefits{background:transparent!important;color:#33261f!important}
+.xiyu-official .xy-f-benefits-sec .partner-benefits-grid{overflow:visible!important;margin-top:17px!important;padding:25px 0!important}
+.xiyu-official .xy-f-benefit{background:linear-gradient(147deg,#fffaf4 0%,#f3e9dd 100%)!important;border:1px solid rgba(101,74,54,.15)!important;box-shadow:0 30px 54px rgba(77,52,35,.14),0 5px 12px rgba(77,52,35,.06),inset 0 1px 0 rgba(255,255,255,.92)!important;border-radius:27px!important;color:#30241d!important;padding:37px 39px 33px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;text-align:left!important;overflow:hidden!important;position:relative!important;height:535px!important;min-height:535px!important;transform-origin:center center}
+.xiyu-official .xy-f-benefit::before{content:"";position:absolute;width:290px;height:290px;right:-130px;top:-145px;border-radius:50%;background:radial-gradient(circle,rgba(207,132,96,.14),transparent 68%);pointer-events:none}
+.xiyu-official .xy-f-benefit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#e8b496,#ffccaa,#a9acd0,#e1b297);opacity:.6}
+.xiyu-official .xy-benefit-top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:1}
+.xiyu-official .partner-benefit-brand{display:flex!important;align-items:center;gap:12px!important}
+.xiyu-official .xy-benefit-symbol{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#493328,#2e2019);box-shadow:0 6px 13px rgba(72,44,28,.2),inset 0 1px 0 rgba(255,234,215,.12)}
+.xiyu-official .xy-benefit-symbol i{display:block;width:14px;height:14px;border-radius:50%;border:1.4px solid #ffd0ad;box-shadow:0 0 11px rgba(255,177,134,.2)}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-2 i{border-radius:3px;width:10px;height:10px;transform:rotate(45deg)}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-3 i{width:17px;height:9px;border-radius:9px;background:linear-gradient(90deg,#ffca9d,#e3a6a5)}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-4 i{border-radius:2px 50% 50% 50%;transform:rotate(-18deg)}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-5 i{border:0;width:15px;height:15px;background:radial-gradient(circle,#ffd3ad 0 27%,transparent 30%),repeating-conic-gradient(#ffd0ab 0 10%,transparent 10% 25%);border-radius:50%}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-6 i{transform:rotate(45deg);border-radius:2px;background:#ffc39e;width:9px;height:9px}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-7 i{width:16px;height:16px;border-radius:5px;border-style:dashed}
+.xiyu-official .xy-benefit-symbol.xy-b-icon-8 i{width:15px;height:15px;border-radius:50% 50% 50% 3px;background:#ffc39e}
+.xiyu-official .xy-benefit-label{font:650 9px "Cascadia Mono",Consolas,monospace;letter-spacing:.13em;color:#826959;white-space:nowrap}
+.xiyu-official .xy-benefit-no{font:600 12px "Cascadia Mono",Consolas,monospace;letter-spacing:.06em;color:#9a785f;white-space:nowrap}.xiyu-official .xy-benefit-no small{font-size:9px;color:#ac9a89}
+.xiyu-official .xy-benefit-mid{position:relative;z-index:1;padding:20px 0 0}
+.xiyu-official .xy-f-benefit .partner-benefit-copy{display:block!important;max-width:100%!important}
+.xiyu-official .xy-f-benefit h4{font-family:var(--xy-display)!important;font-weight:400!important;font-size:clamp(34px,3.15vw,47px)!important;line-height:1.26!important;letter-spacing:.03em!important;color:#32231c!important;margin:5px 0 24px!important;text-wrap:balance;max-width:390px}
+.xiyu-official .xy-f-benefit p{font-family:var(--xy-sans)!important;font-size:15px!important;line-height:2!important;letter-spacing:.045em!important;color:#786252!important;max-width:365px!important;margin:0!important}
+.xiyu-official .xy-benefit-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-top:19px;border-top:1px solid rgba(97,69,49,.14)}
+.xiyu-official .xy-benefit-word{display:block;font-family:var(--xy-display);font-size:25px;line-height:1.15;color:#58382a;letter-spacing:.08em;margin-bottom:5px}
+.xiyu-official .partner-benefit-claim{display:flex!important;flex-direction:column;align-items:flex-start;gap:0!important;color:#856a58!important;font-size:12px!important;text-decoration:none!important;position:static!important}
+.xiyu-official .partner-benefit-claim small{font:600 8px "Cascadia Mono",Consolas,monospace!important;letter-spacing:.15em;color:#9b7e6d!important}
+.xiyu-official .xy-benefit-more{display:inline-flex;align-items:center;gap:8px;font:650 10px "Cascadia Mono",Consolas,monospace;letter-spacing:.13em;color:#8c6954}
+.xiyu-official .xy-benefit-more i{font-style:normal;font-size:15px}
+.xiyu-official .xy-f-benefits-note{position:absolute!important;left:50%!important;top:150px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100% - 48px)!important;margin:0!important;padding:8px 20px;border:1px solid rgba(111,83,62,.12);border-radius:26px;background:rgba(255,250,244,.94);box-shadow:0 5px 18px rgba(80,52,35,.055);font-family:var(--xy-sans)!important;font-size:12px!important;font-weight:500!important;line-height:1.8!important;letter-spacing:.055em!important;color:#685042!important;text-align:center!important;z-index:60}
+
+/* ── 10 · warm-ivory finale · the soft product moment inside gold night ──── */
+.xiyu-official .xy-f-download{position:relative;background:linear-gradient(170deg,#130e0b 0%,#0c0908 58%,#18100c 100%);padding:142px 24px 153px;overflow:hidden;border-top:1px solid rgba(255,218,193,.07)}
+.xiyu-official .xy-f-download::before{content:"";position:absolute;left:-10%;right:-10%;top:-57%;height:860px;background:radial-gradient(ellipse at 49% 58%,rgba(231,149,103,.24),rgba(153,89,59,.085) 38%,transparent 69%);pointer-events:none;filter:blur(5px)}
+.xiyu-official .xy-f-download-grid{position:relative;z-index:2;max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.03fr .97fr;gap:67px;align-items:center}
+.xiyu-official .xy-dl-copy h2{font-family:var(--xy-display)!important;font-size:clamp(44px,4.3vw,62px)!important;font-weight:400!important;line-height:1.19!important;letter-spacing:.035em!important;color:#fff4e8!important;margin:0 0 24px!important;text-shadow:0 6px 35px rgba(0,0,0,.25);text-align:left!important}
+.xiyu-official .xy-dl-copy h2 em{display:block}
+.xiyu-official .xy-dl-copy .xy-lead{font-size:16px!important;line-height:1.95!important;letter-spacing:.04em!important;color:#d2bdab!important;max-width:465px;margin:0 0 30px!important;text-align:left!important}
+.xiyu-official .xy-dl-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.xiyu-official .xy-dl-primary{display:inline-flex;align-items:center;gap:28px;border:0;border-radius:999px;background:linear-gradient(115deg,#fff2e1,#ffc4a1 67%,#f7aa83);color:#352015;font-family:var(--xy-sans);font-size:15px;font-weight:750;letter-spacing:.12em;padding:18px 24px 18px 29px;cursor:pointer;box-shadow:0 12px 26px rgba(230,146,99,.21),inset 0 1px 0 rgba(255,252,242,.8);transition:transform .3s,box-shadow .3s,filter .3s}
+.xiyu-official .xy-dl-primary i{font-style:normal;font-weight:800;font-size:18px;line-height:1}
+.xiyu-official .xy-dl-primary:hover{transform:translateY(-3px);box-shadow:0 19px 35px rgba(230,146,99,.27),inset 0 1px 0 rgba(255,252,242,.9);filter:brightness(1.045)}
+.xiyu-official .xy-dl-primary:focus-visible,.xiyu-official .xy-dl-second:focus-visible{outline:2px solid #ffe2cd;outline-offset:4px}
+.xiyu-official .xy-dl-second{display:inline-flex;align-items:center;gap:10px;padding:15px 17px;border-radius:999px;color:#dbbea8;font-size:12px;font-weight:550;letter-spacing:.07em;text-decoration:none;border:1px solid transparent;transition:color .3s,border-color .3s,background .3s}
+.xiyu-official .xy-dl-second i{font-style:normal;font-size:13px}
+.xiyu-official .xy-dl-second:hover{color:#ffe5d0;border-color:rgba(255,202,170,.2);background:rgba(255,201,165,.05)}
+.xiyu-official .xy-dl-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:27px}
+.xiyu-official .xy-dl-chips span{font:550 10px "Cascadia Mono",Consolas,monospace;letter-spacing:.075em;padding:7px 10px;border-radius:6px;color:#d6b9a5;border:1px solid rgba(255,210,177,.16);background:rgba(255,212,182,.04)}
+.xiyu-official .xy-dl-note{font-size:11px;color:#a48d7d;line-height:1.9;letter-spacing:.045em;margin-top:22px;max-width:450px}.xiyu-official .xy-dl-note b{font-weight:650;color:#e4b99e}
+.xiyu-official .xy-dl-visual{position:relative;min-height:365px;display:flex;align-items:center;justify-content:center}
+.xiyu-official .xy-dl-glow{position:absolute;width:420px;height:310px;background:radial-gradient(ellipse,rgba(255,195,139,.22),rgba(220,140,91,.09) 43%,transparent 70%);filter:blur(18px);pointer-events:none}
+.xiyu-official .xy-dl-window{position:relative;width:min(468px,100%);border-radius:23px;padding:1px;background:linear-gradient(135deg,rgba(255,224,194,.59),rgba(92,63,44,.32) 43%,rgba(255,205,153,.28));box-shadow:0 38px 76px rgba(0,0,0,.45),0 0 60px rgba(255,168,104,.07);transform:rotate(2.3deg);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.xiyu-official .xy-dl-visual:hover .xy-dl-window{transform:rotate(.2deg) translateY(-4px)}
+.xiyu-official .xy-dl-windowbar{background:#1a1411;border-radius:22px 22px 0 0;display:flex;justify-content:space-between;padding:15px 19px 34px;font:600 9px "Cascadia Mono",monospace;letter-spacing:.13em;color:#ad907b}
+.xiyu-official .xy-dl-windowbar span:last-child{letter-spacing:.1em;color:#8f7868}
+.xiyu-official .xy-dl-window>.xy-window-island{position:relative;display:flex;align-items:center;gap:15px;width:calc(100% - 42px);margin:-23px auto 0;padding:19px 21px;border-radius:50px;background:linear-gradient(135deg,#fff2e0,#f9dcbd);box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.8);color:#462618;border:1px solid rgba(255,243,220,.74)}
+.xiyu-official .xy-win-ring{width:37px;height:37px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#c8653f 0 72%,#e8c4a5 72% 100%);padding:3px}
+.xiyu-official .xy-win-ring span{display:grid;place-items:center;border-radius:50%;background:#fce8d1;width:100%;height:100%;font:800 12px Bahnschrift,sans-serif;color:#6e3724}
+.xiyu-official .xy-dl-window .xy-window-island>div:nth-child(2){display:flex;flex-direction:column;gap:3px}
+.xiyu-official .xy-dl-window .xy-window-island b{font-family:var(--xy-display);font-weight:400;font-size:19px;letter-spacing:.06em}
+.xiyu-official .xy-dl-window .xy-window-island small{font-size:10px;letter-spacing:.06em;color:#8a5c48}
+.xiyu-official .xy-dl-window .xy-win-time{margin-left:auto;font:750 21px/1 Bahnschrift,sans-serif;letter-spacing:.01em;color:#563121}
+.xiyu-official .xy-dl-caption{display:flex;align-items:center;justify-content:space-between;background:#14110f;border-radius:0 0 22px 22px;padding:30px 22px 24px;color:#c2a692}
+.xiyu-official .xy-dl-caption b{font-family:var(--xy-display);font-weight:400;font-size:17px;letter-spacing:.09em;color:#f2d9bf}
+.xiyu-official .xy-dl-caption span{font:500 8px "Cascadia Mono",monospace;letter-spacing:.1em;color:#a68c7d}
+.xiyu-official .xy-dl-float{position:absolute;display:flex;align-items:center;gap:8px;border-radius:999px;padding:10px 14px;background:rgba(38,28,22,.78);border:1px solid rgba(255,218,184,.17);box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(15px);color:#f1d0b6;font-size:11px;letter-spacing:.06em;white-space:nowrap}
+.xiyu-official .xy-dl-float i{width:5px;height:5px;border-radius:50%;background:#ffc39b;box-shadow:0 0 9px #ffb17d}
+.xiyu-official .xy-dl-float.one{top:5%;right:-2%}.xiyu-official .xy-dl-float.two{bottom:2%;left:-3%}
+.xiyu-official .xy-dl-visual .xy-in .xy-dl-window{transform:rotate(2.3deg)}
+
+/* ── footer · a quiet chrome marquee + official detail columns ───────────── */
+.xiyu-official .xy-f-footer{position:relative;background:radial-gradient(850px 290px at 50% 0%,rgba(255,156,111,.085),transparent 73%),#0b0908;border-top:1px solid rgba(255,220,196,.085);overflow:hidden;color:#f5e7dc}
+.xiyu-official .xy-footer-front{position:relative;height:295px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid rgba(255,221,198,.07)}
+.xiyu-official .xy-footer-word{font-family:Bahnschrift,"Arial Black",sans-serif;font-weight:900;font-size:clamp(155px,21.2vw,305px);line-height:.8;letter-spacing:.045em;transform:scaleY(1.14);background:linear-gradient(180deg,#c5a793 0%,#ffe5ce 28%,#704f3d 52%,#d6ad94 58%,#8a6250 79%,#2c1f18 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5));white-space:nowrap;position:relative;z-index:1;user-select:none}
+.xiyu-official .xy-footer-orb{position:absolute;width:520px;height:180px;border-radius:50%;background:rgba(255,160,108,.17);filter:blur(67px);top:52%;left:50%;transform:translate(-50%,-50%)}
+.xiyu-official .xy-footer-tag{position:absolute;bottom:26px;display:flex;align-items:center;gap:16px;font:500 11px var(--xy-display);letter-spacing:.22em;color:#d8bca8}.xiyu-official .xy-footer-tag i{font-style:normal;color:#ffb18d;font-size:9px}
+.xiyu-official .xy-footer-main{max-width:1180px;margin:0 auto;padding:64px 30px 52px;display:grid;grid-template-columns:1.35fr 2fr;gap:84px}
+.xiyu-official .xy-footer-brand{text-decoration:none;display:block;color:#fff5eb}.xiyu-official .xy-footer-brand .xy-brand-cn{font-size:33px}
+.xiyu-official .xy-footer-brand p{font-size:13px;line-height:1.95;letter-spacing:.04em;color:#a6968b;margin:21px 0 0;max-width:320px}
+.xiyu-official .xy-footer-cols{display:grid;grid-template-columns:1fr 1fr 1.13fr;gap:34px}
+.xiyu-official .xy-footer-cols>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.xiyu-official .xy-footer-cols h3{font-family:var(--xy-display);font-size:14px;font-weight:400;letter-spacing:.125em;color:#e8c8b1;margin:0 0 9px}
+.xiyu-official .xy-footer-cols a,.xiyu-official .xy-footer-cols span{font-size:12px;line-height:1.6;letter-spacing:.045em;color:#a3948a;text-decoration:none;transition:color .25s,transform .25s}
+.xiyu-official .xy-footer-cols a:hover{color:#ffd0af;transform:translateX(3px)}
+.xiyu-official .xy-footer-legal{max-width:1180px;margin:0 auto;padding:22px 30px 25px;border-top:1px solid rgba(255,221,198,.075);display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;color:#84756c;font-size:10px;line-height:1.75;letter-spacing:.055em}
+.xiyu-official .xy-footer-legal span:last-child{max-width:470px;text-align:right}
+
+/* ── floating rail · slim glass, only where there is real breathing room ── */
+.xiyu-official .xy-f-rail{display:none;position:fixed;left:18px;top:50%;transform:translateY(-43%);width:137px;padding:18px 11px 12px;border-radius:20px;background:linear-gradient(155deg,rgba(29,24,21,.85),rgba(15,13,12,.86));border:1px solid rgba(255,224,200,.105);backdrop-filter:blur(20px) saturate(1.15);box-shadow:0 17px 40px rgba(0,0,0,.31),inset 0 1px 0 rgba(255,241,228,.05);z-index:500}
+.xiyu-official .xy-rail-brand{display:flex;flex-direction:column;gap:4px;padding:0 9px 15px;text-decoration:none;border-bottom:1px solid rgba(255,223,199,.09);margin-bottom:9px}
+.xiyu-official .xy-rail-brand strong{font:800 20px/1 Bahnschrift,sans-serif;letter-spacing:.1em;background:linear-gradient(110deg,#fff0df,#ffb18d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xiyu-official .xy-rail-brand span{font:500 9px "Cascadia Mono",monospace;letter-spacing:.2em;color:#bb9982}
+.xiyu-official .xy-rail-list{display:flex;flex-direction:column;gap:2px}
+.xiyu-official .xy-rail-list a{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:9px;text-decoration:none;color:#a6968b;font-size:11px;letter-spacing:.085em;line-height:1.35;transition:color .25s,background .25s}
+.xiyu-official .xy-rail-list a>span{font:500 8px "Cascadia Mono",monospace;letter-spacing:.04em;color:#8b7b6f;transition:color .25s}
+.xiyu-official .xy-rail-list a:hover{color:#ffe0c7;background:rgba(255,199,155,.065)}
+.xiyu-official .xy-rail-list a.is-active{color:#ffc9a6;background:linear-gradient(90deg,rgba(255,177,141,.15),rgba(255,177,141,.025))}.xiyu-official .xy-rail-list a.is-active>span{color:#ffd6b9}
+@media(min-width:1400px){.xiyu-official .xy-f-rail{display:block}}
+
+/* ── warm release chooser · typography a touch more metallic ─────────────── */
+.xiyu-official #xy-release-dialog .xy-release-card{border-radius:22px}
+.xiyu-official #xy-release-dialog h3{font-family:var(--xy-display);font-weight:400;letter-spacing:.03em}
+
+/* ── responsive · preserve all of the composition as the stage narrows ──── */
+@media(max-width:1120px){
+ .xiyu-official .xy-f-moments .xy-island-showcase{grid-template-columns:1fr!important}
+ .xiyu-official .xy-f-moments .xy-diorama{min-height:460px!important}
+ .xiyu-official .xy-f-moments .xy-mode-info{min-height:160px}
+ .xiyu-official .xy-f-download-grid{gap:36px;grid-template-columns:1fr 1fr}
+ .xiyu-official .xy-footer-main{gap:42px;grid-template-columns:1fr 1.8fr}.xiyu-official .xy-footer-cols{gap:21px}
+}
+@media(max-width:900px){
+ .xiyu-official .siteMenuLinks{display:none!important}
+ .xiyu-official .xy-rewritten{padding-top:116px!important;padding-bottom:118px!important}
+ .xiyu-official .xy-f-moments{padding-top:108px;padding-bottom:114px}
+ .xiyu-official .xy-f-download{padding-top:108px;padding-bottom:110px}
+ .xiyu-official .xy-f-download-grid{grid-template-columns:1fr;gap:49px}.xiyu-official .xy-dl-copy .xy-lead{max-width:560px}.xiyu-official .xy-dl-visual{min-height:350px;max-width:510px;margin:0 auto;width:100%}
+ .xiyu-official .xy-f-bento{gap:15px}.xiyu-official .xy-f-focus{grid-column:span 12}.xiyu-official .xy-f-rest{grid-column:span 12}.xiyu-official .xy-f-settings,.xiyu-official .xy-f-brand{grid-column:span 6}
+ .xiyu-official .xy-footer-main{grid-template-columns:1fr;gap:39px;padding-top:48px}.xiyu-official .xy-footer-front{height:225px}
+}
+@media(max-width:680px){
+ .xiyu-official .xy-rewritten{padding:94px 17px 100px!important}
+ .xiyu-official .xy-rewritten h2{font-size:34px}
+ .xiyu-official .xy-f-lead{font-size:14px}
+ .xiyu-official .xy-hero-copy{background:radial-gradient(ellipse 78% 70% at 50% 49%,rgba(10,8,9,.86) 0%,rgba(10,8,9,.58) 48%,rgba(10,8,9,0) 78%)}
+ .xiyu-official .xy-metal-words{font-size:38px}.xiyu-official .english-heading--3 .xy-metal-words{font-size:31px}
+ .xiyu-official .xy-f-moments{padding:92px 17px 97px}.xiyu-official .xy-f-moments h2{font-size:41px!important}.xiyu-official .xy-f-moments h2 em{display:block}
+ .xiyu-official .xy-f-notes h2{font-family:var(--xy-display)!important;font-size:36px!important;font-weight:400!important;line-height:1.22!important;letter-spacing:.035em!important;text-align:center!important;color:#fff5eb!important;margin:0!important;text-shadow:0 7px 34px rgba(0,0,0,.27)}
+ .xiyu-official .xy-f-notes h2 em{display:block}
+ .xiyu-official .xy-f-notes .xy-f-lead{font-size:14px!important;line-height:1.85!important;max-width:342px;margin:15px auto 0!important;text-wrap:balance}
+ .xiyu-official .xy-f-moments .xy-mode-tabs{margin-top:34px!important;display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important}
+ .xiyu-official .xy-f-moments .xy-mode-tab{border-radius:12px!important}
+ .xiyu-official .xy-f-moments .xy-diorama{min-height:380px!important;border-radius:21px!important}
+ .xiyu-official .xy-f-moments .xy-island-area{min-height:250px!important}
+ .xiyu-official .xy-f-moments .xy-island-stage{transform:scale(.9);transform-origin:center center}
+ .xiyu-official .xy-f-moments .xy-mode-info{padding:26px 23px!important;border-radius:19px!important}
+ .xiyu-official .xy-notes-table{margin-top:38px}.xiyu-official .xy-note-row{grid-template-columns:26px 30px minmax(0,1fr);gap:9px 11px;padding:21px 5px}
+ .xiyu-official .xy-note-row:hover{padding-left:10px;padding-right:5px}.xiyu-official .xy-note-tag{grid-column:2/4;justify-self:start;margin-left:0;margin-top:2px}.xiyu-official .xy-note-arrow{display:none}.xiyu-official .xy-note-glyph{width:28px;height:28px;border-radius:8px}.xiyu-official .xy-note-main h3{font-size:16px!important;line-height:1.55!important}.xiyu-official .xy-note-main p{font-size:12.5px!important;line-height:1.82!important}
+ .xiyu-official .xy-f-bento{margin-top:36px}.xiyu-official .xy-f-settings,.xiyu-official .xy-f-brand{grid-column:span 12}
+ .xiyu-official .xy-shot-view{min-height:205px!important}.xiyu-official .xy-f-settings .xy-shot-view{min-height:330px!important}
+ .xiyu-official .xy-f-brand-art{padding:30px 22px 0;gap:17px}.xiyu-official .xy-f-brand-art img{width:82px;height:82px;border-radius:20px}.xiyu-official .xy-f-brand-art b{font-size:33px}.xiyu-official .xy-f-brand-art span:not(.xy-brand-glow){font-size:10px}
+ .xiyu-official .xy-shot-copy{padding:21px 22px 23px}.xiyu-official .xy-shot-copy h3{font-size:21px}
+ .xiyu-official .xy-f-download{padding:91px 21px 95px}.xiyu-official .xy-dl-copy h2{font-size:45px}.xiyu-official .xy-dl-window{width:min(400px,94%)}.xiyu-official .xy-dl-float.one{right:0;top:-3%}.xiyu-official .xy-dl-float.two{left:0}.xiyu-official .xy-dl-visual{min-height:301px}.xiyu-official .xy-dl-caption{padding-top:24px;padding-bottom:19px}.xiyu-official .xy-dl-caption b{font-size:14px}.xiyu-official .xy-dl-caption span{font-size:7px}.xiyu-official .xy-dl-windowbar{padding-bottom:31px}.xiyu-official .xy-dl-window .xy-window-island{padding:15px 16px;width:calc(100% - 28px);margin-top:-22px;gap:9px}.xiyu-official .xy-win-ring{width:31px;height:31px}.xiyu-official .xy-dl-window .xy-window-island b{font-size:16px}.xiyu-official .xy-dl-window .xy-window-island small{font-size:8px}.xiyu-official .xy-dl-window .xy-win-time{font-size:16px}
+ .xiyu-official .xy-f-benefits-sec{padding:95px 0 90px!important}.xiyu-official .xy-f-benefit{padding:30px 28px 27px!important;height:500px!important;min-height:500px!important}.xiyu-official .xy-f-benefit h4{font-size:37px!important}.xiyu-official .xy-f-benefit p{font-size:14px!important}
+ .xiyu-official .benefits-scroll-stage>.xy-f-benefits-note{top:auto!important;bottom:0!important;width:calc(100% - 24px)!important;max-width:358px!important;padding:5px 14px!important;font-size:10.5px!important;line-height:1.65!important;letter-spacing:.035em!important}
+ .xiyu-official .xy-footer-front{height:172px}.xiyu-official .xy-footer-tag{bottom:18px;font-size:9px;gap:9px;letter-spacing:.16em}.xiyu-official .xy-footer-main{padding:42px 23px 37px;gap:32px}.xiyu-official .xy-footer-cols{grid-template-columns:1fr 1fr;gap:31px 19px}.xiyu-official .xy-footer-cols>div:last-child{grid-column:span 2}.xiyu-official .xy-footer-legal{padding:21px 23px;display:block}.xiyu-official .xy-footer-legal span{display:block}.xiyu-official .xy-footer-legal span:last-child{text-align:left;margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .xiyu-official .xy-band-track{animation:none!important;transform:none!important}
+ .xiyu-official .xy-f-shot{opacity:1!important;transform:none!important;transition:none!important}
+ .xiyu-official *{scroll-behavior:auto!important}
+}
+
+/* ── integration notes after live layout inspection ───────────────────── */
+.xiyu-official .event-subsection{display:none!important}
+.xiyu-official #tracks{height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:30px!important}
+.xiyu-official .xy-shot-copy{text-align:left!important;align-items:flex-start!important}
+.xiyu-official .xy-shot-copy *{text-align:left!important}
+.xiyu-official .xy-f-gallery .xy-f-shot .xy-shot-copy figcaption{display:flex;flex-direction:column;align-items:flex-start}
+.xiyu-official .xy-f-gallery .xy-rw-inner{width:min(1120px,calc(100vw - 48px))!important;max-width:1120px!important}
+.xiyu-official .xy-f-notes .xy-rw-inner{width:min(1120px,calc(100vw - 48px))!important;max-width:1120px!important}
+.xiyu-official .xy-f-awards .reward-notes{margin-top:20px!important}
+.xiyu-official .xy-f-awards .reward-notes p{max-width:none!important;line-height:1.9!important}
+.xiyu-official .ascii-section-transition{display:none!important}
+.xiyu-official main>section.event-section:not([id]){display:none!important}
+
+/* ── final contrast pass: the ivory stage and its dark ink ─────────────── */
+.xiyu-official .xy-f-benefit .partner-benefit-claim{color:#f7dccb!important}
+.xiyu-official .xy-f-benefit .xy-benefit-word{color:#ffd4b5!important;text-shadow:0 0 18px rgba(255,177,141,.16)}
+.xiyu-official .xy-f-benefit .partner-benefit-claim small{color:#e3c3af!important;opacity:1!important}
+.xiyu-official .payathon-site-header.is-light-nav{background:linear-gradient(180deg,rgba(255,249,243,.97),rgba(255,247,238,.88))!important;-webkit-backdrop-filter:blur(22px) saturate(1.15)!important;backdrop-filter:blur(22px) saturate(1.15)!important;border-bottom:1px solid rgba(109,77,55,.1)!important;box-shadow:0 10px 32px rgba(84,49,28,.065)!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-brand-lockup,
+.xiyu-official .payathon-site-header.is-light-nav .xy-brand-cn{color:#352319!important;text-shadow:none!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-brand-en{color:#9f533d!important;opacity:1!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-brand-isle{background:linear-gradient(135deg,#ffe2cd 0%,#ffb28d 55%,#ef8868 100%)!important;box-shadow:0 5px 14px rgba(203,103,68,.24),inset 0 1px 0 rgba(255,255,255,.75)!important}
+.xiyu-official .payathon-site-header.is-light-nav .siteMenuPanel{background:rgba(255,250,244,.9)!important;border:1px solid rgba(107,76,55,.12)!important;box-shadow:0 9px 24px rgba(83,50,31,.1),inset 0 1px 0 rgba(255,255,255,.88)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-header-link{color:#554035!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-header-link:hover{color:#a34f31!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-nav-download{background:#33231b!important;color:#fff2e4!important;box-shadow:0 7px 18px rgba(75,43,26,.16)!important}
+.xiyu-official .payathon-site-header.is-light-nav .xy-nav-download:hover{background:#483024!important;color:#fff7ee!important}
+
+/* ── mobile header opacity: keep late ASCII scenes behind a quiet solid bar ── */
+@media(max-width:720px){
+  .xiyu-official .payathon-site-header:not(.is-light-nav) .topBar{background:rgba(12,10,11,.985)!important;box-shadow:0 1px 0 rgba(255,255,255,.055)!important}
+}

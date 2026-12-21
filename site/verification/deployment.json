@@ -1,32 +1,81 @@
 {
-  "site": "汐屿 XIYU · 暗金忠实重制版官网",
+  "site": "汐屿 XIYU · 官网（性能优化版）",
   "domain": "https://xiyu.tryworld.com.cn/",
   "cloudflare_worker": "xiyu-site",
-  "cloudflare_version_id": "0370227d-053d-41be-95a1-1d0e12425978",
-  "git_commit": "da34d5fcd96c4d6ce48185e726a3d6a6ce14efec",
+  "cloudflare_version_id": "7707390a-e00c-4e70-8a37-5e2a6da829c9",
   "git_branch": "main",
-  "published_at": "2026-12-21T23:01:37+08:00",
-  "static_runtime_files": 330,
-  "deployment_assets_uploaded": 2,
+  "published_at": "2026-12-22T01:11:06+08:00",
+  "static_runtime_files": 336,
+  "deployment_assets_uploaded": 8,
   "deployment_assets_already_present": 328,
   "local_acceptance": {
     "report": "verification/report.json",
     "result": "34/34",
-    "checked_at": "2026-12-21T23:04:51+08:00"
+    "checked_at": "2026-12-22T01:03:46+08:00"
   },
   "production_acceptance": {
     "report": "verification/production/live-production-report.json",
     "result": "20/20",
-    "checked_at": "2026-12-21T23:12:35+08:00"
+    "checked_at": "2026-12-22T01:14:04+08:00"
   },
   "boot_guard_acceptance": {
-    "local": {"report": "verification/boot_guard_report.json", "result": "8/8"},
-    "production": {"report": "verification/live-boot-guard-report.json", "result": "8/8", "checked_at": "2026-12-21T23:13:20+08:00"}
+    "local": {
+      "report": "verification/boot_guard_report.json",
+      "result": "8/8",
+      "checked_at": "2026-12-22T01:05:27+08:00"
+    },
+    "production": {
+      "report": "verification/live-boot-guard-report.json",
+      "result": "8/8",
+      "checked_at": "2026-12-22T01:12:01+08:00"
+    }
   },
   "runtime_integrity": {
-    "index.html": "524dba2d1cafba7ebddab42e25ce282dc68d850668910482de772904aaa6e4a5",
-    "official/xiyu-faithful.js": "e062b815902d8cc66311509d0f4c61ca61e994fcd17720d08c1cb7103b305d84",
-    "official/xiyu-faithful.css": "a121ee43b51bb3b28582462e3b0b700bec57ed1e891a594f9ac7e727638957dc"
+    "index.html": {
+      "bytes": 148165,
+      "sha256": "06b13fe528b20dffbed2ffd33b0ef860bd9617b8becdb3a8edde8c332895bcc8"
+    },
+    "official/xiyu-faithful.js": {
+      "bytes": 50554,
+      "sha256": "cc95837de0580b058150a7b1d49f3cd0fe12efbe72cc2c6c613ec5f50510e4e2"
+    },
+    "official/xiyu-faithful.css": {
+      "bytes": 92449,
+      "sha256": "4191a9eda2454633e2eb647fa340c4fb29c38c409301a4c2507cdd5952bf8332"
+    },
+    "official/fonts/xiyu-display.woff2": {
+      "bytes": 19272,
+      "sha256": "b7dfb55f0ce87e7c5defc7d676091b3ff0b263775fb122caa19ae227d3228a04"
+    },
+    "official/assets/xiyu-mark.webp": {
+      "bytes": 7416,
+      "sha256": "fa6db2e03d0b3fa75989af33a40fe271d13dbc3749b8b9490fc0002069fe0090"
+    },
+    "official/source/xiyu-faithful.js": {
+      "bytes": 61091,
+      "sha256": "330aafb1cdb07b2c1deb39a5571fbf624f0d4b1b6c8d2a06835101a8021e3714"
+    },
+    "official/source/xiyu-faithful.css": {
+      "bytes": 96922,
+      "sha256": "5372008deb5036157ce621a96884763c24d032d1d1886514ccf9165aa20d1daf"
+    }
   },
-  "release_notes": "Inline boot guard and Hero visibility; preserve archived RacePartners targets; stabilize XIYU metadata against late legacy theme writes."
+  "performance": {
+    "report": "verification/performance-report.md",
+    "summary": "verification/performance/summary.json",
+    "local_total_wire_bytes": {
+      "before": 22598389,
+      "after": 224552,
+      "after_over_before": 0.0099,
+      "improvement_x": 100.64
+    },
+    "production_total_wire_bytes": {
+      "before": 6578535,
+      "after": 230945,
+      "after_over_before": 0.0351,
+      "improvement_x": 28.49
+    },
+    "method_note": "总传输字节为实测本地/公网口径；并非所有渲染指标均达到100×。公网完整增强后的LCP与首屏可见时间分开报告。"
+  },
+  "release_notes": "减少归档运行时至实际用到的场景；按需载入3D奖牌、ASCII与暖白镜头；压缩品牌源、子集化展示字体、品牌图换WebP；移除重复与无关模块；保留全部验收功能、真实附件与首屏遮罩。"
 }
