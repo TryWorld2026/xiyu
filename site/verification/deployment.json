@@ -1,0 +1,22 @@
+{
+  "site": "汐屿 XIYU · 暗金忠实重制版官网",
+  "domain": "https://xiyu.tryworld.com.cn/",
+  "cloudflare_worker": "xiyu-site",
+  "cloudflare_version_id": "4778bbea-04ad-4671-ad73-31017ad428c7",
+  "git_commit": "b9866aa169ab23eaa0a3359d6d9fe9d53f9cfa5e",
+  "git_branch": "main",
+  "published_at": "2026-12-21T13:20:13+08:00",
+  "static_runtime_files": 330,
+  "deployment_assets_uploaded": 5,
+  "deployment_assets_already_present": 325,
+  "local_acceptance": {
+    "report": "verification/report.json",
+    "result": "34/34",
+    "checked_at": "2026-12-21T13:13:51+08:00"
+  },
+  "production_acceptance": {
+    "report": "verification/production/live-production-report.json",
+    "result": "20/20",
+    "checked_at": "2026-12-21T13:24:22+08:00"
+  }
+}

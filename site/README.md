@@ -2,10 +2,10 @@
 
 > 以已逆向复刻的 Payathon 暗金舞台为底，保留核心视觉引擎，改写为汐屿官方产品站。
 
-- **线上站点**：<https://xiyu.tryworld.com.cn/>
+- **线上站点**：<https://xiyu.tryworld.com.cn/> · Cloudflare Worker `xiyu-site` 版本 `4778bbea-04ad-4671-ad73-31017ad428c7` · 官网重制提交 `b9866aa169ab23eaa0a3359d6d9fe9d53f9cfa5e`
 - **本地预览**：<http://127.0.0.1:8793/>；在工程根目录运行 `python tools\serve.py`，或双击 [`一键启动.cmd`](一键启动.cmd)。
 - **当前公开展示版本**：汐屿 **v1.0.0-preview.11**，Windows 10 / 11 x64，公开预览 · 未签名 · MIT Open Source。
-- **自动化验收**：Edge 1440×1000 桌面 + 390×844 DPR2 移动触控，**34 / 34 通过**；报告见 [`verification/report.json`](verification/report.json)，逐项日志见 [`verification/verification_console.txt`](verification/verification_console.txt)。
+- **自动化验收**：Edge 1440×1000 桌面 + 390×844 DPR2 移动触控，本地 **34 / 34**、公网 **20 / 20** 通过。报告见 [`本地报告`](verification/report.json)、[`公网报告`](verification/production/live-production-report.json)，逐项日志见 [`本地日志`](verification/verification_console.txt)、[`公网日志`](verification/production-verify.log)。
 
 ## 01 · 这一版改了什么
 
@@ -80,7 +80,7 @@ verification/               最终报告、逐项日志、25 张截图及概览
 - **仅预览**：`python tools\serve.py --open`；默认 `127.0.0.1:8793`，可用 `--port N`。静态站无服务端接口、无数据库、无运行秘密。
 - **重新验收**：先确保 Python 可调用 Playwright 与已安装 Microsoft Edge，然后 `python tools\verify_faithful.py`。脚本随机找空闲端口、启动隔离预览、真实滚动与点击、保存桌面/手机证据；最终 `verification/report.json`。
 - **不要直接双击 index.html 当发布站**：原引擎通过历史绝对路径的站内重写加载本地 vendor；预览脚本和线上资产都提供 `/vendor/` 与根别名。
-- `official/release-data.js` 内仓库路径是公开 Release 地址，与其他本地资源不同；页面 CSP 只为真实附件导航放行，不加载远端 SDK。公网由 Cloudflare 边缘托管时，平台可能自动注入自己的 RUM 探针；本地验收记录的 194 / 193 个请求全部在 `127.0.0.1`，不把生产平台探针算成官网业务请求。
+- `official/release-data.js` 内仓库路径是公开 Release 地址，与其他本地资源不同；页面 CSP 只为真实附件导航放行，不加载远端 SDK。公网由 Cloudflare 边缘托管时，平台可能自动注入自己的 RUM 探针；本地验收记录的 194 / 193 个请求全部在 `127.0.0.1`。公网实测桌面 194、手机 188 个请求，除 `xiyu.tryworld.com.cn` 外均只有 Cloudflare 平台探针 `static.cloudflareinsights.com`（各 1 个）；没有业务第三方请求、失败请求、页面异常或 console error。
 
 ## 05 · 最终验收与证据
 
@@ -97,6 +97,8 @@ verification/               最终报告、逐项日志、25 张截图及概览
 | M01–M11 移动端 | 390×844 DPR2 真实触控；标题/CTA/proof 不重叠不溢出；四态实测并完整入屏；笔记不挤字；白卡说明不遮中央卡；下载场暗金与头部一致；模态可滚且两附件/hash真实；关闭回焦；页脚三列；193 请求全本地无报错 |
 
 **证据索引**：[概览图](verification/overview-desktop-1.jpg) · [更多桌面](verification/overview-desktop-2.jpg) · [移动概览一](verification/overview-mobile-1.jpg) · [移动概览二](verification/overview-mobile-2.jpg)；原始截图在 [`verification/screens`](verification/screens)。
+
+公网正式验收时间 **2026-12-21 13:24:22 +08:00**，直接访问真实域名。除上述本地项目外，还实测了九枚奖牌的 3 个复用 WebGL 画布、真实按钮滚到暖区、金色环节切换、两套真实附件名与 SHA-256、模态焦点/关闭、手机触控切到听歌状态及移动发布中心。线上截图见 [`verification/production`](verification/production)。
 
 ## 06 · 发布、备份和回滚
 

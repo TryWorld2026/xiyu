@@ -1,0 +1,292 @@
+{
+  "project": "汐屿 XIYU · 暗金忠实重制版官网",
+  "url": "https://xiyu.tryworld.com.cn/",
+  "checked_at": "2026-12-21T13:24:22+08:00",
+  "duration_seconds": 99.9,
+  "browser": "159.0.4402.72",
+  "status": "passed",
+  "summary": "20/20 checks passed",
+  "checks": [
+    {
+      "name": "P01 公网入口及关键资源直接 HTTP 可达，发布层可执行资产与本地一致",
+      "passed": true,
+      "detail": {
+        "index.html": {
+          "status": 200,
+          "bytes": 803503,
+          "cache": "HIT"
+        },
+        "official/xiyu-faithful.js": {
+          "status": 200,
+          "bytes": 58037,
+          "cache": "HIT"
+        },
+        "official/xiyu-faithful.css": {
+          "status": 200,
+          "bytes": 96249,
+          "cache": "HIT"
+        },
+        "official/release-data.js": {
+          "status": 200,
+          "bytes": 1438,
+          "cache": "HIT"
+        },
+        "official/assets/shot-focus.png": {
+          "status": 200,
+          "bytes": 28372,
+          "cache": "HIT"
+        },
+        "official/fonts/xiyu-display.woff2": {
+          "status": 200,
+          "bytes": 72524,
+          "cache": "HIT"
+        }
+      }
+    },
+    {
+      "name": "P02 公网页面正确启动并显示 XIYU 1.0 标题与主张",
+      "passed": true,
+      "detail": {
+        "title": "汐屿 XIYU · 给屏幕，留一点空白。",
+        "h1": "XIYU1.0一枚安静的桌面小岛",
+        "copy": "给屏幕，留一点空白。",
+        "canvases": 24,
+        "animations": 4,
+        "boot": "true",
+        "theme": "#0c0a0b",
+        "robots": "index, follow",
+        "viewport": 1440
+      }
+    },
+    {
+      "name": "P03 公网元信息为汐屿正式身份",
+      "passed": true,
+      "detail": {
+        "title": "汐屿 XIYU · 给屏幕，留一点空白。",
+        "h1": "XIYU1.0一枚安静的桌面小岛",
+        "copy": "给屏幕，留一点空白。",
+        "canvases": 24,
+        "animations": 4,
+        "boot": "true",
+        "theme": "#0c0a0b",
+        "robots": "index, follow",
+        "viewport": 1440
+      }
+    },
+    {
+      "name": "P04 公网全页可见文案无旧赛事或占位残留",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "P05 公网品牌导航均为本页锚点",
+      "passed": true,
+      "detail": [
+        [
+          "特点",
+          "#value"
+        ],
+        [
+          "四种此刻",
+          "#tracks"
+        ],
+        [
+          "设计原则",
+          "#showcase"
+        ],
+        [
+          "如何开始",
+          "#guide"
+        ],
+        [
+          "下载",
+          "#download"
+        ]
+      ]
+    },
+    {
+      "name": "P06 公网首屏获取按钮真实滚动到站内下载区",
+      "passed": true,
+      "detail": {
+        "y": 14762,
+        "download": 112
+      }
+    },
+    {
+      "name": "P07 仅滚动不离开站点、尚未自动下载附件",
+      "passed": true,
+      "detail": 194
+    },
+    {
+      "name": "P08 公网保留九枚实时渲染的立体奖牌引擎",
+      "passed": true,
+      "detail": {
+        "n": 9,
+        "w": 3,
+        "ribbons": 5
+      }
+    },
+    {
+      "name": "P09 公网四种此刻互动舞台可见、专注倒计时真实递减",
+      "passed": true,
+      "detail": [
+        "focus",
+        "25:00",
+        "24:58"
+      ]
+    },
+    {
+      "name": "P10 公网暖白细节章节保留横向镜头并自动切换深色文字",
+      "passed": true,
+      "detail": {
+        "light": true,
+        "cards": 16,
+        "note": "设计与体验说明来源：汐屿公开项目与最新公开预览。页面为交互演绎，点击「获取汐屿」选择版本。"
+      }
+    },
+    {
+      "name": "P11 公网站内原生发布中心展示真实版本、两套附件与校验值",
+      "passed": true,
+      "detail": {
+        "version": "v1.0.0-preview.11",
+        "downloads": [
+          [
+            "下载安装版\n↓",
+            "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-Setup-v1.0.0-preview.11-x64.exe"
+          ],
+          [
+            "下载免安装版\n↓",
+            "https://github.com/TryWorld2026/xiyu/releases/download/v1.0.0-preview.11/Xiyu-v1.0.0-preview.11-windows-x64.zip"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "P12 公网模态完整入屏、无横向溢出、主下载聚焦",
+      "passed": true,
+      "detail": [
+        260,
+        72,
+        920,
+        857
+      ]
+    },
+    {
+      "name": "P13 公网 Esc 关闭弹窗、解除滚动锁、归还入口焦点",
+      "passed": true,
+      "detail": {
+        "open": false,
+        "locked": false,
+        "focus": "xy-dl-primary"
+      }
+    },
+    {
+      "name": "P14 公网暗金页脚完整、无横向滚动",
+      "passed": true,
+      "detail": {
+        "brand": "汐屿\nXIYU\n\n汐屿是一款安静、免费开源的 Windows 桌面灵动岛。静息、专注、听歌、待确认的事，在该出现时出现。",
+        "sw": 1440,
+        "w": 1440,
+        "bottom": 1000
+      }
+    },
+    {
+      "name": "P15 公网桌面运行无资源失败或脚本错误，仅官网与 Cloudflare 平台探针域名",
+      "passed": true,
+      "detail": {
+        "requests": 194,
+        "request_hosts": {
+          "xiyu.tryworld.com.cn": 193,
+          "static.cloudflareinsights.com": 1
+        },
+        "http_errors": [],
+        "failed_requests": [],
+        "pageerrors": [],
+        "console_errors": [],
+        "unexpected_hosts": []
+      }
+    },
+    {
+      "name": "P16 公网手机首屏无横向溢出，标题/文案/CTA/proof 位置正常",
+      "passed": true,
+      "detail": {
+        "sw": 390,
+        "iw": 390,
+        "title": [
+          49,
+          177,
+          292,
+          80
+        ],
+        "copy": [
+          0,
+          272,
+          390,
+          207
+        ],
+        "cta": [
+          83,
+          629,
+          224,
+          62
+        ],
+        "proof": [
+          24,
+          570,
+          342,
+          31
+        ]
+      }
+    },
+    {
+      "name": "P17 公网手机触控切换到暖象牙听歌胶囊、无溢出",
+      "passed": true,
+      "detail": {
+        "mode": "music",
+        "sel": [
+          "03听歌\nMUSIC"
+        ],
+        "w": 390,
+        "iw": 390
+      }
+    },
+    {
+      "name": "P18 公网手机发布中心可操作、不横向溢出",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "box": [
+          11,
+          10,
+          368,
+          824
+        ],
+        "client": 366,
+        "scrollW": 366,
+        "sw": 390,
+        "iw": 390
+      }
+    },
+    {
+      "name": "P19 公网手机可关闭发布中心并解除滚动锁",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "P20 公网手机运行无失败资源、脚本错误或非平台第三方域名",
+      "passed": true,
+      "detail": {
+        "requests": 188,
+        "request_hosts": {
+          "xiyu.tryworld.com.cn": 187,
+          "static.cloudflareinsights.com": 1
+        },
+        "http_errors": [],
+        "failed_requests": [],
+        "pageerrors": [],
+        "console_errors": [],
+        "unexpected_hosts": []
+      }
+    }
+  ]
+}
